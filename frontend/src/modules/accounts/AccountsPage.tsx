@@ -1,0 +1,103 @@
+import { useMemo, useState } from 'react';
+import { useApp } from '@/core/context';
+import { usePoll } from '@/core/hooks/usePoll';
+import { byNewest, csv, fmt } from '@/core/lib/format';
+import { waUrl } from '@/core/lib/whatsapp';
+import Modal from '@/shared/components/Modal';
+import { accountsApi } from './api';
+import DetailSection from './components/DetailSection';
+import type { Account } from './types';
+import { effectiveAccStatus } from './utils';
+
+const SORTS = [['newest', 'Terbaru'], ['price_asc', 'Harga Terendah'], ['price_desc', 'Harga Tertinggi'], ['level_desc', 'Level Tertinggi']] as const;
+const LABEL = { tersedia: 'Tersedia', reserved: 'Reserved', terjual: 'Terjual' };
+
+export default function AccountsPage() {
+  const { user, navigate, notify } = useApp();
+  const { data, reload } = usePoll(accountsApi.list, [] as Account[], []);
+  const [q, setQ] = useState('');
+  const [sort, setSort] = useState<(typeof SORTS)[number][0]>('newest');
+  const [sel, setSel] = useState<Account | null>(null);
+
+  const list = useMemo(() => {
+    const s = q.toLowerCase();
+    const f = data.filter(a => !s || [a.nama, a.permanent, a.fruitInv, a.gamepass].some(t => (t || '').toLowerCase().includes(s)));
+    if (sort === 'price_asc') return [...f].sort((a, b) => a.harga - b.harga);
+    if (sort === 'price_desc') return [...f].sort((a, b) => b.harga - a.harga);
+    if (sort === 'level_desc') return [...f].sort((a, b) => (b.level || 0) - (a.level || 0));
+    return byNewest(f);
+  }, [data, q, sort]);
+
+  const buy = async (a: Account) => {
+    if (!user) { notify('Silakan masuk terlebih dahulu untuk membeli akun.', 'error'); navigate('auth'); return; }
+    if (effectiveAccStatus(a) !== 'terjual' && !(a.status === 'reserved' && a.reservedBy === user.uid)) {
+      try { await accountsApi.reserve(a.id); }
+      catch { notify('Akun ini baru saja direservasi atau terjual. Silakan pilih akun lain.', 'error'); void reload(); return; }
+    }
+    window.open(waUrl(`Halo Indraa Store, saya tertarik membeli akun:\n\n*${a.nama}*\nLevel: ${a.level}\nHarga: ${fmt(a.harga)}\n\nApakah masih tersedia?`), '_blank');
+    setSel(null); void reload();
+  };
+
+  const st = sel ? effectiveAccStatus(sel) : 'tersedia';
+  const byOthers = !!sel && st === 'reserved' && !(user && sel.reservedBy === user.uid);
+
+  return (
+    <div className="orders-page">
+      <div className="page-title">Jual Beli Akun</div>
+      <div className="page-subtitle">Akun Blox Fruits siap pakai — terverifikasi &amp; aman</div>
+      <div className="order-filters">
+        <input className="form-input" placeholder="Cari akun..." value={q} onChange={e => setQ(e.target.value)} />
+        <select className="form-input" value={sort} onChange={e => setSort(e.target.value as typeof sort)}>
+          {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </div>
+      <div className="acc-grid">
+        {list.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>{q ? 'Akun tidak ditemukan.' : 'Belum ada akun yang dijual saat ini.'}</p></div>}
+        {list.map(a => {
+          const d = effectiveAccStatus(a);
+          const img = csv(a.foto)[0];
+          const tags = [...csv(a.gamepass).slice(0, 2), ...csv(a.permanent).slice(0, 2)].slice(0, 4);
+          return (
+            <div className="acc-card" key={a.id} onClick={() => setSel(a)}>
+              <div className="acc-card-img-wrap">
+                {img ? <img className="acc-card-img" src={img} alt={a.nama} loading="lazy" onError={e => (e.currentTarget.style.display = 'none')} />
+                     : <div className="acc-card-img-placeholder">Tanpa Foto</div>}
+                <div className={`acc-status-pill acc-status-${d}`}>{LABEL[d]}</div>
+              </div>
+              <div className="acc-card-body">
+                <div className="acc-card-name">{a.nama}</div>
+                <div className="acc-card-level">Level {a.level || '—'}</div>
+                {tags.length > 0 && <div className="acc-card-tags">{tags.map(t => <span key={t} className="acc-tag">{t}</span>)}</div>}
+                <div className="acc-card-price">{fmt(a.harga)}</div>
+                <button className="acc-card-btn" disabled={d === 'terjual'} onClick={e => { e.stopPropagation(); setSel(a); }}>{d === 'terjual' ? 'Terjual' : 'Lihat Detail'}</button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <Modal open={!!sel} onClose={() => setSel(null)} className="acc-detail-box">
+        {sel && (
+          <>
+            {csv(sel.foto).length > 0 && <div className="acc-detail-gallery">{csv(sel.foto).map(f => <img key={f} src={f} alt="foto akun" onError={e => (e.currentTarget.style.display = 'none')} />)}</div>}
+            <div className={`acc-status-pill acc-status-${st}`} style={{ position: 'static', fontSize: '0.8rem' }}>
+              {st === 'terjual' ? 'Terjual' : st === 'reserved' ? (byOthers ? 'Direservasi pengguna lain' : 'Direservasi oleh Anda') : 'Tersedia'}
+            </div>
+            <div className="acc-detail-name">{sel.nama}</div>
+            <div className="acc-detail-price">{fmt(sel.harga)}</div>
+            <DetailSection label="Level" value={`Level ${sel.level || '—'}`} cls="green-chip" />
+            <DetailSection label="Gamepass" value={sel.gamepass} cls="gold-chip" />
+            <DetailSection label="Buah Permanent" value={sel.permanent} cls="green-chip" />
+            <DetailSection label="Fruit Inventory" value={sel.fruitInv} />
+            <DetailSection label="Item / Aksesoris" value={sel.item} />
+            <DetailSection label="Title / Gelar" value={sel.title} cls="gold-chip" />
+            {sel.keterangan && <div className="acc-detail-section"><div className="acc-detail-label">Keterangan</div><div className="acc-detail-ket" style={{ whiteSpace: 'pre-line' }}>{sel.keterangan}</div></div>}
+            <div className="modal-btns">
+              <button className="modal-btn modal-cancel" onClick={() => setSel(null)}>Tutup</button>
+              {st !== 'terjual' && <button className="modal-btn modal-confirm" disabled={byOthers} onClick={() => buy(sel)}>{byOthers ? 'Sedang Direservasi' : 'Hubungi untuk Beli'}</button>}
+            </div>
+          </>
+        )}
+      </Modal>
+    </div>
+  );
+}

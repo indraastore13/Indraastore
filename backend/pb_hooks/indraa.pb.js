@@ -1,0 +1,440 @@
+/// <reference path="../pb_data/types.d.ts" />
+// API Indraa Store di atas PocketBase. Semua route berawalan /ib (menghindari bentrok dengan /api bawaan PocketBase).
+// Kontrak mengikuti README frontend, dengan satu perbedaan: sesi memakai header Authorization (token), bukan cookie.
+// Galat berbentuk { "error": "..." }.
+// Catatan: handler berjalan di runtime terpisah, jadi TIDAK boleh memakai variabel/fungsi di level atas file ini.
+// Semua helper & konstanta ada di lib.js dan dimuat lewat require() di dalam tiap handler.
+
+routerAdd("GET", "/ib/health", (e) => e.json(200, { ok: true }));
+
+// ======================= AUTH =======================
+routerAdd("POST", "/ib/auth/register", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const b = L.body(e);
+  const username = L.str(b.username, 32);
+  const ingame = L.str(b.ingame, 32);
+  const email = L.str(b.email, 200).toLowerCase();
+  const password = String(b.password || "");
+
+  if (!username || !ingame || !email || !password) return L.err(e, 400, "Semua kolom wajib diisi.");
+  if (!L.SAFE_NAME.test(username) || !L.SAFE_NAME.test(ingame)) return L.err(e, 400, "Username hanya boleh huruf, angka, spasi, . _ - (2-32 karakter).");
+  if (!L.EMAIL_RE.test(email)) return L.err(e, 400, "Format email tidak valid.");
+  if (password.length < 6 || password.length > 71) return L.err(e, 400, "Password harus 6-71 karakter.");
+
+  try {
+    $app.findAuthRecordByEmail("users", email);
+    return L.err(e, 400, "Email sudah terdaftar.");
+  } catch (_) { /* belum terdaftar: lanjut */ }
+
+  let rec;
+  try {
+    rec = new Record($app.findCollectionByNameOrId("users"));
+    rec.setEmail(email);
+    rec.setPassword(password);
+    rec.set("username", username);
+    rec.set("ingame", ingame);
+    rec.set("role", "user"); // admin hanya diberikan manual lewat panel PocketBase
+    $app.save(rec);
+  } catch (x) {
+    $app.logger().error("register gagal", "error", String(x));
+    return L.err(e, 400, "Registrasi gagal. Periksa data Anda.");
+  }
+  L.noStore(e);
+  return e.json(200, L.sessionOut(rec));
+});
+
+routerAdd("POST", "/ib/auth/login", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const b = L.body(e);
+  const email = L.str(b.email, 200).toLowerCase();
+  const password = String(b.password || "");
+  if (!email || !password) return L.err(e, 400, "Email dan password wajib diisi.");
+
+  let rec = null;
+  try { rec = $app.findAuthRecordByEmail("users", email); } catch (_) { rec = null; }
+  if (!rec || !rec.validatePassword(password)) return L.err(e, 401, "Email atau password salah.");
+
+  L.noStore(e);
+  return e.json(200, L.sessionOut(rec));
+});
+
+// Token bersifat stateless: logout = klien membuang token. (Untuk memaksa semua perangkat keluar, ganti password akun.)
+routerAdd("POST", "/ib/auth/logout", (e) => e.json(200, { ok: true }));
+
+routerAdd("GET", "/ib/auth/me", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  L.noStore(e);
+  const u = L.currentUser(e);
+  return e.json(200, u ? L.userOut(u) : null);
+});
+
+// ======================= PENGATURAN TOKO =======================
+routerAdd("GET", "/ib/settings", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  L.noStore(e);
+  return e.json(200, L.settingsOut(L.settingsRecord($app)));
+});
+
+routerAdd("PATCH", "/ib/settings", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
+  const b = L.body(e);
+
+  let out;
+  $app.runInTransaction((tx) => {
+    const rec = L.settingsRecord(tx);
+    const cur = L.settingsOut(rec);
+    if (typeof b.storeOpen === "boolean") rec.set("storeOpen", b.storeOpen);
+
+    // prices & fruitStock dikirim PARSIAL ({ "12": 5000 }) -> digabung dengan data yang ada
+    if (b.prices && typeof b.prices === "object") {
+      Object.keys(b.prices).forEach((k) => {
+        const n = Number(b.prices[k]);
+        if (L.catalogById[k] && isFinite(n) && n >= 0 && n <= 1000000000) cur.prices[k] = Math.round(n);
+      });
+    }
+    if (b.fruitStock && typeof b.fruitStock === "object") {
+      Object.keys(b.fruitStock).forEach((k) => {
+        const n = Number(b.fruitStock[k]);
+        const svc = L.catalogById[k];
+        if (svc && svc.category === "fruit" && isFinite(n) && n >= 0 && n <= 100000) cur.fruitStock[k] = Math.round(n);
+      });
+    }
+    rec.set("prices", cur.prices);
+    rec.set("fruitStock", cur.fruitStock);
+    tx.save(rec);
+    out = L.settingsOut(rec);
+  });
+  return e.json(200, out);
+});
+
+// ======================= STATISTIK PUBLIK =======================
+routerAdd("GET", "/ib/stats", (e) => {
+  const n = $app.countRecords("orders", $dbx.hashExp({ status: "done" }));
+  return e.json(200, { completedOrders: n });
+});
+
+// ======================= PESANAN =======================
+routerAdd("GET", "/ib/orders/mine", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  L.noStore(e);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  const list = $app.findRecordsByFilter("orders", "uid = {:uid}", "-created", 500, 0, { uid: u.id });
+  return e.json(200, list.map(L.orderOut));
+});
+
+routerAdd("GET", "/ib/orders", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  L.noStore(e);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
+  const list = $app.findRecordsByFilter("orders", "id != ''", "-created", 2000, 0);
+  return e.json(200, list.map(L.orderOut));
+});
+
+routerAdd("POST", "/ib/orders", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  const b = L.body(e);
+
+  const ingame = L.str(b.ingame, 32);
+  const note = L.str(b.note, 500);
+  const items = Array.isArray(b.items) ? b.items : [];
+  if (!L.SAFE_NAME.test(ingame)) return L.err(e, 400, "Username In-Game tidak valid.");
+  if (items.length < 1 || items.length > 30) return L.err(e, 400, "Keranjang kosong atau terlalu banyak item.");
+
+  const pending = $app.countRecords("orders", $dbx.hashExp({ uid: u.id, status: "pending" }));
+  if (pending + items.length > 40) return L.err(e, 400, "Terlalu banyak pesanan berstatus menunggu.");
+
+  const st = L.settingsOut(L.settingsRecord($app));
+  if (!st.storeOpen) return L.err(e, 400, "Toko sedang tutup.");
+
+  // Harga & nama layanan SELALU dihitung server (katalog + override admin); nilai dari klien diabaikan.
+  const lines = [];
+  const seen = {};
+  for (let i = 0; i < items.length; i++) {
+    const id = String(Number(items[i] && items[i].serviceId));
+    const svc = L.catalogById[id];
+    if (!svc) return L.err(e, 400, "Layanan tidak dikenal.");
+    if (seen[id]) continue;
+    seen[id] = true;
+    if (svc.category === "fruit" && st.fruitStock[id] !== undefined && st.fruitStock[id] <= 0) {
+      return L.err(e, 400, `Stok ${svc.name} sedang habis.`);
+    }
+    lines.push({ svc: svc, price: st.prices[id] !== undefined ? st.prices[id] : svc.price });
+  }
+
+  const out = [];
+  try {
+    $app.runInTransaction((tx) => {
+      const sr = L.settingsRecord(tx);
+      let seq = sr.getInt("orderSeq");
+      const col = tx.findCollectionByNameOrId("orders");
+      lines.forEach((ln) => {
+        seq++;
+        const rec = new Record(col);
+        rec.set("code", "BJK-" + (seq < 1000 ? ("00" + seq).slice(-3) : String(seq)));
+        rec.set("user", u.getString("username"));
+        rec.set("uid", u.id);
+        rec.set("serviceId", ln.svc.id);
+        rec.set("service", ln.svc.name);
+        rec.set("price", ln.price);
+        rec.set("status", "pending");
+        rec.set("date", L.todayWib());
+        rec.set("ingame", ingame);
+        rec.set("note", note);
+        tx.save(rec);
+        out.push(L.orderOut(rec));
+      });
+      sr.set("orderSeq", seq);
+      tx.save(sr);
+    });
+  } catch (x) {
+    $app.logger().error("buat pesanan gagal", "error", String(x));
+    return L.err(e, 500, "Gagal membuat pesanan.");
+  }
+  return e.json(200, out);
+});
+
+routerAdd("PATCH", "/ib/orders/{id}", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  const status = L.str(L.body(e).status, 16);
+  if (L.STATUSES.indexOf(status) < 0) return L.err(e, 400, "Status tidak valid.");
+
+  let rec;
+  try { rec = $app.findRecordById("orders", e.request.pathValue("id")); } catch (_) { return L.err(e, 404, "Pesanan tidak ditemukan."); }
+
+  if (!L.isAdmin(u)) {
+    // pengguna biasa: hanya boleh membatalkan pesanan MILIKNYA yang masih menunggu
+    if (rec.getString("uid") !== u.id) return L.err(e, 403, "Bukan pesanan Anda.");
+    if (status !== "cancel" || rec.getString("status") !== "pending") return L.err(e, 403, "Pesanan tidak dapat diubah.");
+  }
+  rec.set("status", status);
+  $app.save(rec);
+  return e.json(200, L.orderOut(rec));
+});
+
+routerAdd("DELETE", "/ib/orders/{id}", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
+  try { $app.delete($app.findRecordById("orders", e.request.pathValue("id"))); } catch (_) { return L.err(e, 404, "Pesanan tidak ditemukan."); }
+  return e.json(200, { ok: true });
+});
+
+// ======================= AKUN (marketplace) =======================
+routerAdd("GET", "/ib/accounts", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  L.noStore(e);
+  const viewer = L.currentUser(e);
+  const list = $app.findRecordsByFilter("accounts", "id != ''", "-created", 1000, 0);
+  return e.json(200, list.map((r) => L.accountOut(r, viewer)));
+});
+
+routerAdd("POST", "/ib/accounts", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
+  const p = L.accountPatch(L.body(e), false);
+  if (p.error) return L.err(e, 400, p.error);
+  const rec = new Record($app.findCollectionByNameOrId("accounts"));
+  Object.keys(p.fields).forEach((k) => rec.set(k, p.fields[k]));
+  if (p.fields.status !== "reserved") { rec.set("reservedBy", ""); rec.set("reservedAt", 0); }
+  $app.save(rec);
+  return e.json(200, L.accountOut(rec, u));
+});
+
+routerAdd("PATCH", "/ib/accounts/{id}", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
+  let rec;
+  try { rec = $app.findRecordById("accounts", e.request.pathValue("id")); } catch (_) { return L.err(e, 404, "Akun tidak ditemukan."); }
+  const p = L.accountPatch(L.body(e), true);
+  if (p.error) return L.err(e, 400, p.error);
+  Object.keys(p.fields).forEach((k) => rec.set(k, p.fields[k]));
+  if (p.fields.status !== undefined && p.fields.status !== "reserved") { rec.set("reservedBy", ""); rec.set("reservedAt", 0); }
+  $app.save(rec);
+  return e.json(200, L.accountOut(rec, u));
+});
+
+routerAdd("DELETE", "/ib/accounts/{id}", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
+  try { $app.delete($app.findRecordById("accounts", e.request.pathValue("id"))); } catch (_) { return L.err(e, 404, "Akun tidak ditemukan."); }
+  return e.json(200, { ok: true });
+});
+
+// Reservasi ATOMIK: SQLite menjalankan transaksi tulis satu per satu, jadi dua pembeli tidak bisa memegang akun yang sama.
+routerAdd("POST", "/ib/accounts/{id}/reserve", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  const id = e.request.pathValue("id");
+
+  let state = "ok";
+  let result = null;
+  try {
+    $app.runInTransaction((tx) => {
+      let rec;
+      try { rec = tx.findRecordById("accounts", id); } catch (_) { state = "notfound"; return; }
+      const now = Date.now();
+      const status = rec.getString("status") || "tersedia";
+      const at = rec.getInt("reservedAt");
+      const expired = status === "reserved" && !!at && now - at > L.RESERVE_MS;
+      const mine = status === "reserved" && rec.getString("reservedBy") === u.id && !expired;
+
+      if (mine) { result = rec; return; } // sudah milik Anda: tidak memperpanjang waktu
+      if (status === "terjual" || (status === "reserved" && !expired)) { state = "taken"; return; }
+
+      const active = tx.countRecords("accounts", $dbx.exp(
+        "status = 'reserved' AND reservedBy = {:u} AND reservedAt > {:t}",
+        { u: u.id, t: now - L.RESERVE_MS }
+      ));
+      if (active >= L.MAX_ACTIVE_RESERVATIONS) { state = "limit"; return; }
+
+      rec.set("status", "reserved");
+      rec.set("reservedBy", u.id);
+      rec.set("reservedAt", now);
+      tx.save(rec);
+      result = rec;
+    });
+  } catch (x) {
+    $app.logger().error("reservasi gagal", "error", String(x));
+    return L.err(e, 500, "Gagal mereservasi akun.");
+  }
+  if (state === "notfound") return L.err(e, 404, "Akun tidak ditemukan.");
+  if (state === "taken") return L.err(e, 409, "Akun sudah direservasi atau terjual.");
+  if (state === "limit") return L.err(e, 429, "Anda sudah mereservasi terlalu banyak akun. Selesaikan dulu pesanan sebelumnya.");
+  return e.json(200, L.accountOut(result, u));
+});
+
+// ======================= TESTIMONI =======================
+routerAdd("GET", "/ib/testimoni", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const list = $app.findRecordsByFilter("testimoni", "id != ''", "-created", 500, 0);
+  return e.json(200, list.map(L.testimoniOut));
+});
+
+routerAdd("POST", "/ib/testimoni", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  const b = L.body(e);
+  const layanan = L.str(b.layanan, 200);
+  const pesan = L.str(b.pesan, 1000);
+  if (!layanan || !pesan) return L.err(e, 400, "Layanan dan pesan wajib diisi.");
+
+  const since = new Date(Date.now() - 3600 * 1000).toISOString().replace("T", " ");
+  const recent = $app.countRecords("testimoni", $dbx.exp("uid = {:u} AND created >= {:t}", { u: u.id, t: since }));
+  if (recent >= 5) return L.err(e, 429, "Terlalu banyak testimoni dalam satu jam terakhir.");
+
+  const rec = new Record($app.findCollectionByNameOrId("testimoni"));
+  rec.set("nama", u.getString("username"));
+  rec.set("uid", u.id);
+  rec.set("layanan", layanan);
+  rec.set("rating", L.cleanRating(b.rating));
+  rec.set("foto", "");
+  rec.set("pesan", pesan);
+  $app.save(rec);
+  return e.json(200, L.testimoniOut(rec));
+});
+
+routerAdd("POST", "/ib/testimoni/admin", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
+  const p = L.testimoniFields(L.body(e), false);
+  if (p.error) return L.err(e, 400, p.error);
+  if (!p.fields.nama || !p.fields.pesan) return L.err(e, 400, "Nama dan pesan wajib diisi.");
+  const rec = new Record($app.findCollectionByNameOrId("testimoni"));
+  Object.keys(p.fields).forEach((k) => rec.set(k, p.fields[k]));
+  rec.set("uid", "");
+  $app.save(rec);
+  return e.json(200, L.testimoniOut(rec));
+});
+
+routerAdd("PATCH", "/ib/testimoni/{id}", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
+  let rec;
+  try { rec = $app.findRecordById("testimoni", e.request.pathValue("id")); } catch (_) { return L.err(e, 404, "Testimoni tidak ditemukan."); }
+  const p = L.testimoniFields(L.body(e), true);
+  if (p.error) return L.err(e, 400, p.error);
+  Object.keys(p.fields).forEach((k) => rec.set(k, p.fields[k]));
+  $app.save(rec);
+  return e.json(200, L.testimoniOut(rec));
+});
+
+routerAdd("DELETE", "/ib/testimoni/{id}", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
+  try { $app.delete($app.findRecordById("testimoni", e.request.pathValue("id"))); } catch (_) { return L.err(e, 404, "Testimoni tidak ditemukan."); }
+  return e.json(200, { ok: true });
+});
+
+// ======================= PENGGUNA (admin) =======================
+routerAdd("GET", "/ib/users", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  L.noStore(e);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
+  const list = $app.findRecordsByFilter("users", "id != ''", "-created", 2000, 0);
+  return e.json(200, list.map(L.userOut));
+});
+
+routerAdd("DELETE", "/ib/users/{uid}", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
+  const uid = e.request.pathValue("uid");
+  if (uid === u.id) return L.err(e, 400, "Tidak dapat menghapus akun sendiri.");
+  let target;
+  try { target = $app.findRecordById("users", uid); } catch (_) { return L.err(e, 404, "Pengguna tidak ditemukan."); }
+  if (L.isAdmin(target)) return L.err(e, 400, "Akun admin tidak dapat dihapus dari sini.");
+  $app.delete(target);
+  return e.json(200, { ok: true });
+});
+
+// ======================= UNGGAH GAMBAR (admin) =======================
+// Balasan: { "url": "..." }. Set env PUBLIC_URL = alamat publik API (mis. https://api-toko.contoh.my.id)
+// supaya URL gambar absolut dan bisa dimuat dari domain frontend.
+routerAdd("POST", "/ib/upload", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const u = L.currentUser(e);
+  if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin yang boleh mengunggah.");
+
+  let files = [];
+  try { files = e.findUploadedFiles("file"); } catch (_) { files = []; }
+  if (!files || files.length === 0) return L.err(e, 400, "File tidak ditemukan.");
+
+  const rec = new Record($app.findCollectionByNameOrId("uploads"));
+  rec.set("file", files[0]);
+  try {
+    $app.save(rec); // tipe MIME (JPG/PNG/WEBP/GIF) dan ukuran (5 MB) divalidasi oleh field `file`
+  } catch (x) {
+    return L.err(e, 400, "File ditolak. Gunakan JPG, PNG, WEBP, atau GIF maksimal 5 MB.");
+  }
+  const base = ($os.getenv("PUBLIC_URL") || "").replace(/\/+$/, "");
+  return e.json(200, { url: base + "/api/files/uploads/" + rec.id + "/" + rec.getString("file") });
+});

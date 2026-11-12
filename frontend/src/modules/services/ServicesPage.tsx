@@ -1,0 +1,51 @@
+import { useMemo, useState } from 'react';
+import { useApp } from '@/core/context';
+import ServiceCard from './components/ServiceCard';
+import { SUB_CATS } from './data/categories';
+
+export default function ServicesPage({ onAdd }: { onAdd: (id: number) => void }) {
+  const { services, settings } = useApp();
+  const [main, setMain] = useState<'joki' | 'fruit'>('joki');
+  const [sub, setSub] = useState('all');
+  const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const open = settings.storeOpen;
+
+  const list = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return services.filter(s =>
+      (main === 'fruit' ? s.category === 'fruit' : s.category !== 'fruit') &&
+      (sub === 'all' || s.sub === sub) &&
+      (!q || [s.name, s.badge, s.tag].some(t => (t || '').toLowerCase().includes(q))));
+  }, [services, main, sub, query]);
+
+  return (
+    <div className="orders-page">
+      <div className="page-title">Layanan Kami</div>
+      <div className="page-subtitle">{open ? 'Cari jasa joki yang Anda butuhkan dan pesan sekarang.' : 'Toko sedang tutup. Silakan periksa kembali nanti.'}</div>
+      <div className="svc-main-tabs">
+        {(['joki', 'fruit'] as const).map(m => (
+          <button key={m} className={`svc-main-tab ${main === m ? 'active' : ''}`} onClick={() => { setMain(m); setSub('all'); }}>
+            {m === 'joki' ? 'Jasa Joki' : 'Buah (Fruit)'}
+          </button>
+        ))}
+      </div>
+      <div className="svc-search-wrap" style={{ marginBottom: '0.85rem' }}>
+        <div className={`modern-search${query || searchOpen ? ' open' : ''}`}>
+          <button type="button" className="modern-search-btn" aria-label="Cari layanan" onClick={() => setSearchOpen(o => !o)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          </button>
+          <input className="form-input modern-search-input" type="text" placeholder="Cari layanan" value={query}
+            onChange={e => setQuery(e.target.value)} onBlur={() => !query && setSearchOpen(false)} />
+        </div>
+      </div>
+      <div className="svc-chips">
+        {SUB_CATS[main].map(c => <button key={c.key} className={`svc-chip ${sub === c.key ? 'active' : ''}`} onClick={() => setSub(c.key)}>{c.label}</button>)}
+      </div>
+      <div className="svc-cards-grid">
+        {list.length === 0 && <div className="empty-state"><p>{query ? `Tidak ada layanan cocok dengan "${query}"` : 'Tidak ada layanan di kategori ini'}</p></div>}
+        {list.map(s => <ServiceCard key={s.id} s={s} isFruit={main === 'fruit'} storeOpen={open} onAdd={onAdd} />)}
+      </div>
+    </div>
+  );
+}
