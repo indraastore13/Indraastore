@@ -1,6 +1,6 @@
 // Konfigurasi aplikasi. Tidak ada kunci rahasia di file ini.
 // GANTI alamat di bawah dengan alamat publik PocketBase Anda (HTTPS, tanpa garis miring di akhir).
-const API_ORIGIN = 'https://api-toko.GANTI-DOMAIN.my.id';
+const API_ORIGIN = 'https://api.indraastore.my.id';
 
 export const DATABASE_CONFIG = {
   apiBaseUrl: API_ORIGIN + '/ib' as string,
