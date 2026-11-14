@@ -5,7 +5,7 @@ import './IntroSplash.css';
 // dengan kurva easeOutCubic ala animasi Flutter), lalu tirai naik membuka website.
 const SLIDES = [
   { kicker: 'Selamat datang di', title: 'Indraa Store', sub: 'Layanan joki dan jual beli akun Blox Fruits' },
-  { kicker: 'Cara pesan', title: 'Pilih & Kirim', sub: 'Pilih layanan, kirim pesanan, lalu konfirmasi lewat WhatsApp' },
+  { kicker: 'Cara pesan', title: 'Pilih & Kirim', sub: 'Pilih layanan, kirim pesanan, lalu konfirmasi lewat email' },
   { kicker: 'Siap mulai?', title: 'Yuk, Lihat Layanan', sub: 'Masuk atau daftar untuk memesan' },
 ];
 const SLIDE_MS = 2000;    // lama tiap slide

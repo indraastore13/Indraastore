@@ -192,10 +192,9 @@ routerAdd("POST", "/ib/orders", (e) => {
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
   const b = L.body(e);
 
-  const ingame = L.str(b.ingame, 32);
+  let ingame = L.str(b.ingame, 32);
   const note = L.str(b.note, 500);
   const items = Array.isArray(b.items) ? b.items : [];
-  if (!L.SAFE_NAME.test(ingame)) return L.err(e, 400, "Username In-Game tidak valid.");
   if (items.length < 1 || items.length > 30) return L.err(e, 400, "Keranjang kosong atau terlalu banyak item.");
 
   const pending = $app.countRecords("orders", $dbx.hashExp({ uid: u.id, status: "pending" }));
@@ -216,13 +215,16 @@ routerAdd("POST", "/ib/orders", (e) => {
   const C = require(`${__hooks}/creds.js`);
   let credBlob = "";
   if (C.needsCreds(lines)) {
-    if (!C.ready()) return L.err(e, 503, "Penyimpanan data akun belum aktif. Hubungi admin lewat WhatsApp.");
+    if (!C.ready()) return L.err(e, 503, "Penyimpanan data akun belum aktif. Hubungi admin lewat email.");
     const v = C.clean(b.creds);
     if (v.error) return L.err(e, 400, v.error);
     try { credBlob = C.seal(v.data); } catch (_) {
       $app.logger().error("enkripsi data akun gagal");
       return L.err(e, 500, "Gagal mengamankan data akun.");
     }
+    ingame = v.data.u; // joki: username Roblox diambil dari data akun, bukan dari kolom terpisah
+  } else if (!L.SAFE_NAME.test(ingame)) {
+    return L.err(e, 400, "Username Roblox tidak valid.");
   }
 
   const out = [];

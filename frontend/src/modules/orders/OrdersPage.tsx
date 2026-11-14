@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
 import { byNewest, fmt } from '@/core/lib/format';
-import { waUrl } from '@/core/lib/whatsapp';
+import { mailUrl } from '@/core/lib/contact';
 import Modal from '@/shared/components/Modal';
 import { credsApi, ordersApi } from './api';
 import CredsForm from './components/CredsForm';
@@ -65,7 +65,7 @@ export default function OrdersPage() {
               <StatusBadge s={o.status} />
               {o.status === 'pending' && <button className="action-btn action-cancel" style={{ marginTop: '0.4rem' }} onClick={() => cancel(o)}>Batalkan</button>}
               {o.hasCreds && (o.status === 'pending' || o.status === 'process') && <button className="action-btn" style={{ marginTop: '0.4rem' }} onClick={() => setCredOrder(o)}>Perbarui data akun</button>}
-              {o.status !== 'cancel' && <a className="order-help" href={waUrl(`Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${o.service}).`)} target="_blank" rel="noreferrer">Tanya admin</a>}
+              {o.status !== 'cancel' && <a className="order-help" href={mailUrl(`Pesanan ${o.code || o.id}`, `Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${o.service}).`)}>Email admin</a>}
             </div>
             <OrderStepper status={o.status} />
           </div>

@@ -50,7 +50,8 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
   const removePromo = () => { setPromo(null); setPromoInput(''); setPromoMsg(''); };
 
   const open = () => {
-    if (!ingame.trim()) { notify('Username in-game wajib diisi.', 'error'); return; }
+    // Joki: username Roblox diambil dari data akun. Buah saja: username tujuan pengiriman diisi terpisah.
+    if (!needsCreds && !ingame.trim()) { notify('Username Roblox wajib diisi.', 'error'); return; }
     if (needsCreds) {
       const err = credsError(creds);
       if (err) { notify(err, 'error'); return; }
@@ -60,7 +61,7 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
   };
   const submit = async () => {
     setBusy(true);
-    try { await onCheckout(ingame.trim(), note.trim(), promo?.code, needsCreds ? cleanCreds(creds) : undefined); setCreds(emptyCreds()); setAgree(false); } finally { setBusy(false); setConfirm(false); }
+    try { const cc = needsCreds ? cleanCreds(creds) : undefined; await onCheckout(cc ? cc.username : ingame.trim(), note.trim(), promo?.code, cc); setCreds(emptyCreds()); setAgree(false); } finally { setBusy(false); setConfirm(false); }
   };
 
   return (
@@ -99,10 +100,12 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
             {promoMsg && <div className="promo-msg" role="alert">{promoMsg}</div>}
           </div>
           <div className="checkout-form checkout-note">
-            <div className="form-group" style={{ marginTop: '1.25rem' }}>
-              <label className="form-label">Username In-Game (Blox Fruits)</label>
-              <input className="form-input" maxLength={60} value={ingame} onChange={e => setIngame(e.target.value)} placeholder="Username karakter" />
-            </div>
+            {!needsCreds && (
+              <div className="form-group" style={{ marginTop: '1.25rem' }}>
+                <label className="form-label">Username Roblox (tujuan pengiriman buah)</label>
+                <input className="form-input" maxLength={32} value={ingame} onChange={e => setIngame(e.target.value)} placeholder="Username Roblox" />
+              </div>
+            )}
             <div className="form-group">
               <label className="form-label">Catatan Tambahan (Opsional)</label>
               <textarea className="form-input" rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="Opsional. Jangan tulis password atau kode akun di sini." />

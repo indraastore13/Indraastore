@@ -30,7 +30,7 @@ export default function CredsForm({ value, onChange, disabled }: Props) {
       </div>
       <p className="creds-note">
         Data ini disimpan terenkripsi di server toko, hanya dibuka admin yang mengerjakan pesanan Anda, dan dihapus otomatis setelah pesanan selesai atau dibatalkan.
-        Pakai password khusus untuk joki, lalu ganti password dan buat ulang backup code setelah selesai. Jangan tulis data ini di kolom catatan atau chat.
+        Pakai password khusus untuk joki, lalu ganti password dan buat ulang backup code setelah selesai. Jangan tulis data ini di kolom catatan, email, atau chat.
       </p>
     </div>
   );

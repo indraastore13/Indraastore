@@ -13,17 +13,17 @@
         PageRouter.tsx            pemetaan menu -> halaman
         hooks/                    useNotice, useAuth, useStoreSettings
       core/                       lapisan bersama non-UI
-        config.ts                 apiBaseUrl, uploadUrl, nomor WhatsApp, email admin
+        config.ts                 apiBaseUrl, uploadUrl, email bantuan (SUPPORT_EMAIL), email admin
         context.tsx  types.ts
         api/                      http.ts (klien fetch), upload.ts (unggah gambar)
         hooks/usePoll.ts          pemuatan ulang data berkala
-        lib/                      format.ts, whatsapp.ts, antiInspect.ts
+        lib/                      format.ts, contact.ts, antiInspect.ts
       shared/components/          Modal, Navbar, Notification
       modules/                    satu folder per modul/menu
         auth/        AuthPage, api, types, validation
         home/        HomePage + components (Hero, HowItWorks, TestimonialPreview, Footer)
         services/    ServicesPage, ServiceCard, data/ (daftar layanan, kategori)
-        cart/        CartPage, useCart, useCheckout, whatsapp
+        cart/        CartPage, useCart, useCheckout, orderEmail
         orders/      OrdersPage, api, types, constants, components/StatusBadge
         accounts/    AccountsPage, api, types, utils, components/DetailSection
         testimoni/   TestimoniPage, api, types, components (TestiCard, TestiDetail)

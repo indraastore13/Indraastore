@@ -99,7 +99,7 @@ function buildOrderCreated(username, orders) {
   rows.push(["<strong>Total</strong>", "<strong>" + esc(rupiah(total)) + "</strong>"]);
   const html = layout(
     "Pesanan diterima",
-    P("Halo " + esc(username) + ", pesanan Anda sudah kami terima dan menunggu konfirmasi admin. Selesaikan konfirmasi lewat WhatsApp bila belum, lalu pantau statusnya di halaman Pesanan."),
+    P("Halo " + esc(username) + ", pesanan Anda sudah kami terima dan menunggu konfirmasi admin. Selesaikan konfirmasi lewat email Indraastore70@gmail.com bila belum, lalu pantau statusnya di halaman Pesanan."),
     linesTable(rows),
     "Lihat pesanan", "/pesanan"
   );
@@ -113,7 +113,7 @@ function buildOrderCreated(username, orders) {
 const STATUS_COPY = {
   process: { title: "Pesanan sedang diproses", lead: "Admin sudah mulai mengerjakan pesanan Anda." },
   done: { title: "Pesanan selesai", lead: "Pesanan Anda sudah selesai dikerjakan. Terima kasih sudah memilih Indraa Store." },
-  cancel: { title: "Pesanan dibatalkan", lead: "Pesanan Anda dibatalkan oleh admin. Bila ini tidak sesuai, hubungi admin lewat WhatsApp." },
+  cancel: { title: "Pesanan dibatalkan", lead: "Pesanan Anda dibatalkan oleh admin. Bila ini tidak sesuai, hubungi admin lewat email Indraastore70@gmail.com." },
 };
 
 function buildOrderStatus(username, order, status) {
