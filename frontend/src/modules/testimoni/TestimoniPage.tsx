@@ -4,6 +4,7 @@ import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
 import { byNewest } from '@/core/lib/format';
 import Modal from '@/shared/components/Modal';
+import SkeletonCards from '@/shared/components/Skeleton';
 import { testimoniApi } from './api';
 import TestiCard from './components/TestiCard';
 import type { Testimoni as T } from './types';
@@ -13,7 +14,7 @@ const blank = { layanan: '', rating: '5', pesan: '' };
 
 export default function TestimoniPage({ onOpen, onPhoto }: Props) {
   const { user, navigate, notify } = useApp();
-  const { data, reload } = usePoll(() => testimoniApi.list(), [] as T[], []);
+  const { data, loaded, reload } = usePoll(() => testimoniApi.list(), [] as T[], []);
   const [formOpen, setFormOpen] = useState(false);
   const [f, setF] = useState(blank);
   const [file, setFile] = useState<File | null>(null);
@@ -66,7 +67,8 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
         <button className="btn-primary" onClick={openForm}>Buat Testimoni</button>
       </div>
       <div className="testi-grid">
-        {data.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>Belum ada testimoni.</p></div>}
+        {!loaded && <SkeletonCards kind="testi" count={6} />}
+        {loaded && data.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>Belum ada testimoni.</p></div>}
         {byNewest(data).map(t => <TestiCard key={t.id} t={t} onOpen={onOpen} onPhoto={onPhoto} />)}
       </div>
 

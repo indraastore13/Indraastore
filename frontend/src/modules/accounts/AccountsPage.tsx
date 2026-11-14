@@ -4,6 +4,7 @@ import { usePoll } from '@/core/hooks/usePoll';
 import { byNewest, csv, fmt } from '@/core/lib/format';
 import { waUrl } from '@/core/lib/whatsapp';
 import Modal from '@/shared/components/Modal';
+import SkeletonCards from '@/shared/components/Skeleton';
 import { accountsApi } from './api';
 import DetailSection from './components/DetailSection';
 import type { Account } from './types';
@@ -14,7 +15,7 @@ const LABEL = { tersedia: 'Tersedia', reserved: 'Reserved', terjual: 'Terjual' }
 
 export default function AccountsPage() {
   const { user, navigate, notify } = useApp();
-  const { data, reload } = usePoll(accountsApi.list, [] as Account[], []);
+  const { data, loaded, reload } = usePoll(accountsApi.list, [] as Account[], []);
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<(typeof SORTS)[number][0]>('newest');
   const [sel, setSel] = useState<Account | null>(null);
@@ -52,7 +53,8 @@ export default function AccountsPage() {
         </select>
       </div>
       <div className="acc-grid">
-        {list.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>{q ? 'Akun tidak ditemukan.' : 'Belum ada akun yang dijual saat ini.'}</p></div>}
+        {!loaded && <SkeletonCards kind="acc" count={6} />}
+        {loaded && list.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>{q ? 'Akun tidak ditemukan.' : 'Belum ada akun yang dijual saat ini.'}</p></div>}
         {list.map(a => {
           const d = effectiveAccStatus(a);
           const img = csv(a.foto)[0];

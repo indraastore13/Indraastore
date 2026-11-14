@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/core/context';
 import type { Page } from '@/core/types';
 
 export default function Navbar({ cartCount, onLogout }: { cartCount: number; onLogout: () => void }) {
   const { user, isAdmin, settings, navigate } = useApp();
   const [open, setOpen] = useState(false);
+  // badge keranjang membal sekali saat jumlah bertambah
+  const prevCount = useRef(cartCount);
+  const [bump, setBump] = useState(0);
+  useEffect(() => { if (cartCount > prevCount.current) setBump(b => b + 1); prevCount.current = cartCount; }, [cartCount]);
   const go = (p: Page) => { setOpen(false); navigate(p); };
   const btn = (p: Page, label: string) => <button className="nav-btn" onClick={() => go(p)}>{label}</button>;
 
@@ -26,7 +30,7 @@ export default function Navbar({ cartCount, onLogout }: { cartCount: number; onL
         {user && btn('orders', 'Pesanan')}
         {user && (
           <button className="nav-btn cart-badge" onClick={() => go('cart')}>
-            Keranjang <span className="cart-count">{cartCount}</span>
+            Keranjang <span key={bump} className={`cart-count${bump ? ' cart-bump' : ''}`}>{cartCount}</span>
           </button>
         )}
         {user ? <button className="nav-btn" onClick={() => { setOpen(false); onLogout(); }}>Keluar</button> : <button className="nav-btn primary" onClick={() => go('auth')}>Masuk</button>}

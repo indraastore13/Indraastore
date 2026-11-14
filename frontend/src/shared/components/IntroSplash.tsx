@@ -64,6 +64,9 @@ export default function IntroSplash() {
     return () => window.clearTimeout(t);
   }, [leaving]);
 
+  // beri tahu bagian lain (animasi scroll, hitung naik) bahwa intro sudah selesai
+  useEffect(() => { if (done) window.dispatchEvent(new Event('intro:done')); }, [done]);
+
   // kunci scroll selama animasi, Esc = lewati
   useEffect(() => {
     if (done) return;

@@ -5,6 +5,7 @@ export function usePoll<T>(fetcher: (() => Promise<T>) | null, initial: T, deps:
   const [data, setData] = useState<T>(initial);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false); // true setelah pemuatan pertama selesai (berhasil atau gagal)
   const ref = useRef(fetcher);
   ref.current = fetcher;
 
@@ -13,7 +14,7 @@ export function usePoll<T>(fetcher: (() => Promise<T>) | null, initial: T, deps:
     setLoading(true);
     try { setData(await ref.current()); setError(null); }
     catch (e) { setError((e as Error).message); }
-    finally { setLoading(false); }
+    finally { setLoading(false); setLoaded(true); }
   }, []);
 
   useEffect(() => {
@@ -24,5 +25,5 @@ export function usePoll<T>(fetcher: (() => Promise<T>) | null, initial: T, deps:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
-  return { data, error, loading, reload };
+  return { data, error, loading, loaded, reload };
 }

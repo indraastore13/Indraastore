@@ -1,4 +1,5 @@
 import { useApp } from '@/core/context';
+import { useCountUp } from '@/core/hooks/useCountUp';
 import { usePoll } from '@/core/hooks/usePoll';
 import { homeApi } from '../api';
 
@@ -7,7 +8,8 @@ const STATIC_STATS: [string, string][] = [['99%', 'Rating Kepuasan'], ['24/7', '
 export default function HeroSection() {
   const { user, navigate } = useApp();
   const { data: stats } = usePoll(homeApi.stats, null as { completedOrders: number } | null, [], 60000);
-  const completed = stats ? stats.completedOrders.toLocaleString('id-ID') : '—';
+  const count = useCountUp(stats ? stats.completedOrders : null);
+  const completed = count === null ? '—' : count.toLocaleString('id-ID');
   const items: [string, string][] = [[completed, 'Pesanan Selesai'], ...STATIC_STATS];
   return (
     <div className="hero">

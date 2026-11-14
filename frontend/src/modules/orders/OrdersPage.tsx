@@ -3,6 +3,8 @@ import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
 import { byNewest, fmt } from '@/core/lib/format';
 import { ordersApi } from './api';
+import SkeletonCards from '@/shared/components/Skeleton';
+import { OrderStepper } from './components/OrderStepper';
 import { StatusBadge } from './components/StatusBadge';
 import { statusMap } from './constants';
 import type { Order, Status } from './types';
@@ -10,7 +12,7 @@ import type { Order, Status } from './types';
 export default function OrdersPage() {
   const { user, navigate, notify } = useApp();
   const [filter, setFilter] = useState<'all' | Status>('all');
-  const { data, error, reload } = usePoll(user ? ordersApi.mine : null, [] as Order[], [user?.uid]);
+  const { data, error, loaded, reload } = usePoll(user ? ordersApi.mine : null, [] as Order[], [user?.uid]);
   const list = byNewest(data).filter(o => filter === 'all' || o.status === filter);
 
   const cancel = async (o: Order) => {
@@ -30,6 +32,7 @@ export default function OrdersPage() {
       </div>
       {!user ? <div className="empty-state"><p>Silakan masuk untuk melihat pesanan</p></div>
         : error ? <div className="empty-state"><p>Gagal memuat pesanan: {error}</p></div>
+        : !loaded ? <SkeletonCards kind="order" count={3} />
         : list.length === 0 ? (
           <div className="empty-state"><p>Belum ada pesanan</p>
             <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => navigate('services')}>Lihat Layanan</button></div>
@@ -45,6 +48,7 @@ export default function OrdersPage() {
               <StatusBadge s={o.status} />
               {o.status === 'pending' && <button className="action-btn action-cancel" style={{ marginTop: '0.4rem' }} onClick={() => cancel(o)}>Batalkan</button>}
             </div>
+            <OrderStepper status={o.status} />
           </div>
         ))}
     </div>
