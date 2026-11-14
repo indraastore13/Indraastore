@@ -7,6 +7,7 @@ import { useCheckout } from '@/modules/cart/useCheckout';
 import TestiDetail from '@/modules/testimoni/components/TestiDetail';
 import type { Testimoni } from '@/modules/testimoni/types';
 import Modal from '@/shared/components/Modal';
+import IntroSplash from '@/shared/components/IntroSplash';
 import Navbar from '@/shared/components/Navbar';
 import Notification from '@/shared/components/Notification';
 import PageRouter from './PageRouter';
@@ -20,7 +21,7 @@ export default function App() {
   const [photo, setPhoto] = useState<Testimoni | null>(null);
 
   const { notice, notify } = useNotice();
-  const { user, isAdmin, login, register, logout } = useAuth(notify, setPage);
+  const { user, isAdmin, login, register, verifyEmail, resendCode, forgotPassword, resetPassword, logout } = useAuth(notify, setPage);
   const { settings, services, reloadSettings } = useStoreSettings();
   const cart = useCart({ user, services, settings, notify, navigate: setPage });
   const checkout = useCheckout({ items: cart.items, settings, notify, navigate: setPage, clear: cart.clear });
@@ -33,10 +34,11 @@ export default function App() {
 
   return (
     <AppCtx.Provider value={{ user, isAdmin, settings, services, navigate: setPage, notify, reloadSettings }}>
+      <IntroSplash />
       <Notification {...notice} />
       {view !== 'auth' && view !== 'admin' && <Navbar cartCount={cart.count} onLogout={logout} />}
       <PageRouter view={view} cartItems={cart.items} onAddToCart={cart.add} onRemoveFromCart={cart.remove} onCheckout={checkout}
-        onLogin={login} onRegister={register} onLogout={logout} onBackHome={() => setPage('home')} onOpenTesti={setTesti} onPhoto={setPhoto} />
+        onLogin={login} onRegister={register} onVerify={verifyEmail} onResend={resendCode} onForgot={forgotPassword} onReset={resetPassword} onLogout={logout} onBackHome={() => setPage('home')} onOpenTesti={setTesti} onPhoto={setPhoto} />
       <TestiDetail t={testi} onClose={() => setTesti(null)} onPhoto={setPhoto} />
       <Modal open={!!photo} onClose={() => setPhoto(null)} className="modal-photo">
         {photo && <img src={photo.foto} alt={`Foto dari ${photo.nama}`} />}

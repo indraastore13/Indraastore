@@ -1,5 +1,6 @@
 import type { Page } from '@/core/types';
-import type { RegisterInput } from '@/modules/auth/types';
+import type { LoginResult } from '@/app/hooks/useAuth';
+import type { PendingVerification, RegisterInput } from '@/modules/auth/types';
 import type { Testimoni } from '@/modules/testimoni/types';
 import type { Service } from '@/modules/services/types';
 import AccountsPage from '@/modules/accounts/AccountsPage';
@@ -17,8 +18,12 @@ interface Props {
   onAddToCart: (id: number) => void;
   onRemoveFromCart: (id: number) => void;
   onCheckout: (ingame: string, note: string) => Promise<void>;
-  onLogin: (email: string, password: string) => Promise<void>;
-  onRegister: (p: RegisterInput) => Promise<void>;
+  onLogin: (email: string, password: string) => Promise<LoginResult>;
+  onRegister: (p: RegisterInput) => Promise<PendingVerification | null>;
+  onVerify: (email: string, code: string, ticket: string) => Promise<boolean>;
+  onResend: (email: string, ticket: string) => Promise<number | null>;
+  onForgot: (email: string) => Promise<number | null>;
+  onReset: (email: string, code: string, password: string) => Promise<boolean>;
   onLogout: () => void;
   onBackHome: () => void;
   onOpenTesti: (t: Testimoni) => void;
@@ -33,7 +38,7 @@ export default function PageRouter(p: Props) {
     case 'testimoni': return <TestimoniPage onOpen={p.onOpenTesti} onPhoto={p.onPhoto} />;
     case 'orders': return <OrdersPage />;
     case 'cart': return <CartPage items={p.cartItems} onRemove={p.onRemoveFromCart} onCheckout={p.onCheckout} />;
-    case 'auth': return <AuthPage onLogin={p.onLogin} onRegister={p.onRegister} onBack={p.onBackHome} />;
+    case 'auth': return <AuthPage onLogin={p.onLogin} onRegister={p.onRegister} onVerify={p.onVerify} onResend={p.onResend} onForgot={p.onForgot} onReset={p.onReset} onBack={p.onBackHome} />;
     case 'admin': return <AdminPage onLogout={p.onLogout} />;
   }
 }

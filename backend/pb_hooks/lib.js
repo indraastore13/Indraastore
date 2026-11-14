@@ -2,7 +2,7 @@
 // (handler PocketBase berjalan di runtime terpisah, jadi variabel di luar handler tidak terlihat.)
 
 const SAFE_NAME = /^[A-Za-z0-9 ._-]{2,32}$/;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMAIL_RE = /^[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
 const STATUSES = ["pending", "process", "done", "cancel"];
 
 const catalog = require(`${__hooks}/catalog.js`);
@@ -45,7 +45,8 @@ function currentUser(e) {
   if (!token) return null;
   try {
     const rec = $app.findAuthRecordByToken(token, "auth");
-    if (rec && rec.collection().name === "users") return rec;
+    // akun yang emailnya belum diverifikasi tidak boleh punya sesi (token dari jalur mana pun ditolak)
+    if (rec && rec.collection().name === "users" && rec.verified()) return rec;
   } catch (_) { /* token tidak valid / kedaluwarsa */ }
   return null;
 }

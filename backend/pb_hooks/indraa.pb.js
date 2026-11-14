@@ -10,6 +10,7 @@ routerAdd("GET", "/ib/health", (e) => e.json(200, { ok: true }));
 // ======================= AUTH =======================
 routerAdd("POST", "/ib/auth/register", (e) => {
   const L = require(`${__hooks}/lib.js`);
+  const O = require(`${__hooks}/otp.js`);
   const b = L.body(e);
   const username = L.str(b.username, 32);
   const ingame = L.str(b.ingame, 32);
@@ -21,26 +22,53 @@ routerAdd("POST", "/ib/auth/register", (e) => {
   if (!L.EMAIL_RE.test(email)) return L.err(e, 400, "Format email tidak valid.");
   if (password.length < 6 || password.length > 71) return L.err(e, 400, "Password harus 6-71 karakter.");
 
-  try {
-    $app.findAuthRecordByEmail("users", email);
+  // Email yang sudah terverifikasi tidak bisa didaftarkan lagi. Akun yang BELUM terverifikasi boleh
+  // didaftarkan ulang (menimpa data lama), supaya orang lain tidak bisa "memblokir" email Anda
+  // dengan mendaftarkannya lebih dulu. Akun admin tidak pernah ditimpa.
+  let existing = null;
+  try { existing = $app.findAuthRecordByEmail("users", email); } catch (_) { existing = null; }
+  if (existing && (existing.verified() || existing.getString("role") === "admin")) {
     return L.err(e, 400, "Email sudah terdaftar.");
-  } catch (_) { /* belum terdaftar: lanjut */ }
+  }
 
-  let rec;
+  // 1) siapkan kode + ticket (di sini batas kirim / jeda diperiksa, sebelum data akun disentuh)
+  const tk = O.newTicket();
+  const issued = O.issueCode(email, "verify", tk.hash);
+  if (!issued.ok) {
+    if (issued.reason === "cooldown") return e.json(429, { error: "Tunggu " + issued.wait + " detik sebelum meminta kode lagi.", wait: issued.wait });
+    if (issued.reason === "limit") return L.err(e, 429, "Terlalu sering meminta kode. Coba lagi dalam 1 jam.");
+    return L.err(e, 503, "Layanan sedang sibuk. Coba lagi beberapa menit lagi.");
+  }
+
+  // 2) buat / timpa akun (belum terverifikasi = belum bisa login)
   try {
-    rec = new Record($app.findCollectionByNameOrId("users"));
+    const rec = existing || new Record($app.findCollectionByNameOrId("users"));
     rec.setEmail(email);
     rec.setPassword(password);
     rec.set("username", username);
     rec.set("ingame", ingame);
     rec.set("role", "user"); // admin hanya diberikan manual lewat panel PocketBase
+    rec.setVerified(false);
+    if (existing) rec.refreshTokenKey();
     $app.save(rec);
   } catch (x) {
     $app.logger().error("register gagal", "error", String(x));
+    O.discard(email, "verify");
     return L.err(e, 400, "Registrasi gagal. Periksa data Anda.");
   }
+
+  // 3) kirim kode ke email
+  try {
+    O.sendCodeEmail(email, "verify", issued.code);
+  } catch (x) {
+    $app.logger().error("kirim kode verifikasi gagal", "error", String(x));
+    O.invalidate(email, "verify");
+    return L.err(e, 502, "Email verifikasi gagal dikirim. Coba lagi sebentar lagi.");
+  }
+
   L.noStore(e);
-  return e.json(200, L.sessionOut(rec));
+  // TIDAK ada token di sini: sesi baru diberikan setelah kode benar (POST /ib/auth/verify-email).
+  return e.json(200, { pending: true, email: email, ticket: tk.ticket, wait: Math.round(O.RESEND_COOLDOWN_MS / 1000) });
 });
 
 routerAdd("POST", "/ib/auth/login", (e) => {
@@ -53,6 +81,16 @@ routerAdd("POST", "/ib/auth/login", (e) => {
   let rec = null;
   try { rec = $app.findAuthRecordByEmail("users", email); } catch (_) { rec = null; }
   if (!rec || !rec.validatePassword(password)) return L.err(e, 401, "Email atau password salah.");
+
+  // Password benar tetapi email belum diverifikasi: tidak ada sesi. (Status ini baru diberitahukan
+  // setelah password terbukti benar, jadi tidak membocorkan email mana yang terdaftar.)
+  if (!rec.verified()) {
+    return e.json(403, {
+      error: "Email belum diverifikasi. Daftar ulang dengan email yang sama untuk mendapatkan kode verifikasi baru.",
+      needsVerify: true,
+      email: email,
+    });
+  }
 
   L.noStore(e);
   return e.json(200, L.sessionOut(rec));

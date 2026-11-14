@@ -881,7 +881,9 @@ nav {
 
 /* ============ RESPONSIVE — MOBILE & PC ============ */
 
-/* --- Hamburger button (mobile only) --- */
+/* --- Hamburger button (mobile only) ---
+   Tombol TIDAK berputar / bergeser saat ditekan. Lebarnya dikunci supaya posisinya tetap sama
+   walau label berganti antara "Menu" dan "Tutup". */
 .nav-hamburger {
   display: none;
   position: relative;
@@ -891,16 +893,21 @@ nav {
   color: #ffffff;
   font-size: 1.3rem;
   line-height: 1;
-  padding: 0.4rem 0.65rem;
+  padding: 0.4rem 0;
+  width: 5.2rem;
+  text-align: center;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s, transform 0.3s;
+  transform: none;
+  transition: background 0.2s, border-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
 }
 .nav-hamburger:hover,
+.nav-hamburger:active,
 .nav-hamburger.active {
   border-color: #ffffff;
   background: rgba(255,255,255,0.12);
-  transform: rotate(90deg);
+  transform: none;
 }
 
 /* --- Sliding nav: navbar auto-hide saat scroll ke bawah --- */
@@ -1976,3 +1983,21 @@ body.scroll-locked { overflow: hidden; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.error { background: var(--red); }
+
+/* ============ VERIFIKASI EMAIL & LUPA PASSWORD ============ */
+.auth-step-title { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-bottom: 0.4rem; text-align: center; }
+.auth-step-text { font-size: 0.85rem; line-height: 1.6; color: var(--text2); text-align: center; margin-bottom: 1.25rem; overflow-wrap: anywhere; }
+.auth-step-text strong { color: var(--text); }
+.auth-step-actions { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; margin-top: 1rem; }
+.auth-step-actions .btn-link:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: none; }
+.auth-hint { font-size: 0.78rem; color: var(--text3); margin: -0.5rem 0 0.75rem; }
+.form-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+.code-input {
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  padding: 0.7rem 0.5rem 0.7rem calc(0.5rem + 0.5em); /* geser sedikit supaya angka tampak tepat di tengah */
+  font-variant-numeric: tabular-nums;
+}
+.code-input::placeholder { letter-spacing: 0.5em; opacity: 0.35; }
