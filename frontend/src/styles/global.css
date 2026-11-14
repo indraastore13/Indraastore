@@ -2193,3 +2193,14 @@ body.scroll-locked { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .rating-bar-fill, .week-bar { transition: none; }
 }
+
+/* ============ KODE PROMO ============ */
+.promo-box { margin: 1rem 0 0; }
+.promo-row { display: flex; gap: 0.5rem; }
+.promo-row .form-input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.04em; }
+.promo-row .btn-secondary { padding: 0.55rem 1.1rem; font-size: 0.875rem; white-space: nowrap; }
+.promo-applied { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; background: rgba(62,155,114,0.10); border: 1px solid rgba(62,155,114,0.35); color: var(--green); border-radius: 10px; padding: 0.6rem 0.9rem; font-size: 0.85rem; }
+.promo-msg { margin-top: 0.4rem; font-size: 0.8rem; color: var(--red); }
+.promo-row-saved span { color: var(--green); }
+.order-promo { font-size: 0.72rem; font-weight: 600; color: var(--green); margin-top: 0.15rem; }
+.promo-check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--text2); cursor: pointer; }

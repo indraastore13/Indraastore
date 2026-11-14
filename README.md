@@ -29,7 +29,7 @@ Setiap `git push` ke `main` membangun dan memasang ulang website otomatis.
 cd ~/indraa-store            # clone repo ini di VM
 git pull
 sudo cp backend/pb_hooks/*.js /opt/pocketbase-joki/pb_hooks/
-sudo cp backend/pb_migrations/*.js /opt/pocketbase-joki/pb_migrations/   # wajib kali ini: 1760000003_account_offers.js (koleksi pengajuan jual akun)
+sudo cp backend/pb_migrations/*.js /opt/pocketbase-joki/pb_migrations/   # wajib kali ini: 1760000004_mail_promo.js (antrean email, kode promo, field promo di pesanan)
 sudo chown -R apptimely:apptimely /opt/pocketbase-joki
 sudo systemctl restart pocketbase-joki
 curl http://127.0.0.1:8110/ib/health
@@ -74,6 +74,30 @@ Cloudflare Pages otomatis menyajikan `index.html` untuk alamat seperti `/layanan
 Setelah deploy, daftarkan `https://indraastore.my.id/sitemap.xml` di Google Search Console. Catatan: isi halaman dirender oleh JavaScript, jadi indeks Google lebih lambat daripada situs statis. Hasilnya cukup untuk
 kata kunci merek dan halaman utama, tetapi tidak menyamai situs yang di-render di server.
 
+## Email notifikasi
+Pembeli dan penjual akun mendapat email otomatis (kode: `backend/pb_hooks/mailer.js`, `mail_queue.pb.js`):
+- **Pesanan diterima** saat checkout (ringkasan item, potongan promo, total)
+- **Status pesanan** diubah admin menjadi diproses, selesai, atau dibatalkan (pembeli membatalkan sendiri: tidak ada email)
+- **Pengajuan jual akun** disetujui atau ditolak (beserta catatan admin)
+
+Email tidak dikirim langsung. Setiap email masuk ke koleksi `mail_queue`, lalu cron `indraa-mail-queue` mengirim maksimal 15 email per menit
+dan mencoba ulang sampai 3 kali bila SMTP gagal. Email yang sudah terkirim dihapus dari antrean; yang gagal terus dibuang setelah 2 hari.
+Syaratnya sama dengan kode verifikasi: SMTP di PocketBase dashboard > Settings > Mail settings harus aktif.
+Opsional: set env `SITE_URL` (default `https://indraastore.my.id`) bila alamat website berubah; dipakai untuk tombol di dalam email.
+Memeriksa antrean: dashboard PocketBase > koleksi `mail_queue` (kolom `lastError` berisi alasan bila gagal).
+
+## Kode promo
+Admin mengelola kode di panel **Promo** (`modules/admin/panels/PromoPanel.tsx`). Setiap kode punya: jenis (persen atau nominal), besar potongan,
+potongan maksimal (untuk persen), minimal belanja, kuota total, batas per pengguna, tanggal mulai dan berakhir, status aktif, dan catatan internal.
+- Pembeli memasukkan kode di keranjang. Tombol **Pakai** hanya pratinjau; potongan sebenarnya dihitung ulang server saat pesanan dibuat
+  (`POST /ib/orders` dengan field `promo`), jadi harga tidak bisa dimanipulasi dari browser.
+- Satu kali checkout dihitung satu pemakaian. Diskon dibagi ke tiap baris pesanan; `price` di pesanan adalah harga setelah diskon
+  (pendapatan di dashboard = harga yang dibayar). Kolom `promoCode` dan `discount` tercatat di tiap pesanan dan ikut ekspor CSV.
+- Kuota dan jatah per pengguna diperiksa di dalam transaksi database. Pesanan yang dibatalkan tidak dihitung, jadi kuota kembali.
+- Kode tidak bisa diubah setelah dibuat (riwayat pemakaian dicatat per kode). Menghapus kode tidak mengubah pesanan lama.
+- Promo hanya untuk pesanan layanan di keranjang; pembelian akun lewat halaman Akun tidak memakai promo.
+Route: `POST /ib/promo/check` (pembeli), `GET/POST /ib/promos`, `PATCH/DELETE /ib/promos/{id}` (admin), di `backend/pb_hooks/promo.pb.js`.
+
 ## Animasi pembuka
 `frontend/src/shared/components/IntroSplash.tsx` (+ `.css`): slide otomatis dengan teks muncul huruf demi huruf, tombol Lewati, otomatis dilewati
 bagi pengguna dengan pengaturan "kurangi gerakan". Isi slide dan durasi ada di bagian atas file. `ONCE_PER_SESSION = true` agar hanya tampil sekali per tab.
@@ -86,6 +110,6 @@ node scripts/gen-catalog.mjs ../frontend/src/modules/services/data/services.ts
 Commit `backend/pb_hooks/catalog.js`, lalu perbarui VM seperti di atas.
 
 ## Catatan migrasi
-`backend/pb_migrations/` berisi `1760000000_indraa_init.js` (skema final), `1760000001_uploads_uid.js`, dan `1760000002_email_verification.js` (kode verifikasi), dan `1760000003_account_offers.js` (pengajuan jual akun). Di server ada migrasi lama
+`backend/pb_migrations/` berisi `1760000000_indraa_init.js` (skema final), `1760000001_uploads_uid.js`, `1760000002_email_verification.js` (kode verifikasi), `1760000003_account_offers.js` (pengajuan jual akun), dan `1760000004_mail_promo.js` (antrean email, kode promo, field promo di pesanan). Di server ada migrasi lama
 (`*_created_joki/orders/testimonials`, `*_updated_users`) yang sudah tercatat terpakai dan sengaja tidak disalin ke sini,
 karena akan bentrok dengan skema baru kalau database dibuat dari nol.

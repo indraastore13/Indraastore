@@ -150,7 +150,10 @@ routerAdd("PATCH", "/ib/offers/{id}", (e) => {
   if (state === "notfound") return L.err(e, 404, "Pengajuan tidak ditemukan.");
   if (state === "done") return L.err(e, 409, "Pengajuan ini sudah dinilai.");
   if (state === "badprice") return L.err(e, 400, "Harga jual tidak valid.");
-  return e.json(200, L.offerOut(result));
+  // Penjual diberi tahu lewat email (antrean; gagal kirim tidak memengaruhi penilaian).
+  const out = L.offerOut(result);
+  require(`${__hooks}/mailer.js`).notifyOfferDecision($app, result.getString("uid"), result.getString("user"), out, out.status === "approved");
+  return e.json(200, out);
 });
 
 // Admin boleh menghapus pengajuan apa pun. Penjual hanya boleh menarik pengajuan miliknya yang masih menunggu.

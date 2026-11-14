@@ -20,7 +20,7 @@ interface Props {
   cartItems: Service[];
   onAddToCart: (id: number) => void;
   onRemoveFromCart: (id: number) => void;
-  onCheckout: (ingame: string, note: string) => Promise<void>;
+  onCheckout: (ingame: string, note: string, promo?: string) => Promise<void>;
   onLogin: (email: string, password: string) => Promise<LoginResult>;
   onRegister: (p: RegisterInput) => Promise<PendingVerification | null>;
   onVerify: (email: string, code: string, ticket: string) => Promise<boolean>;

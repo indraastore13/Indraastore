@@ -97,6 +97,8 @@ function orderOut(r) {
     date: r.getString("date"),
     ingame: r.getString("ingame"),
     note: r.getString("note"),
+    discount: r.getInt("discount"),
+    promoCode: r.getString("promoCode"),
     createdAtMs: createdMs(r),
   };
 }

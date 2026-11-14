@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/core/context';
 import { fmt } from '@/core/lib/format';
 import Modal from '@/shared/components/Modal';
+import { promoApi } from '@/modules/promo/api';
+import type { PromoCheck } from '@/modules/promo/types';
 import type { Service } from '@/modules/services/types';
 
-interface Props { items: Service[]; onRemove: (id: number) => void; onCheckout: (ingame: string, note: string) => Promise<void>; }
+interface Props { items: Service[]; onRemove: (id: number) => void; onCheckout: (ingame: string, note: string, promo?: string) => Promise<void>; }
 
 export default function CartPage({ items, onRemove, onCheckout }: Props) {
   const { navigate, notify, user } = useApp();
@@ -12,7 +14,33 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
   const [note, setNote] = useState('');
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
-  const total = items.reduce((s, c) => s + c.price, 0);
+  const subtotal = items.reduce((s, c) => s + c.price, 0);
+  const [promoInput, setPromoInput] = useState('');
+  const [promo, setPromo] = useState<PromoCheck | null>(null);
+  const [promoMsg, setPromoMsg] = useState('');
+  const [promoBusy, setPromoBusy] = useState(false);
+  // Potongan dihitung server untuk isi keranjang tertentu; bila isi keranjang berubah, kode perlu diterapkan lagi.
+  const cartKey = items.map(c => c.id).join(',');
+  const lastKey = useRef(cartKey);
+  useEffect(() => {
+    if (lastKey.current === cartKey) return;
+    lastKey.current = cartKey;
+    setPromo(prev => { if (prev) setPromoMsg('Isi keranjang berubah. Terapkan kode promo lagi.'); return null; });
+  }, [cartKey]);
+  const total = promo ? promo.total : subtotal;
+  const shownSubtotal = promo ? promo.subtotal : subtotal;
+
+  const applyPromo = async () => {
+    const code = promoInput.trim();
+    if (!code) { setPromoMsg('Masukkan kode promo.'); return; }
+    setPromoBusy(true); setPromoMsg('');
+    try {
+      const r = await promoApi.check(code, items.map(c => ({ serviceId: c.id })));
+      setPromo(r); setPromoInput(r.code);
+    } catch (e) { setPromo(null); setPromoMsg((e as Error).message || 'Kode promo tidak dapat dipakai.'); }
+    finally { setPromoBusy(false); }
+  };
+  const removePromo = () => { setPromo(null); setPromoInput(''); setPromoMsg(''); };
 
   const open = () => {
     if (!ingame.trim()) { notify('Username in-game wajib diisi.', 'error'); return; }
@@ -20,7 +48,7 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
   };
   const submit = async () => {
     setBusy(true);
-    try { await onCheckout(ingame.trim(), note.trim()); } finally { setBusy(false); setConfirm(false); }
+    try { await onCheckout(ingame.trim(), note.trim(), promo?.code); } finally { setBusy(false); setConfirm(false); }
   };
 
   return (
@@ -40,9 +68,23 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
             </div>
           ))}
           <div className="cart-summary">
-            <div className="cart-summary-row"><span>Subtotal</span><span>{fmt(total)}</span></div>
+            <div className="cart-summary-row"><span>Subtotal</span><span>{fmt(shownSubtotal)}</span></div>
+            {promo && <div className="cart-summary-row promo-row-saved"><span>Promo {promo.code}</span><span>−{fmt(promo.discount)}</span></div>}
             <div className="cart-summary-row"><span>Biaya Layanan</span><span>Rp 0</span></div>
             <div className="cart-summary-row total"><span>Total Pembayaran</span><span>{fmt(total)}</span></div>
+          </div>
+          <div className="promo-box">
+            <label className="form-label" htmlFor="promo-code">Kode promo</label>
+            {promo ? (
+              <div className="promo-applied"><span>Kode <strong>{promo.code}</strong> dipakai, hemat {fmt(promo.discount)}</span><button type="button" className="remove-btn" onClick={removePromo}>Hapus</button></div>
+            ) : (
+              <div className="promo-row">
+                <input id="promo-code" className="form-input" maxLength={24} autoCapitalize="characters" autoComplete="off" value={promoInput} placeholder="Punya kode promo?"
+                  onChange={e => { setPromoInput(e.target.value.toUpperCase()); setPromoMsg(''); }} onKeyDown={e => { if (e.key === 'Enter') void applyPromo(); }} />
+                <button type="button" className="btn-secondary" disabled={promoBusy || !promoInput.trim()} onClick={applyPromo}>{promoBusy ? 'Memeriksa...' : 'Pakai'}</button>
+              </div>
+            )}
+            {promoMsg && <div className="promo-msg" role="alert">{promoMsg}</div>}
           </div>
           <div className="safe-note">Harga akhir dihitung ulang oleh server saat pesanan dibuat. Setelah itu Anda diarahkan ke WhatsApp untuk konfirmasi, dan statusnya bisa dipantau di halaman Pesanan.</div>
           <div className="checkout-form checkout-note">
@@ -61,6 +103,7 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
       <Modal open={confirm} onClose={() => !busy && setConfirm(false)}>
         <div className="modal-title">Konfirmasi Pesanan</div>
         {items.map(c => <div className="cart-summary-row" key={c.id}><span>{c.name}</span><span>{fmt(c.price)}</span></div>)}
+        {promo && <div className="cart-summary-row promo-row-saved"><span>Promo {promo.code}</span><span>−{fmt(promo.discount)}</span></div>}
         <div className="cart-summary-row total"><span>Total</span><span>{fmt(total)}</span></div>
         <div className="modal-btns">
           <button className="modal-btn modal-cancel" disabled={busy} onClick={() => setConfirm(false)}>Batal</button>

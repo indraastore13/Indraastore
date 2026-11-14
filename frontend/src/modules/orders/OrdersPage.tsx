@@ -45,7 +45,7 @@ export default function OrdersPage() {
               <div className="order-date">{o.date} · {o.ingame}</div>
             </div>
             <div className="order-meta">
-              <div className="order-price">{fmt(o.price)}</div>
+              <div className="order-price">{fmt(o.price)}{o.discount > 0 && <div className="order-promo">Hemat {fmt(o.discount)} · {o.promoCode}</div>}</div>
               <StatusBadge s={o.status} />
               {o.status === 'pending' && <button className="action-btn action-cancel" style={{ marginTop: '0.4rem' }} onClick={() => cancel(o)}>Batalkan</button>}
               {o.status !== 'cancel' && <a className="order-help" href={waUrl(`Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${o.service}).`)} target="_blank" rel="noreferrer">Tanya admin</a>}

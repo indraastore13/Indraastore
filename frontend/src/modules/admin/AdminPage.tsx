@@ -9,12 +9,13 @@ import AccountsPanel from './panels/AccountsPanel';
 import DashboardPanel from './panels/DashboardPanel';
 import OffersPanel from './panels/OffersPanel';
 import OrdersPanel from './panels/OrdersPanel';
+import PromoPanel from './panels/PromoPanel';
 import StorePanel from './panels/StorePanel';
 import TestimoniPanel from './panels/TestimoniPanel';
 import UsersPanel from './panels/UsersPanel';
 
-type Panel = 'dashboard' | 'orders' | 'store' | 'users' | 'akun' | 'offers' | 'testimoni';
-const PANELS: [Panel, string][] = [['dashboard', 'Dashboard'], ['orders', 'Pesanan'], ['store', 'Toko'], ['users', 'Pengguna'], ['akun', 'Akun'], ['offers', 'Pengajuan'], ['testimoni', 'Testimoni']];
+type Panel = 'dashboard' | 'orders' | 'promo' | 'store' | 'users' | 'akun' | 'offers' | 'testimoni';
+const PANELS: [Panel, string][] = [['dashboard', 'Dashboard'], ['orders', 'Pesanan'], ['promo', 'Promo'], ['store', 'Toko'], ['users', 'Pengguna'], ['akun', 'Akun'], ['offers', 'Pengajuan'], ['testimoni', 'Testimoni']];
 
 export default function AdminPage({ onLogout }: { onLogout: () => void }) {
   const { navigate } = useApp();
@@ -35,6 +36,7 @@ export default function AdminPage({ onLogout }: { onLogout: () => void }) {
       <div className="admin-content"><div className="admin-panel active">
         {panel === 'dashboard' && <DashboardPanel orders={orders} pendingOffers={pendingOffers} goOffers={() => setPanel('offers')} />}
         {panel === 'orders' && <OrdersPanel orders={orders} reload={() => void reload()} />}
+        {panel === 'promo' && <PromoPanel />}
         {panel === 'store' && <StorePanel />}
         {panel === 'users' && <UsersPanel orders={orders} />}
         {panel === 'akun' && <AccountsPanel />}

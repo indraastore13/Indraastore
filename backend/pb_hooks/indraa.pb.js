@@ -205,27 +205,30 @@ routerAdd("POST", "/ib/orders", (e) => {
   if (!st.storeOpen) return L.err(e, 400, "Toko sedang tutup.");
 
   // Harga & nama layanan SELALU dihitung server (katalog + override admin); nilai dari klien diabaikan.
-  const lines = [];
-  const seen = {};
-  for (let i = 0; i < items.length; i++) {
-    const id = String(Number(items[i] && items[i].serviceId));
-    const svc = L.catalogById[id];
-    if (!svc) return L.err(e, 400, "Layanan tidak dikenal.");
-    if (seen[id]) continue;
-    seen[id] = true;
-    if (svc.category === "fruit" && st.fruitStock[id] !== undefined && st.fruitStock[id] <= 0) {
-      return L.err(e, 400, `Stok ${svc.name} sedang habis.`);
-    }
-    lines.push({ svc: svc, price: st.prices[id] !== undefined ? st.prices[id] : svc.price });
-  }
+  const P = require(`${__hooks}/promo.js`);
+  const priced = P.priceLines(items, st);
+  if (priced.error) return L.err(e, 400, priced.error);
+  const lines = priced.lines;
+  const promoCode = P.normalizeCode(b.promo);
 
   const out = [];
+  let promoError = "";
   try {
     $app.runInTransaction((tx) => {
+      // Kode promo diperiksa DI DALAM transaksi: kuota terakhir tidak bisa direbut dua pembeli sekaligus.
+      let discounts = lines.map(() => 0);
+      let usedCode = "";
+      const checkoutId = $security.randomString(12);
+      if (promoCode) {
+        const ev = P.evaluate(tx, promoCode, u.id, P.subtotalOf(lines));
+        if (!ev.ok) { promoError = ev.error; return; }
+        discounts = P.splitDiscount(lines.map((l) => l.price), ev.discount);
+        usedCode = ev.code;
+      }
       const sr = L.settingsRecord(tx);
       let seq = sr.getInt("orderSeq");
       const col = tx.findCollectionByNameOrId("orders");
-      lines.forEach((ln) => {
+      lines.forEach((ln, i) => {
         seq++;
         const rec = new Record(col);
         rec.set("code", "BJK-" + (seq < 1000 ? ("00" + seq).slice(-3) : String(seq)));
@@ -233,7 +236,10 @@ routerAdd("POST", "/ib/orders", (e) => {
         rec.set("uid", u.id);
         rec.set("serviceId", ln.svc.id);
         rec.set("service", ln.svc.name);
-        rec.set("price", ln.price);
+        rec.set("price", ln.price - discounts[i]);
+        rec.set("discount", discounts[i]);
+        rec.set("promoCode", usedCode);
+        rec.set("checkoutId", checkoutId);
         rec.set("status", "pending");
         rec.set("date", L.todayWib());
         rec.set("ingame", ingame);
@@ -248,6 +254,10 @@ routerAdd("POST", "/ib/orders", (e) => {
     $app.logger().error("buat pesanan gagal", "error", String(x));
     return L.err(e, 500, "Gagal membuat pesanan.");
   }
+  if (promoError) return L.err(e, 400, promoError);
+
+  // Email konfirmasi masuk antrean (dikirim cron); gagal kirim tidak memengaruhi pesanan.
+  require(`${__hooks}/mailer.js`).notifyOrdersCreated($app, u.id, u.getString("username"), out);
   return e.json(200, out);
 });
 
@@ -266,8 +276,14 @@ routerAdd("PATCH", "/ib/orders/{id}", (e) => {
     if (rec.getString("uid") !== u.id) return L.err(e, 403, "Bukan pesanan Anda.");
     if (status !== "cancel" || rec.getString("status") !== "pending") return L.err(e, 403, "Pesanan tidak dapat diubah.");
   }
+  const before = rec.getString("status");
   rec.set("status", status);
   $app.save(rec);
+  // Admin mengubah status -> pembeli diberi tahu lewat email. (Pembeli membatalkan sendiri: tidak perlu email.)
+  if (L.isAdmin(u) && status !== before) {
+    const o = L.orderOut(rec);
+    require(`${__hooks}/mailer.js`).notifyOrderStatus($app, rec.getString("uid"), rec.getString("user"), o, status);
+  }
   return e.json(200, L.orderOut(rec));
 });
 
