@@ -26,7 +26,7 @@ export default function Navbar({ cartCount, onLogout }: { cartCount: number; onL
         {user && btn('orders', 'Pesanan')}
         {user && (
           <button className="nav-btn cart-badge" onClick={() => go('cart')}>
-            Keranjang{cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+            Keranjang <span className="cart-count">{cartCount}</span>
           </button>
         )}
         {user ? <button className="nav-btn" onClick={() => { setOpen(false); onLogout(); }}>Keluar</button> : <button className="nav-btn primary" onClick={() => go('auth')}>Masuk</button>}

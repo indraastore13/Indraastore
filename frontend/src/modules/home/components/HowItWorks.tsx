@@ -1,8 +1,8 @@
 const STEPS = [
-  ['1', 'Pilih layanan', 'Tambahkan layanan yang dibutuhkan ke keranjang.'],
-  ['2', 'Masuk dan checkout', 'Isi username in-game dan catatan bila ada.'],
-  ['3', 'Konfirmasi', 'Pesanan dikonfirmasi lewat WhatsApp.'],
-  ['4', 'Pengerjaan', 'Status pesanan dapat dilihat di halaman Pesanan.'],
+  ['01', 'Pilih layanan', 'Tambahkan layanan yang dibutuhkan ke keranjang.'],
+  ['02', 'Masuk dan checkout', 'Isi username in-game dan catatan bila ada.'],
+  ['03', 'Konfirmasi', 'Pesanan dikonfirmasi lewat WhatsApp.'],
+  ['04', 'Pengerjaan', 'Status pesanan dapat dilihat di halaman Pesanan.'],
 ];
 
 export default function HowItWorks() {

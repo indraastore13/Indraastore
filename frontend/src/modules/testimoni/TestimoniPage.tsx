@@ -3,6 +3,7 @@ import { uploadImage } from '@/core/api/upload';
 import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
 import { byNewest } from '@/core/lib/format';
+import Modal from '@/shared/components/Modal';
 import { testimoniApi } from './api';
 import TestiCard from './components/TestiCard';
 import type { Testimoni as T } from './types';
@@ -13,6 +14,7 @@ const blank = { layanan: '', rating: '5', pesan: '' };
 export default function TestimoniPage({ onOpen, onPhoto }: Props) {
   const { user, navigate, notify } = useApp();
   const { data, reload } = usePoll(() => testimoniApi.list(), [] as T[], []);
+  const [formOpen, setFormOpen] = useState(false);
   const [f, setF] = useState(blank);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
@@ -26,6 +28,12 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
+  const openForm = () => {
+    if (!user) { notify('Masuk terlebih dahulu untuk membuat testimoni.', 'error'); navigate('auth'); return; }
+    setFormOpen(true);
+  };
+  const closeForm = () => { if (!busy) setFormOpen(false); };
+
   const pick = (files: FileList | null) => {
     const picked = files?.[0];
     if (input.current) input.current.value = '';
@@ -35,7 +43,6 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
   };
 
   const submit = async () => {
-    if (!user) { notify('Masuk terlebih dahulu untuk mengirim testimoni.', 'error'); navigate('auth'); return; }
     const layanan = f.layanan.trim();
     const pesan = f.pesan.trim();
     if (!layanan) { notify('Layanan wajib diisi.', 'error'); return; }
@@ -46,7 +53,7 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
       const foto = file ? await uploadImage(file) : '';
       await testimoniApi.submit({ layanan, rating: f.rating, pesan, foto });
       notify('Testimoni terkirim.');
-      setF(blank); setFile(null); void reload();
+      setF(blank); setFile(null); setFormOpen(false); void reload();
     } catch (e) { notify((e as Error).message || 'Gagal mengirim testimoni.', 'error'); }
     finally { setBusy(false); }
   };
@@ -55,12 +62,16 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
     <div className="orders-page">
       <div className="page-title">Testimoni</div>
       <div className="page-subtitle">Ulasan dari pelanggan.</div>
+      <div className="testi-toolbar">
+        <button className="btn-primary" onClick={openForm}>Buat Testimoni</button>
+      </div>
       <div className="testi-grid">
         {data.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>Belum ada testimoni.</p></div>}
         {byNewest(data).map(t => <TestiCard key={t.id} t={t} onOpen={onOpen} onPhoto={onPhoto} />)}
       </div>
-      <div className="checkout-form form-block">
-        <div className="form-heading">Tulis testimoni</div>
+
+      <Modal open={formOpen} onClose={closeForm} className="testi-form-box">
+        <div className="modal-title">Buat Testimoni</div>
         <div className="form-group"><label className="form-label">Layanan</label>
           <input className="form-input" maxLength={200} value={f.layanan} onChange={e => setF({ ...f, layanan: e.target.value })} placeholder="Contoh: Joki level" /></div>
         <div className="form-group"><label className="form-label">Rating</label>
@@ -81,8 +92,11 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
               Pilih gambar
             </label>
           )}</div>
-        <button className="form-submit" disabled={busy} onClick={submit}>{busy ? 'Mengirim...' : 'Kirim'}</button>
-      </div>
+        <div className="modal-btns">
+          <button className="modal-btn modal-cancel" disabled={busy} onClick={closeForm}>Batal</button>
+          <button className="modal-btn modal-confirm" disabled={busy} onClick={submit}>{busy ? 'Mengirim...' : 'Kirim'}</button>
+        </div>
+      </Modal>
     </div>
   );
 }
