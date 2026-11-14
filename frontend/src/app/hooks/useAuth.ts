@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ApiError } from '@/core/api/http';
+import { ApiError, getToken } from '@/core/api/http';
 import type { NoticeType, Page } from '@/core/types';
 import { authApi } from '@/modules/auth/api';
 import { clearPending, savePending } from '@/modules/auth/pending';
@@ -10,7 +10,13 @@ export type LoginResult = 'ok' | 'unverified' | 'error';
 
 export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (p: Page) => void) {
   const [user, setUser] = useState<User | null>(null);
-  useEffect(() => { authApi.me().then(setUser).catch(() => undefined); }, []);
+  // ready = pemeriksaan sesi awal selesai. Dipakai agar halaman pribadi (mis. /pesanan dibuka langsung) tidak sempat
+  // menampilkan form Masuk padahal pengguna sebenarnya masih login.
+  const [ready, setReady] = useState(() => !getToken());
+  useEffect(() => {
+    if (!getToken()) return;
+    authApi.me().then(setUser).catch(() => undefined).finally(() => setReady(true));
+  }, []);
 
   const fail = (prefix: string, e: unknown) => notify(prefix + (e as Error).message, 'error');
 
@@ -67,10 +73,23 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
     catch (e) { fail('', e); return false; }
   };
 
+  const updateProfile = async (username: string, ingame: string): Promise<boolean> => {
+    if (!SAFE_NAME.test(username) || !SAFE_NAME.test(ingame)) { notify('Username hanya boleh huruf, angka, spasi, . _ - (2-32 karakter).', 'error'); return false; }
+    try { setUser(await authApi.updateProfile({ username, ingame })); notify('Profil berhasil disimpan.'); return true; }
+    catch (e) { fail('', e); return false; }
+  };
+
+  const changePassword = async (oldPassword: string, newPassword: string): Promise<boolean> => {
+    if (!oldPassword || !newPassword) { notify('Password lama dan baru wajib diisi.', 'error'); return false; }
+    if (newPassword.length < 6) { notify('Password baru minimal 6 karakter.', 'error'); return false; }
+    try { setUser(await authApi.changePassword(oldPassword, newPassword)); notify('Password diganti. Perangkat lain otomatis keluar.'); return true; }
+    catch (e) { fail('', e); return false; }
+  };
+
   const logout = async () => {
     try { await authApi.logout(); } catch { /* sesi lokal tetap dibersihkan */ }
     setUser(null); navigate('home'); notify('Berhasil keluar.');
   };
 
-  return { user, isAdmin: user?.role === 'admin', login, register, verifyEmail, resendCode, forgotPassword, resetPassword, logout };
+  return { user, ready, isAdmin: user?.role === 'admin', login, register, verifyEmail, resendCode, forgotPassword, resetPassword, updateProfile, changePassword, logout };
 }

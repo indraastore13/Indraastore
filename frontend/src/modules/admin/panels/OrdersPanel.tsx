@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '@/core/context';
+import { downloadCsv } from '@/core/lib/csv';
 import { byNewest, fmt } from '@/core/lib/format';
 import { ordersApi } from '@/modules/orders/api';
 import { StatusBadge } from '@/modules/orders/components/StatusBadge';
@@ -10,7 +11,12 @@ import { Empty, mono } from './shared';
 export default function OrdersPanel({ orders, reload }: { orders: Order[]; reload: () => void }) {
   const { notify } = useApp();
   const [filter, setFilter] = useState<'all' | Status>('all');
-  const list = byNewest(orders).filter(o => filter === 'all' || o.status === filter);
+  const [q, setQ] = useState('');
+  const needle = q.trim().toLowerCase();
+  const list = byNewest(orders).filter(o => (filter === 'all' || o.status === filter) &&
+    (!needle || [o.code, o.user, o.service, o.ingame].some(t => (t || '').toLowerCase().includes(needle))));
+  const exportCsv = () => downloadCsv(`pesanan-${new Date().toISOString().slice(0, 10)}.csv`,
+    [['Kode', 'User', 'Layanan', 'In-Game', 'Harga', 'Tanggal', 'Status', 'Catatan'], ...list.map(o => [o.code || o.id, o.user, o.service, o.ingame, o.price, o.date, statusMap[o.status], o.note])]);
   const setStatus = async (o: Order, s: Status) => {
     try { await ordersApi.setStatus(o.id, s); notify('Status pesanan diperbarui.'); reload(); } catch { notify('Gagal memperbarui status pesanan.', 'error'); }
   };
@@ -24,6 +30,10 @@ export default function OrdersPanel({ orders, reload }: { orders: Order[]; reloa
       <div className="admin-section-sub">Perbarui status pesanan</div>
       <div className="order-filters">
         {(['all', 'pending', 'process', 'done', 'cancel'] as const).map(f => <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>{f === 'all' ? 'Semua' : statusMap[f]}</button>)}
+      </div>
+      <div className="admin-toolbar">
+        <input className="form-input" placeholder="Cari kode, user, layanan, in-game..." value={q} onChange={e => setQ(e.target.value)} />
+        <button className="btn-secondary admin-export" disabled={list.length === 0} onClick={exportCsv}>Ekspor CSV ({list.length})</button>
       </div>
       <div className="table-wrapper"><table className="admin-table">
         {list.length === 0 ? <Empty cols={8} text="Tidak ada pesanan" /> : <><thead><tr><th>ID</th><th>User</th><th>Layanan</th><th>In-Game</th><th>Harga</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead>

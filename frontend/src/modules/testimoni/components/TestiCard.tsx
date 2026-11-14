@@ -10,7 +10,7 @@ export default function TestiCard({ t, onOpen, onPhoto }: Props) {
         <img className="testi-photo" src={t.foto} alt={`Foto dari ${t.nama}`} loading="lazy"
           onClick={e => { e.stopPropagation(); onPhoto(t); }} onError={e => (e.currentTarget.style.display = 'none')} />
       )}
-      <div className="testi-stars">{stars(t.rating)}</div>
+      <div className="testi-stars">{stars(t.rating)}{t.verified && <span className="verified-badge">Pembelian terverifikasi</span>}</div>
       <div className="testi-msg">{t.pesan}</div>
       <div className="testi-footer">
         <div className="testi-nama">{t.nama}</div>

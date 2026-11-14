@@ -6,6 +6,7 @@ import { byNewest } from '@/core/lib/format';
 import Modal from '@/shared/components/Modal';
 import SkeletonCards from '@/shared/components/Skeleton';
 import { testimoniApi } from './api';
+import RatingSummary from './components/RatingSummary';
 import TestiCard from './components/TestiCard';
 import type { Testimoni as T } from './types';
 
@@ -63,6 +64,7 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
     <div className="orders-page">
       <div className="page-title">Testimoni</div>
       <div className="page-subtitle">Ulasan dari pelanggan.</div>
+      {loaded && <RatingSummary items={data} />}
       <div className="testi-toolbar">
         <button className="btn-primary" onClick={openForm}>Buat Testimoni</button>
       </div>

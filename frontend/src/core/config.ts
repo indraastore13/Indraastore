@@ -12,3 +12,7 @@ export const STORAGE_CONFIG = {
 
 export const ADMIN_EMAILS: string[] = ['indraastore13@gmail.com'];
 export const WHATSAPP_NUMBER = '62895321940805';
+
+// Alamat publik website (dipakai untuk SEO: canonical, sitemap, data terstruktur). Tanpa garis miring di akhir.
+export const SITE_URL = 'https://indraastore.my.id';
+export const SITE_NAME = 'Indraa Store';

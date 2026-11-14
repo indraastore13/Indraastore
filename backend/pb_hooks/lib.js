@@ -124,17 +124,32 @@ function accountOut(r, viewer) {
   };
 }
 
-function testimoniOut(r) {
+// verifiedSet = hasil doneUids(): pengguna yang punya pesanan berstatus selesai. Testimoni dari mereka
+// diberi penanda "pembelian terverifikasi". Testimoni buatan admin (uid kosong) tidak pernah diberi penanda.
+function testimoniOut(r, verifiedSet) {
+  const uid = r.getString("uid");
   return {
     id: r.id,
     nama: r.getString("nama"),
-    uid: r.getString("uid"),
+    uid: uid,
     layanan: r.getString("layanan"),
     rating: r.getString("rating"),
     foto: r.getString("foto"),
     pesan: r.getString("pesan"),
+    verified: !!(uid && verifiedSet && verifiedSet[uid]),
     createdAtMs: createdMs(r),
   };
+}
+
+// Kumpulan uid pengguna yang punya minimal satu pesanan selesai ({ uid: true }).
+function doneUids() {
+  const set = {};
+  try {
+    const rows = arrayOf(new DynamicModel({ uid: "" }));
+    $app.db().newQuery("SELECT DISTINCT uid FROM orders WHERE status = 'done'").all(rows);
+    rows.forEach((x) => { if (x.uid) set[x.uid] = true; });
+  } catch (_) { /* tanpa penanda lebih baik daripada galat */ }
+  return set;
 }
 
 // ---------- pengaturan toko ----------
@@ -223,6 +238,73 @@ function testimoniFields(b, partial) {
   return { fields: f };
 }
 
+// ---------- pengajuan jual akun ----------
+// Foto dari pengguna biasa: maksimal 5 URL, semuanya wajib berasal dari unggahan toko sendiri (/api/files/uploads/).
+function userFotos(v) {
+  const foto = cleanFoto(v);
+  if (foto === null || foto === "") return foto;
+  const urls = foto.split(", ");
+  if (urls.length > 5 || foto.length > 6000) return null;
+  for (let i = 0; i < urls.length; i++) {
+    if (urls[i].indexOf("/api/files/uploads/") === -1) return null;
+  }
+  return foto;
+}
+
+// Nomor WhatsApp: boleh diawali + atau 0, spasi dan tanda hubung dibuang. Mengembalikan angka saja, atau null bila tidak valid.
+function cleanContact(v) {
+  const raw = String(v || "").trim();
+  if (!/^\+?[0-9][0-9 \-]{6,18}$/.test(raw)) return null;
+  const digits = raw.replace(/[^0-9]/g, "");
+  return digits.length >= 8 && digits.length <= 15 ? digits : null;
+}
+
+function offerFields(b) {
+  const f = {};
+  f.nama = str(b.nama, 200);
+  if (f.nama.length < 3) return { error: "Judul akun minimal 3 karakter." };
+  const level = Number(b.level);
+  if (!isFinite(level) || level < 1 || level > 3000) return { error: "Level harus antara 1 dan 3000." };
+  f.level = Math.round(level);
+  const harga = Number(b.harga);
+  if (!isFinite(harga) || harga < 1000 || harga > 1000000000) return { error: "Harga yang diinginkan minimal Rp 1.000." };
+  f.harga = Math.round(harga);
+  f.gamepass = str(b.gamepass, 2000); f.permanent = str(b.permanent, 2000); f.fruitInv = str(b.fruitInv, 2000);
+  f.item = str(b.item, 2000); f.title = str(b.title, 2000); f.keterangan = str(b.keterangan, 4000);
+  const foto = userFotos(b.foto);
+  if (foto === null) return { error: "Foto tidak valid. Unggah ulang gambar Anda (maksimal 5)." };
+  if (foto === "") return { error: "Minimal 1 foto akun wajib diunggah." };
+  f.foto = foto;
+  const contact = cleanContact(b.contact);
+  if (contact === null) return { error: "Nomor WhatsApp tidak valid." };
+  f.contact = contact;
+  return { fields: f };
+}
+
+const OFFER_STATUSES = ["pending", "approved", "rejected"];
+
+function offerOut(r) {
+  return {
+    id: r.id,
+    user: r.getString("user"),
+    nama: r.getString("nama"),
+    level: r.getInt("level"),
+    harga: r.getInt("harga"),
+    gamepass: r.getString("gamepass"),
+    permanent: r.getString("permanent"),
+    fruitInv: r.getString("fruitInv"),
+    item: r.getString("item"),
+    title: r.getString("title"),
+    keterangan: r.getString("keterangan"),
+    foto: r.getString("foto"),
+    contact: r.getString("contact"),
+    status: r.getString("status") || "pending",
+    adminNote: r.getString("adminNote"),
+    listedId: r.getString("listedId"),
+    createdAtMs: createdMs(r),
+  };
+}
+
 const RESERVE_MS = 15 * 60 * 1000;
 const MAX_ACTIVE_RESERVATIONS = 2;
 
@@ -231,7 +313,8 @@ module.exports = {
   str, body, noStore, err,
   currentUser, isAdmin, sessionOut,
   createdMs, todayWib,
-  userOut, orderOut, accountOut, testimoniOut,
+  userOut, orderOut, accountOut, testimoniOut, doneUids,
+  userFotos, cleanContact, offerFields, offerOut, OFFER_STATUSES,
   settingsRecord, jsonField, settingsOut,
   cleanRating, cleanFoto, userFoto, accountPatch, testimoniFields,
   RESERVE_MS, MAX_ACTIVE_RESERVATIONS,

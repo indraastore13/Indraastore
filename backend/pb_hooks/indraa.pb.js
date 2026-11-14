@@ -149,9 +149,21 @@ routerAdd("PATCH", "/ib/settings", (e) => {
 });
 
 // ======================= STATISTIK PUBLIK =======================
+// Angka-angka ini dipakai bagian "Kenapa Indraa Store" dan ringkasan rating, jadi semuanya dihitung dari data asli.
 routerAdd("GET", "/ib/stats", (e) => {
-  const n = $app.countRecords("orders", $dbx.hashExp({ status: "done" }));
-  return e.json(200, { completedOrders: n });
+  const completedOrders = $app.countRecords("orders", $dbx.hashExp({ status: "done" }));
+  const soldAccounts = $app.countRecords("accounts", $dbx.hashExp({ status: "terjual" }));
+  const members = $app.countRecords("users", $dbx.hashExp({ verified: true }));
+  let reviewCount = 0;
+  let ratingAvg = 0;
+  try {
+    const row = new DynamicModel({ n: 0, avg: 0 });
+    $app.db().newQuery("SELECT COUNT(*) AS n, COALESCE(AVG(CAST(rating AS REAL)), 0) AS avg FROM testimoni").one(row);
+    reviewCount = row.n;
+    ratingAvg = Math.round(row.avg * 10) / 10;
+  } catch (_) { /* rating dibiarkan 0 */ }
+  e.response.header().set("Cache-Control", "public, max-age=30");
+  return e.json(200, { completedOrders: completedOrders, soldAccounts: soldAccounts, members: members, reviewCount: reviewCount, ratingAvg: ratingAvg });
 });
 
 // ======================= PESANAN =======================
@@ -363,7 +375,8 @@ routerAdd("POST", "/ib/accounts/{id}/reserve", (e) => {
 routerAdd("GET", "/ib/testimoni", (e) => {
   const L = require(`${__hooks}/lib.js`);
   const list = $app.findRecordsByFilter("testimoni", "id != ''", "-created", 500, 0);
-  return e.json(200, list.map(L.testimoniOut));
+  const verified = L.doneUids();
+  return e.json(200, list.map((r) => L.testimoniOut(r, verified)));
 });
 
 routerAdd("POST", "/ib/testimoni", (e) => {
@@ -390,7 +403,7 @@ routerAdd("POST", "/ib/testimoni", (e) => {
   rec.set("foto", foto);
   rec.set("pesan", pesan);
   $app.save(rec);
-  return e.json(200, L.testimoniOut(rec));
+  return e.json(200, L.testimoniOut(rec, L.doneUids()));
 });
 
 routerAdd("POST", "/ib/testimoni/admin", (e) => {

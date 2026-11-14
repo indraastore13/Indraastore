@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /masuk
+Disallow: /keranjang
+Disallow: /pesanan
+Disallow: /profil
+
+Sitemap: https://indraastore.my.id/sitemap.xml

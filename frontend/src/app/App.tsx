@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppCtx } from '@/core/context';
 import { installAntiInspect } from '@/core/lib/antiInspect';
 import { installReveal } from '@/core/lib/reveal';
+import { PATHS, pageFromPath } from '@/core/lib/routes';
+import { applySeo } from '@/core/lib/seo';
 import type { Page } from '@/core/types';
 import { useCart } from '@/modules/cart/useCart';
 import { useCheckout } from '@/modules/cart/useCheckout';
@@ -17,12 +19,22 @@ import { useNotice } from './hooks/useNotice';
 import { useStoreSettings } from './hooks/useStoreSettings';
 
 export default function App() {
-  const [page, setPage] = useState<Page>('home');
+  // Alamat (/layanan, /akun, ...) mengikuti halaman: dibaca saat dibuka, diperbarui saat pindah, dan tombol Kembali browser berfungsi.
+  const [page, setPageState] = useState<Page>(() => pageFromPath(window.location.pathname));
+  const setPage = useCallback((p: Page) => {
+    setPageState(p);
+    if (window.location.pathname !== PATHS[p]) window.history.pushState(null, '', PATHS[p]);
+  }, []);
+  useEffect(() => {
+    const onPop = () => setPageState(pageFromPath(window.location.pathname));
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   const [testi, setTesti] = useState<Testimoni | null>(null);
   const [photo, setPhoto] = useState<Testimoni | null>(null);
 
   const { notice, notify } = useNotice();
-  const { user, isAdmin, login, register, verifyEmail, resendCode, forgotPassword, resetPassword, logout } = useAuth(notify, setPage);
+  const { user, ready, isAdmin, login, register, verifyEmail, resendCode, forgotPassword, resetPassword, updateProfile, changePassword, logout } = useAuth(notify, setPage);
   const { settings, services, reloadSettings } = useStoreSettings();
   const cart = useCart({ user, services, settings, notify, navigate: setPage });
   const checkout = useCheckout({ items: cart.items, settings, notify, navigate: setPage, clear: cart.clear });
@@ -31,8 +43,11 @@ export default function App() {
   useEffect(() => installReveal(), []);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [page]);
 
-  const needsUser = (page === 'cart' || page === 'orders') && !user;
+  const needsUser = (page === 'cart' || page === 'orders' || page === 'profile') && !user;
   const view: Page = page === 'admin' && !isAdmin ? 'home' : needsUser ? 'auth' : page;
+  const checkingSession = !ready && (page === 'cart' || page === 'orders' || page === 'profile' || page === 'admin');
+
+  useEffect(() => { applySeo(view); }, [view]);
 
   return (
     <AppCtx.Provider value={{ user, isAdmin, settings, services, navigate: setPage, notify, reloadSettings }}>
@@ -40,8 +55,8 @@ export default function App() {
       <Notification {...notice} />
       {view !== 'auth' && view !== 'admin' && <Navbar cartCount={cart.count} onLogout={logout} />}
       <div key={view} className="page-fade">
-      <PageRouter view={view} cartItems={cart.items} onAddToCart={cart.add} onRemoveFromCart={cart.remove} onCheckout={checkout}
-        onLogin={login} onRegister={register} onVerify={verifyEmail} onResend={resendCode} onForgot={forgotPassword} onReset={resetPassword} onLogout={logout} onBackHome={() => setPage('home')} onOpenTesti={setTesti} onPhoto={setPhoto} />
+      {!checkingSession && <PageRouter view={view} cartItems={cart.items} onAddToCart={cart.add} onRemoveFromCart={cart.remove} onCheckout={checkout}
+        onLogin={login} onRegister={register} onVerify={verifyEmail} onResend={resendCode} onForgot={forgotPassword} onReset={resetPassword} onUpdateProfile={updateProfile} onChangePassword={changePassword} onLogout={logout} onBackHome={() => setPage('home')} onOpenTesti={setTesti} onPhoto={setPhoto} />}
       </div>
       <TestiDetail t={testi} onClose={() => setTesti(null)} onPhoto={setPhoto} />
       <Modal open={!!photo} onClose={() => setPhoto(null)} className="modal-photo">

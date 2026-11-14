@@ -29,7 +29,7 @@ Setiap `git push` ke `main` membangun dan memasang ulang website otomatis.
 cd ~/indraa-store            # clone repo ini di VM
 git pull
 sudo cp backend/pb_hooks/*.js /opt/pocketbase-joki/pb_hooks/
-sudo cp backend/pb_migrations/*.js /opt/pocketbase-joki/pb_migrations/   # wajib kali ini: 1760000002_email_verification.js
+sudo cp backend/pb_migrations/*.js /opt/pocketbase-joki/pb_migrations/   # wajib kali ini: 1760000003_account_offers.js (koleksi pengajuan jual akun)
 sudo chown -R apptimely:apptimely /opt/pocketbase-joki
 sudo systemctl restart pocketbase-joki
 curl http://127.0.0.1:8110/ib/health
@@ -53,6 +53,27 @@ Aturan keamanannya (kode ada di `backend/pb_hooks/otp.js` dan `auth_otp.pb.js`):
 
 Disarankan juga: di Cloudflare (gratis) pasang Rate Limiting / Turnstile untuk `api.indraastore.my.id/ib/auth/*` agar bot tidak membanjiri form.
 
+## Kepercayaan pembeli, profil, jual akun, panel admin, SEO
+**Kepercayaan pembeli** (`modules/help/content.ts`, `modules/home/components/TrustSection.tsx`): bagian "Kenapa Indraa Store" di beranda memakai angka asli dari `GET /ib/stats`
+(pesanan selesai, akun terjual, rata-rata rating, member). Kartu yang datanya masih nol otomatis disembunyikan. Testimoni dari pengguna yang punya pesanan berstatus selesai diberi tanda
+"Pembelian terverifikasi" (dihitung server, tidak bisa dipalsukan dari browser). Halaman **Bantuan** (`/bantuan`) berisi tips transaksi aman dan FAQ. **Semua kalimat di `content.ts` harus Anda
+periksa dan sesuaikan dengan kebijakan toko yang sebenarnya** (pembayaran, garansi, refund). Sengaja ditulis netral supaya tidak ada janji yang belum tentu Anda penuhi.
+
+**Profil** (`/profil`): ubah username dan username in-game, ganti password (perlu password lama; sesi di perangkat lain otomatis dicabut), dan ringkasan pesanan.
+Route: `PATCH /ib/auth/profile`, `POST /ib/auth/change-password` (`backend/pb_hooks/profile_offers.pb.js`).
+
+**Jual akun** (`/jual-akun`): pengguna mengajukan akun (maks 3 pengajuan menunggu, maks 5 per hari, 1 sampai 5 foto). Form tidak menerima password atau email akun.
+Admin menilai di panel **Pengajuan**: "Setujui dan tayangkan" membuat akun di halaman Akun dengan harga jual yang admin tetapkan; "Tolak" mengirim catatan alasan ke penjual.
+Koleksi baru `account_offers` dibuat oleh migrasi `1760000003_account_offers.js`.
+
+**Panel admin**: pencarian pesanan + ekspor CSV, grafik pendapatan 7 hari, pencarian pengguna + jumlah pesanan dan total belanja, panel Pengajuan dengan lencana jumlah yang menunggu.
+
+**SEO**: tiap halaman punya alamat sendiri (`/layanan`, `/akun`, `/testimoni`, `/bantuan`, `/jual-akun`; lihat `core/lib/routes.ts`) dengan judul, deskripsi, canonical, dan Open Graph sendiri (`core/lib/seo.ts`).
+Halaman pribadi (masuk, keranjang, pesanan, profil, admin) diberi `noindex`. Ada `robots.txt`, `sitemap.xml`, data terstruktur (WebSite, Organization, FAQPage di halaman Bantuan).
+Cloudflare Pages otomatis menyajikan `index.html` untuk alamat seperti `/layanan` selama tidak ada file `404.html` di folder `frontend/public`. Jangan menambahkan `404.html`.
+Setelah deploy, daftarkan `https://indraastore.my.id/sitemap.xml` di Google Search Console. Catatan: isi halaman dirender oleh JavaScript, jadi indeks Google lebih lambat daripada situs statis. Hasilnya cukup untuk
+kata kunci merek dan halaman utama, tetapi tidak menyamai situs yang di-render di server.
+
 ## Animasi pembuka
 `frontend/src/shared/components/IntroSplash.tsx` (+ `.css`): slide otomatis dengan teks muncul huruf demi huruf, tombol Lewati, otomatis dilewati
 bagi pengguna dengan pengaturan "kurangi gerakan". Isi slide dan durasi ada di bagian atas file. `ONCE_PER_SESSION = true` agar hanya tampil sekali per tab.
@@ -65,6 +86,6 @@ node scripts/gen-catalog.mjs ../frontend/src/modules/services/data/services.ts
 Commit `backend/pb_hooks/catalog.js`, lalu perbarui VM seperti di atas.
 
 ## Catatan migrasi
-`backend/pb_migrations/` berisi `1760000000_indraa_init.js` (skema final), `1760000001_uploads_uid.js`, dan `1760000002_email_verification.js` (kode verifikasi). Di server ada migrasi lama
+`backend/pb_migrations/` berisi `1760000000_indraa_init.js` (skema final), `1760000001_uploads_uid.js`, dan `1760000002_email_verification.js` (kode verifikasi), dan `1760000003_account_offers.js` (pengajuan jual akun). Di server ada migrasi lama
 (`*_created_joki/orders/testimonials`, `*_updated_users`) yang sudah tercatat terpakai dan sengaja tidak disalin ke sini,
 karena akan bentrok dengan skema baru kalau database dibuat dari nol.

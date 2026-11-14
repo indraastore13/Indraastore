@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
 import { byNewest, fmt } from '@/core/lib/format';
+import { waUrl } from '@/core/lib/whatsapp';
 import { ordersApi } from './api';
 import SkeletonCards from '@/shared/components/Skeleton';
 import { OrderStepper } from './components/OrderStepper';
@@ -47,6 +48,7 @@ export default function OrdersPage() {
               <div className="order-price">{fmt(o.price)}</div>
               <StatusBadge s={o.status} />
               {o.status === 'pending' && <button className="action-btn action-cancel" style={{ marginTop: '0.4rem' }} onClick={() => cancel(o)}>Batalkan</button>}
+              {o.status !== 'cancel' && <a className="order-help" href={waUrl(`Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${o.service}).`)} target="_blank" rel="noreferrer">Tanya admin</a>}
             </div>
             <OrderStepper status={o.status} />
           </div>

@@ -18,6 +18,9 @@ export const authApi = {
   resendCode: (email: string, ticket: string) => request<{ ok: true; wait: number }>('/auth/resend-code', send('POST', { email, ticket })),
   forgotPassword: (email: string) => request<{ ok: true; wait: number }>('/auth/forgot', send('POST', { email })),
   resetPassword: (email: string, code: string, password: string) => request<{ ok: true }>('/auth/reset', send('POST', { email, code, password })),
+  updateProfile: (p: { username: string; ingame: string }) => request<User>('/auth/profile', send('PATCH', p)),
+  // Ganti password: server mencabut sesi lain dan memberi token baru untuk perangkat ini.
+  changePassword: async (oldPassword: string, newPassword: string) => startSession(await request<Session>('/auth/change-password', send('POST', { oldPassword, newPassword }))),
   logout: async () => { setToken(null); await request<void>('/auth/logout', send('POST')).catch(() => undefined); },
   me: async () => {
     const u = await request<User | null>('/auth/me');

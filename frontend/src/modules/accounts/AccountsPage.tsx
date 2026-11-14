@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
 import { byNewest, csv, fmt } from '@/core/lib/format';
+import { WHATSAPP_NUMBER } from '@/core/config';
 import { waUrl } from '@/core/lib/whatsapp';
 import Modal from '@/shared/components/Modal';
 import SkeletonCards from '@/shared/components/Skeleton';
@@ -45,14 +46,14 @@ export default function AccountsPage() {
   return (
     <div className="orders-page">
       <div className="page-title">Akun</div>
-      <div className="page-subtitle">Daftar akun Blox Fruits yang dijual.</div>
+      <div className="page-subtitle">Daftar akun Blox Fruits yang dijual. Punya akun yang ingin dijual? <button className="btn-link" style={{ fontSize: 'inherit' }} onClick={() => navigate('sell')}>Ajukan di sini</button></div>
       <div className="order-filters">
         <input className="form-input" placeholder="Cari akun..." value={q} onChange={e => setQ(e.target.value)} />
         <select className="form-input" value={sort} onChange={e => setSort(e.target.value as typeof sort)}>
           {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </div>
-      <div className="acc-grid">
+      <div className="acc-cards-grid">
         {!loaded && <SkeletonCards kind="acc" count={6} />}
         {loaded && list.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>{q ? 'Akun tidak ditemukan.' : 'Belum ada akun yang dijual saat ini.'}</p></div>}
         {list.map(a => {
@@ -93,6 +94,7 @@ export default function AccountsPage() {
             <DetailSection label="Item / Aksesoris" value={sel.item} />
             <DetailSection label="Title / Gelar" value={sel.title} cls="gold-chip" />
             {sel.keterangan && <div className="acc-detail-section"><div className="acc-detail-label">Keterangan</div><div className="acc-detail-ket" style={{ whiteSpace: 'pre-line' }}>{sel.keterangan}</div></div>}
+            <div className="safe-note">Setelah menekan tombol beli, akun ditahan atas nama Anda selama 15 menit. Lanjutkan hanya lewat WhatsApp resmi toko (+{WHATSAPP_NUMBER}) dan jangan bagikan kode email Anda.</div>
             <div className="modal-btns">
               <button className="modal-btn modal-cancel" onClick={() => setSel(null)}>Tutup</button>
               {st !== 'terjual' && <button className="modal-btn modal-confirm" disabled={byOthers} onClick={() => buy(sel)}>{byOthers ? 'Sedang Direservasi' : 'Hubungi untuk Beli'}</button>}

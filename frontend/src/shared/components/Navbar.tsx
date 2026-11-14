@@ -27,12 +27,14 @@ export default function Navbar({ cartCount, onLogout }: { cartCount: number; onL
         {btn('services', 'Layanan')}
         {btn('accounts', 'Akun')}
         {btn('testimoni', 'Testimoni')}
+        {btn('help', 'Bantuan')}
         {user && btn('orders', 'Pesanan')}
         {user && (
           <button className="nav-btn cart-badge" onClick={() => go('cart')}>
             Keranjang <span key={bump} className={`cart-count${bump ? ' cart-bump' : ''}`}>{cartCount}</span>
           </button>
         )}
+        {user && btn('profile', 'Profil')}
         {user ? <button className="nav-btn" onClick={() => { setOpen(false); onLogout(); }}>Keluar</button> : <button className="nav-btn primary" onClick={() => go('auth')}>Masuk</button>}
         {isAdmin && btn('admin', 'Admin')}
       </div>

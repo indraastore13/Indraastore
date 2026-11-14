@@ -44,6 +44,7 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
             <div className="cart-summary-row"><span>Biaya Layanan</span><span>Rp 0</span></div>
             <div className="cart-summary-row total"><span>Total Pembayaran</span><span>{fmt(total)}</span></div>
           </div>
+          <div className="safe-note">Harga akhir dihitung ulang oleh server saat pesanan dibuat. Setelah itu Anda diarahkan ke WhatsApp untuk konfirmasi, dan statusnya bisa dipantau di halaman Pesanan.</div>
           <div className="checkout-form checkout-note">
             <div className="form-group" style={{ marginTop: '1.25rem' }}>
               <label className="form-label">Username In-Game (Blox Fruits)</label>
