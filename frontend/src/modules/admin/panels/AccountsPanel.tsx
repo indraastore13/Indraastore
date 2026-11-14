@@ -48,10 +48,10 @@ export default function AccountsPanel() {
   const edit = (a: Account) => { const { id: _i, createdAtMs: _c, reservedBy: _b, reservedAt: _r, ...rest } = a; setF(rest); setEditing(a.id); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   return (
     <>
-      <div className="admin-section-title">Kelola Akun Dijual</div>
-      <div className="admin-section-sub">Daftarkan akun Blox Fruits yang tersedia untuk dijual</div>
+      <div className="admin-section-title">Akun dijual</div>
+      <div className="admin-section-sub">Tambah dan ubah akun yang dijual</div>
       <div className="checkout-form">
-        <div className="acc-form-title">{editing ? 'Edit Akun: ' + f.nama : 'Tambah Akun Baru'}</div>
+        <div className="acc-form-title">{editing ? 'Edit akun: ' + f.nama : 'Tambah akun'}</div>
         {text('nama', 'Nama / Judul Akun', 'Contoh: Akun Dragon Level 2450')}
         <div className="form-group"><label className="form-label">Level</label><input className="form-input" type="number" min={1} value={f.level || ''} onChange={e => setF({ ...f, level: parseInt(e.target.value, 10) || 0 })} /></div>
         <div className="form-group"><label className="form-label">Harga (Rp)</label><input className="form-input" type="number" min={0} step={1000} value={f.harga || ''} onChange={e => setF({ ...f, harga: parseInt(e.target.value, 10) || 0 })} /></div>
@@ -63,19 +63,19 @@ export default function AccountsPanel() {
         {text('item', 'Item / Aksesoris', 'Leviathan Crown, Dark Dagger...')}
         {text('title', 'Title / Gelar', 'Sea Legend, Dragon Slayer...')}
         <div className="form-group"><label className="form-label">Keterangan Lengkap</label>
-          <textarea className="form-input" rows={4} value={f.keterangan} onChange={e => setF({ ...f, keterangan: e.target.value })} placeholder="Deskripsikan detail akun: race, fighting style, mastery, dll..." /></div>
-        <div className="form-group"><label className="form-label">Unggah Foto Akun (dapat memilih beberapa sekaligus)</label>
+          <textarea className="form-input" rows={4} value={f.keterangan} onChange={e => setF({ ...f, keterangan: e.target.value })} placeholder="Race, fighting style, mastery, dll." /></div>
+        <div className="form-group"><label className="form-label">Foto (boleh lebih dari satu)</label>
           <input type="file" accept="image/*" multiple onChange={e => { void upload(e.target.files); e.target.value = ''; }} />
           {status && <div style={{ fontSize: '0.8rem', marginTop: '0.4rem' }}>{status}</div>}</div>
-        {text('foto', 'URL Foto Akun (terisi otomatis setelah unggah, atau isi manual)', 'https://..., https://...')}
+        {text('foto', 'URL foto', 'https://..., https://...')}
         <button className="btn-primary" onClick={save}>Simpan Akun</button>
         {editing && <button className="btn-secondary" onClick={() => { setF(blankAcc); setEditing(null); }}>Batal Edit</button>}
       </div>
-      <div className="admin-section-title" style={{ fontSize: '1.2rem', margin: '2rem 0 1rem' }}>Daftar Akun yang Diposting</div>
+      <div className="admin-h2">Daftar akun</div>
       <div className="table-wrapper"><table className="admin-table">
         {data.length === 0 ? <Empty cols={6} text="Belum ada akun" /> : <><thead><tr><th>Nama</th><th>Level</th><th>Harga</th><th>Buah Permanent</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody>{byNewest(data).map(a => (
-            <tr key={a.id}><td>{a.nama}</td><td style={{ color: 'var(--cyan)', fontWeight: 700 }}>{a.level || '—'}</td><td style={{ color: 'var(--gold)' }}>{fmt(a.harga)}</td><td>{csv(a.permanent).slice(0, 3).join(', ') || '—'}</td>
+            <tr key={a.id}><td>{a.nama}</td><td>{a.level || '—'}</td><td>{fmt(a.harga)}</td><td>{csv(a.permanent).slice(0, 3).join(', ') || '—'}</td>
               <td><span className="status-badge status-process">{effectiveAccStatus(a)}</span></td>
               <td><button className="action-btn action-process" onClick={() => edit(a)}>Edit</button><button className="action-btn action-done" onClick={() => toggle(a)}>Ubah Status</button><button className="action-btn action-del" onClick={() => del(a)}>Hapus</button></td></tr>))}</tbody></>}
       </table></div>

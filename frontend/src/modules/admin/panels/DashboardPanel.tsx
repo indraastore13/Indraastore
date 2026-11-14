@@ -15,20 +15,20 @@ export default function DashboardPanel({ orders }: { orders: Order[] }) {
     return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 5);
   }, [orders]);
   const recent = byNewest(orders).slice(0, 5);
-  const cards: [string, string | number, string][] = [
-    ['Total Pesanan', orders.length, 'cyan'], ['Menunggu', count('pending'), 'gold'], ['Diproses', count('process'), 'orange'], ['Selesai', count('done'), 'green'],
-    ['Pendapatan (Selesai)', fmt(sum(done)), 'green'], ['Pendapatan Bulan Ini', fmt(sum(done.filter(o => o.date?.startsWith(month)))), 'cyan'],
+  const cards: [string, string | number][] = [
+    ['Total pesanan', orders.length], ['Menunggu', count('pending')], ['Diproses', count('process')], ['Selesai', count('done')],
+    ['Pendapatan', fmt(sum(done))], ['Pendapatan bulan ini', fmt(sum(done.filter(o => o.date?.startsWith(month))))],
   ];
   return (
     <>
       <div className="admin-section-title">Dashboard</div>
-      <div className="admin-section-sub">Ringkasan statistik toko hari ini</div>
-      <div className="stats-grid">{cards.map(([l, v, c]) => <div className="stat-card" key={l}><div className="stat-card-label">{l}</div><div className={`stat-card-val ${c}`}>{v}</div></div>)}</div>
-      <div className="admin-section-title" style={{ fontSize: '1.2rem', margin: '2rem 0 1rem' }}>Layanan Terlaris</div>
+      <div className="admin-section-sub">Ringkasan</div>
+      <div className="stats-grid">{cards.map(([l, v]) => <div className="stat-card" key={l}><div className="stat-card-label">{l}</div><div className="stat-card-val">{v}</div></div>)}</div>
+      <div className="admin-h2">Layanan paling sering dipesan</div>
       <div className="table-wrapper"><table className="admin-table">
-        {top.length === 0 ? <Empty cols={2} text="Belum ada data" /> : <><thead><tr><th>Layanan</th><th>Jumlah Pesanan</th></tr></thead><tbody>{top.map(([n, c]) => <tr key={n}><td>{n}</td><td>{c}x</td></tr>)}</tbody></>}
+        {top.length === 0 ? <Empty cols={2} text="Belum ada data" /> : <><thead><tr><th>Layanan</th><th>Jumlah</th></tr></thead><tbody>{top.map(([n, c]) => <tr key={n}><td>{n}</td><td>{c}x</td></tr>)}</tbody></>}
       </table></div>
-      <div className="admin-section-title" style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Pesanan Terbaru</div>
+      <div className="admin-h2">Pesanan terbaru</div>
       <div className="table-wrapper"><table className="admin-table">
         {recent.length === 0 ? <Empty cols={5} text="Belum ada pesanan" /> : <><thead><tr><th>ID</th><th>User</th><th>Layanan</th><th>Harga</th><th>Status</th></tr></thead>
           <tbody>{recent.map(o => <tr key={o.id}><td style={mono}>{o.code || o.id}</td><td>{o.user}</td><td>{o.service}</td><td>{fmt(o.price)}</td><td><StatusBadge s={o.status} /></td></tr>)}</tbody></>}

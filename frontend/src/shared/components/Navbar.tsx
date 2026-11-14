@@ -11,25 +11,26 @@ export default function Navbar({ cartCount, onLogout }: { cartCount: number; onL
   return (
     <nav className={open ? 'drawer-active' : ''}>
       <div className="nav-logo" onClick={() => go('home')}>
-        <img src="/logo.png" alt="Indraa Store" />
-        <span className={`store-badge ${settings.storeOpen ? 'store-open' : 'store-closed'}`}>{settings.storeOpen ? 'BUKA' : 'TUTUP'}</span>
+        <img src="/logo-icon.png" alt="" />
+        <span className="nav-name">Indraa Store</span>
+        <span className={`store-badge ${settings.storeOpen ? 'store-open' : 'store-closed'}`}>{settings.storeOpen ? 'Buka' : 'Tutup'}</span>
       </div>
       <button className={`nav-hamburger ${open ? 'active' : ''}`} aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? '✕' : '☰'}
+        {open ? 'Tutup' : 'Menu'}
       </button>
       <div className={`nav-links ${open ? 'open' : ''}`}>
         {btn('home', 'Beranda')}
-        {btn('services', 'Pesan Joki / Buah')}
-        {btn('accounts', 'Jual Beli Akun')}
+        {btn('services', 'Layanan')}
+        {btn('accounts', 'Akun')}
         {btn('testimoni', 'Testimoni')}
-        {user && btn('orders', 'Pesanan Saya')}
+        {user && btn('orders', 'Pesanan')}
         {user && (
           <button className="nav-btn cart-badge" onClick={() => go('cart')}>
-            Keranjang <span className="cart-count">{cartCount}</span>
+            Keranjang{cartCount > 0 && <span className="cart-count">{cartCount}</span>}
           </button>
         )}
-        {user ? <button className="nav-btn primary" onClick={() => { setOpen(false); onLogout(); }}>Keluar</button> : btn('auth', 'Masuk')}
-        {isAdmin && btn('admin', 'Admin Panel')}
+        {user ? <button className="nav-btn" onClick={() => { setOpen(false); onLogout(); }}>Keluar</button> : <button className="nav-btn primary" onClick={() => go('auth')}>Masuk</button>}
+        {isAdmin && btn('admin', 'Admin')}
       </div>
     </nav>
   );

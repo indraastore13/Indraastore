@@ -26,7 +26,7 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
   return (
     <div className="cart-page">
       <div className="page-title">Keranjang</div>
-      <div className="page-subtitle">Tinjau pesanan Anda sebelum checkout</div>
+      <div className="page-subtitle">Periksa pesanan sebelum checkout</div>
       {items.length === 0 ? (
         <div className="empty-state"><p>Keranjang Anda kosong.</p>
           <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => navigate('services')}>Lihat Layanan</button></div>
@@ -47,14 +47,14 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
           <div className="checkout-form checkout-note">
             <div className="form-group" style={{ marginTop: '1.25rem' }}>
               <label className="form-label">Username In-Game (Blox Fruits)</label>
-              <input className="form-input" maxLength={60} value={ingame} onChange={e => setIngame(e.target.value)} placeholder="Masukkan username karakter Anda" />
+              <input className="form-input" maxLength={60} value={ingame} onChange={e => setIngame(e.target.value)} placeholder="Username karakter" />
             </div>
             <div className="form-group">
               <label className="form-label">Catatan Tambahan (Opsional)</label>
-              <textarea className="form-input" rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="Contoh: Level saat ini 200, fokus ke race awakening..." />
+              <textarea className="form-input" rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="Opsional" />
             </div>
           </div>
-          <button className="btn-primary" style={{ width: '100%', padding: '1rem' }} onClick={open}>Konfirmasi &amp; Pesan Sekarang</button>
+          <button className="btn-primary" style={{ width: '100%', padding: '1rem' }} onClick={open}>Pesan</button>
         </>
       )}
       <Modal open={confirm} onClose={() => !busy && setConfirm(false)}>

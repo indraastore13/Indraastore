@@ -20,15 +20,15 @@ export default function OrdersPanel({ orders, reload }: { orders: Order[]; reloa
   };
   return (
     <>
-      <div className="admin-section-title">Kelola Pesanan</div>
-      <div className="admin-section-sub">Perbarui status seluruh pesanan masuk</div>
-      <div className="order-filters" style={{ marginBottom: '1.5rem' }}>
+      <div className="admin-section-title">Pesanan</div>
+      <div className="admin-section-sub">Perbarui status pesanan</div>
+      <div className="order-filters">
         {(['all', 'pending', 'process', 'done', 'cancel'] as const).map(f => <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>{f === 'all' ? 'Semua' : statusMap[f]}</button>)}
       </div>
       <div className="table-wrapper"><table className="admin-table">
         {list.length === 0 ? <Empty cols={8} text="Tidak ada pesanan" /> : <><thead><tr><th>ID</th><th>User</th><th>Layanan</th><th>In-Game</th><th>Harga</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody>{list.map(o => (
-            <tr key={o.id}><td style={mono}>{o.code || o.id}</td><td>{o.user}</td><td>{o.service}</td><td>{o.ingame}</td><td style={{ color: 'var(--gold)' }}>{fmt(o.price)}</td><td>{o.date}</td><td><StatusBadge s={o.status} /></td>
+            <tr key={o.id}><td style={mono}>{o.code || o.id}</td><td>{o.user}</td><td>{o.service}</td><td>{o.ingame}</td><td>{fmt(o.price)}</td><td>{o.date}</td><td><StatusBadge s={o.status} /></td>
               <td>
                 {o.status === 'pending' && <button className="action-btn action-process" onClick={() => setStatus(o, 'process')}>Proses</button>}
                 {o.status === 'process' && <button className="action-btn action-done" onClick={() => setStatus(o, 'done')}>Selesai</button>}

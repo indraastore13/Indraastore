@@ -29,25 +29,25 @@ export default function TestimoniPanel() {
   return (
     <>
       <div className="admin-section-title">Kelola Testimoni</div>
-      <div className="admin-section-sub">Testimoni dikirim langsung oleh pengguna dan tampil otomatis di halaman publik. Admin dapat menambah, mengedit, atau menghapus testimoni.</div>
+      <div className="admin-section-sub">Testimoni dari pengguna tampil otomatis di halaman publik.</div>
       <div className="checkout-form">
-        <div className="acc-form-title">{editing ? 'Edit Testimoni: ' + f.nama : 'Tambah Testimoni Baru'}</div>
-        <div className="form-group"><label className="form-label">Nama Pelanggan</label><input className="form-input" value={f.nama} onChange={e => setF({ ...f, nama: e.target.value })} placeholder="Contoh: Budi Santoso" /></div>
-        <div className="form-group"><label className="form-label">Layanan yang Dipesan</label><input className="form-input" value={f.layanan} onChange={e => setF({ ...f, layanan: e.target.value })} placeholder="Contoh: Joki Level 1-700" /></div>
-        <div className="form-group"><label className="form-label">Rating (1-5)</label>
-          <select className="form-input" value={String(f.rating)} onChange={e => setF({ ...f, rating: e.target.value })}>{[5, 4, 3, 2, 1].map(r => <option key={r} value={r}>{'★'.repeat(r)}</option>)}</select></div>
-        <div className="form-group"><label className="form-label">Unggah Foto Pelanggan (opsional)</label>
+        <div className="acc-form-title">{editing ? 'Edit testimoni: ' + f.nama : 'Tambah testimoni'}</div>
+        <div className="form-group"><label className="form-label">Nama Pelanggan</label><input className="form-input" value={f.nama} onChange={e => setF({ ...f, nama: e.target.value })} placeholder="Nama" /></div>
+        <div className="form-group"><label className="form-label">Layanan yang Dipesan</label><input className="form-input" value={f.layanan} onChange={e => setF({ ...f, layanan: e.target.value })} placeholder="Layanan" /></div>
+        <div className="form-group"><label className="form-label">Rating</label>
+          <select className="form-input" value={String(f.rating)} onChange={e => setF({ ...f, rating: e.target.value })}>{[5, 4, 3, 2, 1].map(r => <option key={r} value={r}>{r} dari 5</option>)}</select></div>
+        <div className="form-group"><label className="form-label">Foto (opsional)</label>
           <input type="file" accept="image/*" onChange={e => { void upload(e.target.files?.[0]); e.target.value = ''; }} />{status && <div style={{ fontSize: '0.8rem', marginTop: '0.4rem' }}>{status}</div>}</div>
-        <div className="form-group"><label className="form-label">URL Foto Pelanggan (terisi otomatis setelah unggah, atau isi manual)</label><input className="form-input" value={f.foto} onChange={e => setF({ ...f, foto: e.target.value })} placeholder="https://..." /></div>
-        <div className="form-group"><label className="form-label">Isi Testimoni</label><textarea className="form-input" rows={3} value={f.pesan} onChange={e => setF({ ...f, pesan: e.target.value })} placeholder="Tulis testimoni pelanggan di sini..." /></div>
+        <div className="form-group"><label className="form-label">URL foto</label><input className="form-input" value={f.foto} onChange={e => setF({ ...f, foto: e.target.value })} placeholder="https://..." /></div>
+        <div className="form-group"><label className="form-label">Isi Testimoni</label><textarea className="form-input" rows={3} value={f.pesan} onChange={e => setF({ ...f, pesan: e.target.value })} placeholder="" /></div>
         <button className="btn-primary" onClick={save}>Simpan Testimoni</button>
         {editing && <button className="btn-secondary" onClick={() => { setF(blankT); setEditing(null); }}>Batal Edit</button>}
       </div>
-      <div className="admin-section-title" style={{ fontSize: '1.2rem', margin: '2rem 0 1rem' }}>Daftar Testimoni</div>
+      <div className="admin-h2">Daftar testimoni</div>
       <div className="table-wrapper"><table className="admin-table">
-        {data.length === 0 ? <Empty cols={4} text="Belum ada testimoni" /> : <><thead><tr><th>Nama</th><th>Layanan</th><th>Rating</th><th>Aksi</th></tr></thead>
+        {data.length === 0 ? <Empty cols={5} text="Belum ada testimoni" /> : <><thead><tr><th>Nama</th><th>Layanan</th><th>Rating</th><th>Foto</th><th>Aksi</th></tr></thead>
           <tbody>{byNewest(data).map(t => (
-            <tr key={t.id}><td>{t.nama}</td><td>{t.layanan || '—'}</td><td>{'★'.repeat(Number(t.rating) || 5)}</td>
+            <tr key={t.id}><td>{t.nama}</td><td>{t.layanan || '—'}</td><td>{Number(t.rating) || 5}/5</td><td>{t.foto ? <a href={t.foto} target="_blank" rel="noreferrer">Lihat</a> : '—'}</td>
               <td>
                 <button className="action-btn action-process" onClick={() => { setF({ nama: t.nama, layanan: t.layanan, rating: String(t.rating), foto: t.foto, pesan: t.pesan }); setEditing(t.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Edit</button>
                 <button className="action-btn action-del" onClick={() => { if (window.confirm('Hapus testimoni ini?')) void run(() => testimoniApi.remove(t.id), 'Testimoni dihapus.', 'Gagal menghapus testimoni.'); }}>Hapus</button>

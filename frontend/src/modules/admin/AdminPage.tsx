@@ -11,7 +11,7 @@ import TestimoniPanel from './panels/TestimoniPanel';
 import UsersPanel from './panels/UsersPanel';
 
 type Panel = 'dashboard' | 'orders' | 'store' | 'users' | 'akun' | 'testimoni';
-const PANELS: [Panel, string][] = [['dashboard', 'Dashboard'], ['orders', 'Kelola Pesanan'], ['store', 'Toko & Layanan'], ['users', 'Pengguna'], ['akun', 'Kelola Akun'], ['testimoni', 'Kelola Testimoni']];
+const PANELS: [Panel, string][] = [['dashboard', 'Dashboard'], ['orders', 'Pesanan'], ['store', 'Toko'], ['users', 'Pengguna'], ['akun', 'Akun'], ['testimoni', 'Testimoni']];
 
 export default function AdminPage({ onLogout }: { onLogout: () => void }) {
   const { navigate } = useApp();
@@ -21,12 +21,10 @@ export default function AdminPage({ onLogout }: { onLogout: () => void }) {
   return (
     <div className="admin-layout">
       <div className="admin-sidebar">
-        <div className="admin-logo"><img src="/logo-icon.png" alt="Indraa Store" /> INDRAA</div>
-        <div className="admin-role">Panel Administrator</div>
-        <div className="sidebar-section">Menu</div>
-        {PANELS.map(([k, l]) => <button key={k} className={`sidebar-btn ${panel === k ? 'active' : ''}`} onClick={() => setPanel(k)}>{l}</button>)}
-        <div className="sidebar-section">Lainnya</div>
-        <button className="sidebar-btn" onClick={() => navigate('home')}>Kembali ke Web</button>
+        <div className="admin-logo"><img src="/logo-icon.png" alt="" /> Indraa Store</div>
+                        {PANELS.map(([k, l]) => <button key={k} className={`sidebar-btn ${panel === k ? 'active' : ''}`} onClick={() => setPanel(k)}>{l}</button>)}
+        <div className="sidebar-gap" />
+        <button className="sidebar-btn" onClick={() => navigate('home')}>Ke situs</button>
         <button className="sidebar-btn" onClick={onLogout}>Keluar</button>
       </div>
       <div className="admin-content"><div className="admin-panel active">

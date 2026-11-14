@@ -16,7 +16,7 @@ export function useCheckout({ items, settings, notify, navigate, clear }: Args) 
       const created = await ordersApi.create(items.map(c => ({ serviceId: c.id, service: c.name, price: c.price })), ingame, note);
       const url = orderWhatsAppUrl(created, ingame, note);
       if (wa) wa.location.href = url; else window.location.href = url;
-      clear(); notify('Pesanan berhasil dibuat. Mengarahkan ke WhatsApp untuk konfirmasi...');
+      clear(); notify('Pesanan dibuat. Membuka WhatsApp untuk konfirmasi.');
       window.setTimeout(() => navigate('orders'), 500);
     } catch (e) { wa?.close(); notify('Gagal membuat pesanan: ' + (e as Error).message, 'error'); }
   }, [items, settings.storeOpen, notify, navigate, clear]);

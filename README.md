@@ -29,7 +29,7 @@ Setiap `git push` ke `main` membangun dan memasang ulang website otomatis.
 cd ~/indraa-store            # clone repo ini di VM
 git pull
 sudo cp backend/pb_hooks/*.js /opt/pocketbase-joki/pb_hooks/
-sudo cp backend/pb_migrations/*.js /opt/pocketbase-joki/pb_migrations/   # hanya jika ada migrasi baru
+sudo cp backend/pb_migrations/*.js /opt/pocketbase-joki/pb_migrations/   # wajib kali ini: 1760000001_uploads_uid.js
 sudo chown -R apptimely:apptimely /opt/pocketbase-joki
 sudo systemctl restart pocketbase-joki
 curl http://127.0.0.1:8110/ib/health

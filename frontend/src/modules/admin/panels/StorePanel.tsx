@@ -25,24 +25,24 @@ export default function StorePanel() {
     <input type="number" className="form-input" min={0} style={{ width: w, padding: '0.35rem 0.5rem', fontSize: '0.85rem' }} value={val(m, id, d)} onChange={e => set({ ...m, [id]: e.target.value })} />;
   return (
     <>
-      <div className="admin-section-title">Pengaturan Toko</div>
-      <div className="admin-section-sub">Buka/tutup toko dan kelola layanan</div>
+      <div className="admin-section-title">Toko</div>
+      <div className="admin-section-sub">Status toko, harga, dan stok</div>
       <div className="store-control">
         <div className="store-status-big">
           <div className={`store-dot ${settings.storeOpen ? 'open' : ''}`} />
-          <div><div className="store-status-label">Toko Sedang {settings.storeOpen ? 'BUKA' : 'TUTUP'}</div>
-            <div className="store-status-sub">{settings.storeOpen ? 'Pelanggan dapat melakukan pemesanan saat ini' : 'Pemesanan dinonaktifkan sementara'}</div></div>
+          <div><div className="store-status-label">Toko {settings.storeOpen ? 'buka' : 'tutup'}</div>
+            <div className="store-status-sub">{settings.storeOpen ? 'Pemesanan aktif' : 'Pemesanan nonaktif'}</div></div>
         </div>
-        <button className={`toggle-btn ${settings.storeOpen ? 'toggle-close' : 'toggle-open'}`} onClick={toggle}>{settings.storeOpen ? 'Tutup Toko' : 'Buka Toko'}</button>
+        <button className={`toggle-btn ${settings.storeOpen ? 'toggle-close' : 'toggle-open'}`} onClick={toggle}>{settings.storeOpen ? 'Tutup toko' : 'Buka toko'}</button>
       </div>
-      <div className="admin-section-title" style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Kelola Harga Layanan Joki</div>
+      <div className="admin-h2">Harga layanan joki</div>
       <div className="table-wrapper"><table className="admin-table">
         <thead><tr><th>Layanan</th><th>Kategori</th><th>Harga (Rp)</th><th>Simpan</th></tr></thead>
         <tbody>{services.filter(s => s.category !== 'fruit').map(s => (
           <tr key={s.id}><td>{s.name}</td><td>{s.category}</td><td>{num(price, setPrice, s.id, s.price, 110)}</td><td><button className="action-btn action-process" onClick={() => save(s.id, false)}>Simpan</button></td></tr>))}</tbody>
       </table></div>
-      <div className="admin-section-title" style={{ fontSize: '1.2rem', margin: '2rem 0 1rem' }}>Kelola Stok &amp; Harga Buah (Fruit)</div>
-      <div className="admin-section-sub">Atur stok (0 = Habis) dan harga jual buah secara manual</div>
+      <div className="admin-h2">Stok dan harga buah</div>
+      <div className="admin-section-sub">Stok 0 berarti habis</div>
       <div className="table-wrapper"><table className="admin-table">
         <thead><tr><th>Buah</th><th>Stok</th><th>Harga (Rp)</th><th>Status</th><th>Simpan</th></tr></thead>
         <tbody>{services.filter(s => s.category === 'fruit').map(s => (

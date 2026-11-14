@@ -341,12 +341,15 @@ routerAdd("POST", "/ib/testimoni", (e) => {
   const recent = $app.countRecords("testimoni", $dbx.exp("uid = {:u} AND created >= {:t}", { u: u.id, t: since }));
   if (recent >= 5) return L.err(e, 429, "Terlalu banyak testimoni dalam satu jam terakhir.");
 
+  const foto = L.userFoto(b.foto);
+  if (foto === null) return L.err(e, 400, "Foto tidak valid. Unggah ulang gambar Anda.");
+
   const rec = new Record($app.findCollectionByNameOrId("testimoni"));
   rec.set("nama", u.getString("username"));
   rec.set("uid", u.id);
   rec.set("layanan", layanan);
   rec.set("rating", L.cleanRating(b.rating));
-  rec.set("foto", "");
+  rec.set("foto", foto);
   rec.set("pesan", pesan);
   $app.save(rec);
   return e.json(200, L.testimoniOut(rec));
@@ -415,14 +418,20 @@ routerAdd("DELETE", "/ib/users/{uid}", (e) => {
   return e.json(200, { ok: true });
 });
 
-// ======================= UNGGAH GAMBAR (admin) =======================
+// ======================= UNGGAH GAMBAR =======================
 // Balasan: { "url": "..." }. Set env PUBLIC_URL = alamat publik API (mis. https://api-toko.contoh.my.id)
 // supaya URL gambar absolut dan bisa dimuat dari domain frontend.
+// Admin: tanpa batas. Pengguna biasa (foto testimoni): harus login, maksimal 10 unggahan per jam.
 routerAdd("POST", "/ib/upload", (e) => {
   const L = require(`${__hooks}/lib.js`);
   const u = L.currentUser(e);
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
-  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin yang boleh mengunggah.");
+
+  if (!L.isAdmin(u)) {
+    const since = new Date(Date.now() - 3600 * 1000).toISOString().replace("T", " ");
+    const recent = $app.countRecords("uploads", $dbx.exp("uid = {:u} AND created >= {:t}", { u: u.id, t: since }));
+    if (recent >= 10) return L.err(e, 429, "Terlalu banyak unggahan dalam satu jam terakhir.");
+  }
 
   let files = [];
   try { files = e.findUploadedFiles("file"); } catch (_) { files = []; }
@@ -430,6 +439,7 @@ routerAdd("POST", "/ib/upload", (e) => {
 
   const rec = new Record($app.findCollectionByNameOrId("uploads"));
   rec.set("file", files[0]);
+  rec.set("uid", u.id);
   try {
     $app.save(rec); // tipe MIME (JPG/PNG/WEBP/GIF) dan ukuran (5 MB) divalidasi oleh field `file`
   } catch (x) {

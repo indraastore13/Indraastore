@@ -21,8 +21,8 @@ export default function OrdersPage() {
 
   return (
     <div className="orders-page">
-      <div className="page-title">Pesanan Saya</div>
-      <div className="page-subtitle">Riwayat seluruh pesanan Anda</div>
+      <div className="page-title">Pesanan</div>
+      <div className="page-subtitle">Riwayat pesanan</div>
       <div className="order-filters">
         {(['all', 'pending', 'process', 'done', 'cancel'] as const).map(f => (
           <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>{f === 'all' ? 'Semua' : statusMap[f]}</button>
@@ -32,7 +32,7 @@ export default function OrdersPage() {
         : error ? <div className="empty-state"><p>Gagal memuat pesanan: {error}</p></div>
         : list.length === 0 ? (
           <div className="empty-state"><p>Belum ada pesanan</p>
-            <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => navigate('home')}>Mulai Pesan</button></div>
+            <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => navigate('services')}>Lihat Layanan</button></div>
         ) : list.map(o => (
           <div className="order-card" key={o.id}>
             <div className="order-info">

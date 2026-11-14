@@ -174,6 +174,15 @@ function cleanFoto(v) {
   return urls.join(", ");
 }
 
+// Foto testimoni dari pengguna biasa: satu URL, wajib berasal dari unggahan toko sendiri (/api/files/uploads/).
+// Mengembalikan string ("" jika kosong) atau null jika tidak valid.
+function userFoto(v) {
+  const foto = cleanFoto(v);
+  if (foto === null || foto === "") return foto;
+  if (foto.indexOf(",") !== -1 || foto.length > 2000) return null;
+  return foto.indexOf("/api/files/uploads/") !== -1 ? foto : null;
+}
+
 function accountPatch(b, partial) {
   const f = {};
   const txt = (k, max) => { if (!partial || b[k] !== undefined) f[k] = str(b[k], max); };
@@ -223,6 +232,6 @@ module.exports = {
   createdMs, todayWib,
   userOut, orderOut, accountOut, testimoniOut,
   settingsRecord, jsonField, settingsOut,
-  cleanRating, cleanFoto, accountPatch, testimoniFields,
+  cleanRating, cleanFoto, userFoto, accountPatch, testimoniFields,
   RESERVE_MS, MAX_ACTIVE_RESERVATIONS,
 };

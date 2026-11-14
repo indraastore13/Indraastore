@@ -12,7 +12,7 @@ export default function TestimonialPreview({ onOpen, onPhoto }: Props) {
   if (top.length === 0) return null;
   return (
     <div className="section">
-      <div className="section-title">Testimoni <span>Pelanggan</span></div>
+      <div className="section-title">Testimoni</div>
       <div className="testi-grid">{top.map(t => <TestiCard key={t.id} t={t} onOpen={onOpen} onPhoto={onPhoto} />)}</div>
     </div>
   );

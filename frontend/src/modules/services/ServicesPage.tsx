@@ -21,12 +21,12 @@ export default function ServicesPage({ onAdd }: { onAdd: (id: number) => void })
 
   return (
     <div className="orders-page">
-      <div className="page-title">Layanan Kami</div>
-      <div className="page-subtitle">{open ? 'Cari jasa joki yang Anda butuhkan dan pesan sekarang.' : 'Toko sedang tutup. Silakan periksa kembali nanti.'}</div>
+      <div className="page-title">Layanan</div>
+      <div className="page-subtitle">{open ? 'Pilih layanan lalu tambahkan ke keranjang.' : 'Toko sedang tutup.'}</div>
       <div className="svc-main-tabs">
         {(['joki', 'fruit'] as const).map(m => (
           <button key={m} className={`svc-main-tab ${main === m ? 'active' : ''}`} onClick={() => { setMain(m); setSub('all'); }}>
-            {m === 'joki' ? 'Jasa Joki' : 'Buah (Fruit)'}
+            {m === 'joki' ? 'Joki' : 'Buah'}
           </button>
         ))}
       </div>

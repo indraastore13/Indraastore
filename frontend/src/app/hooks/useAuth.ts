@@ -18,7 +18,7 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
     if (!p.username || !p.email || !p.password || !p.ingame) { notify('Semua kolom wajib diisi.', 'error'); return; }
     if (p.password.length < 6) { notify('Password minimal 6 karakter.', 'error'); return; }
     if (!SAFE_NAME.test(p.username) || !SAFE_NAME.test(p.ingame)) { notify('Username hanya boleh huruf, angka, spasi, . _ - (2-32 karakter).', 'error'); return; }
-    try { const u = await authApi.register(p); setUser(u); navigate('home'); notify('Akun berhasil dibuat. Selamat bergabung.'); }
+    try { const u = await authApi.register(p); setUser(u); navigate('home'); notify('Akun berhasil dibuat.'); }
     catch (e) { notify('Registrasi gagal: ' + (e as Error).message, 'error'); }
   };
 

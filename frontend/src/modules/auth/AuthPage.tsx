@@ -20,11 +20,10 @@ export default function AuthPage({ onLogin, onRegister, onBack }: Props) {
     <div className="auth-page">
       <div className="auth-page-inner">
         <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
-          <button className="btn-secondary" onClick={onBack}>← Kembali ke Beranda</button>
+          <button className="btn-link" onClick={onBack}>← Kembali</button>
         </div>
         <div className="auth-card">
-          <div className="auth-logo"><img src="/logo.png" alt="Indraa Store" /></div>
-          <div className="auth-subtitle">Platform Joki Blox Fruits Terpercaya</div>
+          <div className="auth-logo"><img src="/logo-icon.png" alt="" /><span>Indraa Store</span></div>
           <div className="auth-tabs">
             <button className={`auth-tab ${tab === 'login' ? 'active' : ''}`} onClick={() => setTab('login')}>Masuk</button>
             <button className={`auth-tab ${tab === 'register' ? 'active' : ''}`} onClick={() => setTab('register')}>Daftar</button>
@@ -33,7 +32,7 @@ export default function AuthPage({ onLogin, onRegister, onBack }: Props) {
             {tab === 'register' && (
               <div className="form-group">
                 <label className="form-label">Username</label>
-                <input className="form-input" value={f.username} onChange={set('username')} placeholder="Masukkan username" />
+                <input className="form-input" value={f.username} onChange={set('username')} placeholder="Username" />
               </div>
             )}
             <div className="form-group">
@@ -42,19 +41,19 @@ export default function AuthPage({ onLogin, onRegister, onBack }: Props) {
             </div>
             <div className="form-group">
               <label className="form-label">Password</label>
-              <input className="form-input" type="password" value={f.password} onChange={set('password')} placeholder="Masukkan password" />
+              <input className="form-input" type="password" value={f.password} onChange={set('password')} placeholder="Password" />
             </div>
             {tab === 'register' && (
               <div className="form-group">
                 <label className="form-label">Username Blox Fruits (in-game)</label>
-                <input className="form-input" value={f.ingame} onChange={set('ingame')} placeholder="Username karakter Anda" />
+                <input className="form-input" value={f.ingame} onChange={set('ingame')} placeholder="Username karakter" />
               </div>
             )}
             <button className="form-submit" disabled={busy}
               onClick={() => run(() => tab === 'login'
                 ? onLogin(f.email.trim(), f.password)
                 : onRegister({ ...f, email: f.email.trim(), username: f.username.trim(), ingame: f.ingame.trim() }))}>
-              {busy ? 'Memproses...' : tab === 'login' ? 'Masuk' : 'Daftar Sekarang'}
+              {busy ? 'Memproses...' : tab === 'login' ? 'Masuk' : 'Daftar'}
             </button>
           </div>
         </div>

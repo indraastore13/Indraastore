@@ -38,8 +38,8 @@ export default function App() {
       <PageRouter view={view} cartItems={cart.items} onAddToCart={cart.add} onRemoveFromCart={cart.remove} onCheckout={checkout}
         onLogin={login} onRegister={register} onLogout={logout} onBackHome={() => setPage('home')} onOpenTesti={setTesti} onPhoto={setPhoto} />
       <TestiDetail t={testi} onClose={() => setTesti(null)} onPhoto={setPhoto} />
-      <Modal open={!!photo} onClose={() => setPhoto(null)}>
-        {photo && <img src={photo.foto} alt={photo.nama} style={{ maxWidth: '100%', borderRadius: 12 }} />}
+      <Modal open={!!photo} onClose={() => setPhoto(null)} className="modal-photo">
+        {photo && <img src={photo.foto} alt={`Foto dari ${photo.nama}`} />}
       </Modal>
     </AppCtx.Provider>
   );

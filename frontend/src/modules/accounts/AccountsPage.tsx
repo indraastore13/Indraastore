@@ -43,8 +43,8 @@ export default function AccountsPage() {
 
   return (
     <div className="orders-page">
-      <div className="page-title">Jual Beli Akun</div>
-      <div className="page-subtitle">Akun Blox Fruits siap pakai — terverifikasi &amp; aman</div>
+      <div className="page-title">Akun</div>
+      <div className="page-subtitle">Daftar akun Blox Fruits yang dijual.</div>
       <div className="order-filters">
         <input className="form-input" placeholder="Cari akun..." value={q} onChange={e => setQ(e.target.value)} />
         <select className="form-input" value={sort} onChange={e => setSort(e.target.value as typeof sort)}>
