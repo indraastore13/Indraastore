@@ -178,3 +178,34 @@ Daftar dan login, tambah layanan ke keranjang lalu checkout, lihat Pesanan Saya,
 | `404` pada `/ib/...` | `pb_hooks` belum terbaca. Cek `journalctl -u pocketbase-joki` dan pastikan folder dimiliki user `apptimely` |
 | Migrasi berhenti dengan pesan "Koleksi lama 'orders' berisi N data" | Ada data di `orders` lama. Jangan dipaksa; kirim pesannya ke saya |
 | Migrasi gagal menambah field ke `users` | Tambah manual di panel: `username` (text), `ingame` (text), `role` (select: user, admin), lalu restart |
+
+## Data akses akun joki (username, password, 2 backup code)
+
+Saat checkout layanan joki, pelanggan mengisi username Roblox, password, dan tepat 2 backup code. Isinya disimpan di koleksi `order_creds` dalam bentuk **terenkripsi** (AES-256), tidak pernah polos. Admin membukanya dari tombol **Akses akun** di panel Pesanan (tiap pembukaan dicatat di log: siapa dan checkout mana, tanpa isinya).
+
+### Pasang kunci enkripsi (wajib, sekali saja)
+
+```bash
+openssl rand -hex 16        # hasilnya 32 karakter, salin
+sudo systemctl edit pocketbase-joki
+# tambahkan:
+#   [Service]
+#   Environment=INDRAA_CRED_KEY=HASIL_32_KARAKTER_TADI
+sudo systemctl restart pocketbase-joki
+```
+
+- Tanpa kunci yang valid, checkout joki ditolak (data tidak pernah disimpan polos).
+- Simpan salinan kunci di tempat terpisah dari backup database. Backup `pb_data` saja tidak cukup untuk membuka data. Kunci hilang/berubah = data yang sedang tersimpan tidak terbaca lagi.
+- **Uji dulu sebelum dibuka ke pelanggan**: login sebagai admin, lalu buka `GET /ib/admin/creds-status` (mis. lewat DevTools). Hasil harus `{"keyReady":true,"roundtrip":true}`. Lalu buat satu pesanan joki percobaan dan buka lewat **Akses akun**.
+
+### Kapan data dihapus
+
+- Otomatis begitu semua pesanan dalam satu checkout berstatus Selesai atau Batal, atau dihapus.
+- Jaring pengaman: cron tiap 30 menit menghapus data yang pesanannya sudah selesai/hilang, dan semua data yang lebih tua dari 30 hari.
+- Pelanggan bisa memperbarui data (mis. backup code terpakai) lewat **Perbarui data akun** di halaman Pesanan selama pesanan masih berjalan.
+
+### Kebiasaan yang tetap perlu
+
+- Hanya satu orang yang jadi admin website; pakai password kuat dan aktifkan 2-step di akun email/Cloudflare/GitHub.
+- Salin kredensial hanya untuk dipakai login, jangan ditempel ke chat, spreadsheet, atau catatan.
+- Setelah pesanan selesai, ingatkan pelanggan mengganti password dan membuat ulang backup code.

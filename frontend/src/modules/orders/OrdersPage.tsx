@@ -3,23 +3,39 @@ import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
 import { byNewest, fmt } from '@/core/lib/format';
 import { waUrl } from '@/core/lib/whatsapp';
-import { ordersApi } from './api';
+import Modal from '@/shared/components/Modal';
+import { credsApi, ordersApi } from './api';
+import CredsForm from './components/CredsForm';
+import { cleanCreds, credsError, emptyCreds } from './creds';
 import SkeletonCards from '@/shared/components/Skeleton';
 import { OrderStepper } from './components/OrderStepper';
 import { StatusBadge } from './components/StatusBadge';
 import { statusMap } from './constants';
-import type { Order, Status } from './types';
+import type { Creds, Order, Status } from './types';
 
 export default function OrdersPage() {
   const { user, navigate, notify } = useApp();
   const [filter, setFilter] = useState<'all' | Status>('all');
   const { data, error, loaded, reload } = usePoll(user ? ordersApi.mine : null, [] as Order[], [user?.uid]);
+  const [credOrder, setCredOrder] = useState<Order | null>(null);
+  const [creds, setCreds] = useState<Creds>(emptyCreds);
+  const [busy, setBusy] = useState(false);
   const list = byNewest(data).filter(o => filter === 'all' || o.status === filter);
 
   const cancel = async (o: Order) => {
     if (!window.confirm(`Batalkan pesanan ${o.code || o.id}?`)) return;
     try { await ordersApi.setStatus(o.id, 'cancel'); notify('Pesanan dibatalkan.'); void reload(); }
     catch { notify('Gagal membatalkan pesanan (mungkin sudah diproses admin).', 'error'); }
+  };
+
+  const closeCreds = () => { if (busy) return; setCredOrder(null); setCreds(emptyCreds()); };
+  const saveCreds = async () => {
+    if (!credOrder) return;
+    const err = credsError(creds);
+    if (err) { notify(err, 'error'); return; }
+    setBusy(true);
+    try { await credsApi.update(credOrder.checkoutId, cleanCreds(creds)); notify('Data akun diperbarui.'); setBusy(false); setCredOrder(null); setCreds(emptyCreds()); }
+    catch (e) { setBusy(false); notify((e as Error).message || 'Gagal memperbarui data akun.', 'error'); }
   };
 
   return (
@@ -48,11 +64,21 @@ export default function OrdersPage() {
               <div className="order-price">{fmt(o.price)}{o.discount > 0 && <div className="order-promo">Hemat {fmt(o.discount)} · {o.promoCode}</div>}</div>
               <StatusBadge s={o.status} />
               {o.status === 'pending' && <button className="action-btn action-cancel" style={{ marginTop: '0.4rem' }} onClick={() => cancel(o)}>Batalkan</button>}
+              {o.hasCreds && (o.status === 'pending' || o.status === 'process') && <button className="action-btn" style={{ marginTop: '0.4rem' }} onClick={() => setCredOrder(o)}>Perbarui data akun</button>}
               {o.status !== 'cancel' && <a className="order-help" href={waUrl(`Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${o.service}).`)} target="_blank" rel="noreferrer">Tanya admin</a>}
             </div>
             <OrderStepper status={o.status} />
           </div>
         ))}
+      <Modal open={!!credOrder} onClose={closeCreds}>
+        <div className="modal-title">Perbarui data akun</div>
+        <p className="creds-note">Berlaku untuk semua pesanan dari checkout {credOrder?.code || ''}. Isi ulang semua kolom; data lama akan diganti.</p>
+        <CredsForm value={creds} onChange={setCreds} disabled={busy} />
+        <div className="modal-btns">
+          <button className="modal-btn modal-cancel" disabled={busy} onClick={closeCreds}>Batal</button>
+          <button className="modal-btn modal-confirm" disabled={busy} onClick={saveCreds}>{busy ? 'Menyimpan...' : 'Simpan'}</button>
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -2,16 +2,19 @@ import { useState } from 'react';
 import { useApp } from '@/core/context';
 import { downloadCsv } from '@/core/lib/csv';
 import { byNewest, fmt } from '@/core/lib/format';
-import { ordersApi } from '@/modules/orders/api';
+import Modal from '@/shared/components/Modal';
+import { credsApi, ordersApi } from '@/modules/orders/api';
 import { StatusBadge } from '@/modules/orders/components/StatusBadge';
 import { statusMap } from '@/modules/orders/constants';
-import type { Order, Status } from '@/modules/orders/types';
+import type { AdminCreds, Order, Status } from '@/modules/orders/types';
 import { Empty, mono } from './shared';
 
 export default function OrdersPanel({ orders, reload }: { orders: Order[]; reload: () => void }) {
   const { notify } = useApp();
   const [filter, setFilter] = useState<'all' | Status>('all');
   const [q, setQ] = useState('');
+  const [shown, setShown] = useState<AdminCreds | null>(null);
+  const [opening, setOpening] = useState(false);
   const needle = q.trim().toLowerCase();
   const list = byNewest(orders).filter(o => (filter === 'all' || o.status === filter) &&
     (!needle || [o.code, o.user, o.service, o.ingame, o.promoCode].some(t => (t || '').toLowerCase().includes(needle))));
@@ -24,6 +27,16 @@ export default function OrdersPanel({ orders, reload }: { orders: Order[]; reloa
     if (!window.confirm(`Hapus pesanan ${o.code || o.id}?`)) return;
     try { await ordersApi.remove(o.id); notify('Pesanan dihapus.'); reload(); } catch { notify('Gagal menghapus pesanan.', 'error'); }
   };
+  const reveal = async (o: Order) => {
+    setOpening(true);
+    try { setShown(await credsApi.reveal(o.checkoutId)); }
+    catch (e) { notify((e as Error).message || 'Gagal membuka data akun.', 'error'); }
+    finally { setOpening(false); }
+  };
+  const copy = async (t: string) => { try { await navigator.clipboard.writeText(t); notify('Disalin.'); } catch { notify('Gagal menyalin.', 'error'); } };
+  const row = (label: string, v: string) => (
+    <div className="cart-summary-row"><span>{label}</span><span style={{ ...mono, cursor: 'pointer' }} title="Klik untuk menyalin" onClick={() => void copy(v)}>{v}</span></div>
+  );
   return (
     <>
       <div className="admin-section-title">Pesanan</div>
@@ -43,9 +56,20 @@ export default function OrdersPanel({ orders, reload }: { orders: Order[]; reloa
                 {o.status === 'pending' && <button className="action-btn action-process" onClick={() => setStatus(o, 'process')}>Proses</button>}
                 {o.status === 'process' && <button className="action-btn action-done" onClick={() => setStatus(o, 'done')}>Selesai</button>}
                 {(o.status === 'pending' || o.status === 'process') && <button className="action-btn action-cancel" onClick={() => setStatus(o, 'cancel')}>Batal</button>}
+                {o.hasCreds && <button className="action-btn" disabled={opening} onClick={() => reveal(o)}>Akses akun</button>}
                 <button className="action-btn action-del" onClick={() => del(o)}>Hapus</button>
               </td></tr>))}</tbody></>}
       </table></div>
+      <Modal open={!!shown} onClose={() => setShown(null)}>
+        <div className="modal-title">Data akun ({shown?.orders.join(', ')})</div>
+        {shown && <>
+          {row('Username', shown.username)}
+          {row('Password', shown.password)}
+          {shown.codes.map((c, i) => row(`Backup code ${i + 1}`, c))}
+          <p className="creds-note">Klik nilai untuk menyalin. Data hilang otomatis saat semua pesanan checkout ini selesai atau dibatalkan. Jangan dibagikan atau disimpan di tempat lain.</p>
+        </>}
+        <div className="modal-btns"><button className="modal-btn modal-cancel" onClick={() => setShown(null)}>Tutup</button></div>
+      </Modal>
     </>
   );
 }

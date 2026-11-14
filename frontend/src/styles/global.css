@@ -2204,3 +2204,8 @@ body.scroll-locked { overflow: hidden; }
 .promo-row-saved span { color: var(--green); }
 .order-promo { font-size: 0.72rem; font-weight: 600; color: var(--green); margin-top: 0.15rem; }
 .promo-check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--text2); cursor: pointer; }
+
+/* ---- data akses akun joki ---- */
+.creds-note { font-size: 0.8rem; line-height: 1.5; opacity: 0.8; margin: 0.5rem 0 0.75rem; }
+.creds-agree { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.85rem; line-height: 1.4; margin: 0.5rem 0 1rem; cursor: pointer; }
+.creds-agree input { margin-top: 0.2rem; }

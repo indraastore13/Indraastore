@@ -13,7 +13,7 @@ export const FAQ: Faq[] = [
   { q: 'Bagaimana pembayarannya?', a: 'Pembayaran dikonfirmasi lewat WhatsApp setelah pesanan dibuat. Pastikan Anda hanya berkomunikasi dengan nomor WhatsApp resmi toko yang tercantum di halaman ini.' },
   { q: 'Apa itu reservasi akun?', a: 'Saat Anda menekan "Hubungi untuk Beli" di halaman Akun, akun itu ditahan atas nama Anda selama 15 menit supaya tidak dibeli orang lain selagi Anda bicara dengan admin. Satu pengguna dapat menahan maksimal 2 akun sekaligus. Lewat 15 menit, akun tersedia lagi.' },
   { q: 'Apa arti tanda "Pembelian terverifikasi" pada testimoni?', a: 'Tanda itu muncul pada ulasan dari pengguna yang punya pesanan berstatus Selesai di toko ini. Ulasan tanpa tanda itu tetap bisa asli, tetapi belum bisa kami cocokkan dengan pesanan.' },
-  { q: 'Joki membutuhkan akses ke akun saya. Bagaimana agar aman?', a: 'Ini saran umum: pakai password yang tidak Anda pakai di tempat lain, jangan bagikan akses email utama Anda, dan ganti password setelah pesanan selesai. Berikan data hanya lewat WhatsApp resmi toko.' },
+  { q: 'Joki membutuhkan akses ke akun saya. Bagaimana agar aman?', a: 'Saat checkout layanan joki, Anda mengisi username, password, dan 2 backup code Roblox. Data itu disimpan terenkripsi di server toko, hanya dibuka admin yang mengerjakan pesanan, dan dihapus otomatis setelah pesanan selesai atau dibatalkan. Tetap pakai password yang tidak Anda pakai di tempat lain, jangan bagikan akses email utama, dan setelah selesai ganti password serta buat ulang backup code. Jangan menulis data akun di kolom catatan atau chat.' },
   { q: 'Bagaimana saya tahu chat WhatsApp itu benar-benar admin?', a: 'Nomor resmi toko tercantum di halaman ini dan dipakai oleh tombol WhatsApp di website. Admin tidak pernah meminta kode 6 digit yang dikirim ke email Anda. Jangan berikan kode itu kepada siapa pun.' },
   { q: 'Saya ingin menjual akun Blox Fruits saya. Bagaimana caranya?', a: 'Buka halaman Jual Akun, isi data dan unggah foto akun. Admin menilai pengajuan Anda dan menetapkan harga jual, lalu menghubungi Anda lewat WhatsApp. Jangan tulis password atau email akun di form.' },
   { q: 'Saya lupa password. Apa yang harus dilakukan?', a: 'Di halaman Masuk, pilih Lupa password lalu masukkan email Anda. Kode 6 digit dikirim ke email untuk mengatur password baru. Jika masih bisa masuk, password juga bisa diganti dari halaman Profil.' },
@@ -30,5 +30,6 @@ export const SAFE_TIPS: string[] = [
   'Bertransaksi hanya lewat nomor WhatsApp resmi toko.',
   'Jangan berikan kode 6 digit dari email kepada siapa pun, termasuk yang mengaku admin.',
   'Simpan kode pesanan (BJK-xxx) sebagai bukti transaksi.',
-  'Gunakan password khusus untuk layanan joki dan gantilah setelah selesai.',
+  'Gunakan password khusus untuk layanan joki; setelah selesai, ganti password dan buat ulang backup code.',
+  'Isi data akun joki hanya di form checkout, jangan di kolom catatan atau chat.',
 ];

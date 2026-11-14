@@ -173,7 +173,7 @@ routerAdd("GET", "/ib/orders/mine", (e) => {
   const u = L.currentUser(e);
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
   const list = $app.findRecordsByFilter("orders", "uid = {:uid}", "-created", 500, 0, { uid: u.id });
-  return e.json(200, list.map(L.orderOut));
+  return e.json(200, require(`${__hooks}/creds.js`).mark(list, u.id));
 });
 
 routerAdd("GET", "/ib/orders", (e) => {
@@ -183,7 +183,7 @@ routerAdd("GET", "/ib/orders", (e) => {
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
   if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
   const list = $app.findRecordsByFilter("orders", "id != ''", "-created", 2000, 0);
-  return e.json(200, list.map(L.orderOut));
+  return e.json(200, require(`${__hooks}/creds.js`).mark(list, ""));
 });
 
 routerAdd("POST", "/ib/orders", (e) => {
@@ -210,6 +210,20 @@ routerAdd("POST", "/ib/orders", (e) => {
   if (priced.error) return L.err(e, 400, priced.error);
   const lines = priced.lines;
   const promoCode = P.normalizeCode(b.promo);
+
+  // Layanan joki wajib menyertakan data akses akun (username, password, 2 backup code). Divalidasi dan dienkripsi
+  // SEBELUM pesanan dibuat; kunci belum siap = checkout ditolak (data tidak pernah disimpan polos).
+  const C = require(`${__hooks}/creds.js`);
+  let credBlob = "";
+  if (C.needsCreds(lines)) {
+    if (!C.ready()) return L.err(e, 503, "Penyimpanan data akun belum aktif. Hubungi admin lewat WhatsApp.");
+    const v = C.clean(b.creds);
+    if (v.error) return L.err(e, 400, v.error);
+    try { credBlob = C.seal(v.data); } catch (_) {
+      $app.logger().error("enkripsi data akun gagal");
+      return L.err(e, 500, "Gagal mengamankan data akun.");
+    }
+  }
 
   const out = [];
   let promoError = "";
@@ -247,6 +261,7 @@ routerAdd("POST", "/ib/orders", (e) => {
         tx.save(rec);
         out.push(L.orderOut(rec));
       });
+      if (credBlob) C.save(tx, checkoutId, u.id, credBlob);
       sr.set("orderSeq", seq);
       tx.save(sr);
     });

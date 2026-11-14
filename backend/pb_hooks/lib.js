@@ -99,6 +99,7 @@ function orderOut(r) {
     note: r.getString("note"),
     discount: r.getInt("discount"),
     promoCode: r.getString("promoCode"),
+    checkoutId: r.getString("checkoutId"),
     createdAtMs: createdMs(r),
   };
 }

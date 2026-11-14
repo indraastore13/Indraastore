@@ -5,13 +5,20 @@ import Modal from '@/shared/components/Modal';
 import { promoApi } from '@/modules/promo/api';
 import type { PromoCheck } from '@/modules/promo/types';
 import type { Service } from '@/modules/services/types';
+import CredsForm from '@/modules/orders/components/CredsForm';
+import { cleanCreds, credsError, emptyCreds } from '@/modules/orders/creds';
+import type { Creds } from '@/modules/orders/types';
 
-interface Props { items: Service[]; onRemove: (id: number) => void; onCheckout: (ingame: string, note: string, promo?: string) => Promise<void>; }
+interface Props { items: Service[]; onRemove: (id: number) => void; onCheckout: (ingame: string, note: string, promo?: string, creds?: Creds) => Promise<void>; }
 
 export default function CartPage({ items, onRemove, onCheckout }: Props) {
   const { navigate, notify, user } = useApp();
   const [ingame, setIngame] = useState(user?.ingame || '');
   const [note, setNote] = useState('');
+  const [creds, setCreds] = useState<Creds>(emptyCreds);
+  const [agree, setAgree] = useState(false);
+  // Layanan joki (selain buah) butuh akses akun; pembelian buah saja tidak.
+  const needsCreds = items.some(c => c.category !== 'fruit');
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const subtotal = items.reduce((s, c) => s + c.price, 0);
@@ -44,11 +51,16 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
 
   const open = () => {
     if (!ingame.trim()) { notify('Username in-game wajib diisi.', 'error'); return; }
+    if (needsCreds) {
+      const err = credsError(creds);
+      if (err) { notify(err, 'error'); return; }
+      if (!agree) { notify('Centang persetujuan penyimpanan data akun terlebih dahulu.', 'error'); return; }
+    }
     setConfirm(true);
   };
   const submit = async () => {
     setBusy(true);
-    try { await onCheckout(ingame.trim(), note.trim(), promo?.code); } finally { setBusy(false); setConfirm(false); }
+    try { await onCheckout(ingame.trim(), note.trim(), promo?.code, needsCreds ? cleanCreds(creds) : undefined); setCreds(emptyCreds()); setAgree(false); } finally { setBusy(false); setConfirm(false); }
   };
 
   return (
@@ -93,9 +105,19 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
             </div>
             <div className="form-group">
               <label className="form-label">Catatan Tambahan (Opsional)</label>
-              <textarea className="form-input" rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="Opsional" />
+              <textarea className="form-input" rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="Opsional. Jangan tulis password atau kode akun di sini." />
             </div>
           </div>
+          {needsCreds && (
+            <div className="checkout-form">
+              <div className="page-subtitle" style={{ marginTop: '1.25rem' }}>Data akun untuk joki</div>
+              <CredsForm value={creds} onChange={setCreds} disabled={busy} />
+              <label className="creds-agree">
+                <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
+                <span>Saya mengizinkan toko menyimpan data akun ini (terenkripsi) selama pesanan berjalan.</span>
+              </label>
+            </div>
+          )}
           <button className="btn-primary" style={{ width: '100%', padding: '1rem' }} onClick={open}>Pesan</button>
         </>
       )}

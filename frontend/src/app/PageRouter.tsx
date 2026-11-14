@@ -3,6 +3,7 @@ import type { LoginResult } from '@/app/hooks/useAuth';
 import type { PendingVerification, RegisterInput } from '@/modules/auth/types';
 import type { Testimoni } from '@/modules/testimoni/types';
 import type { Service } from '@/modules/services/types';
+import type { Creds } from '@/modules/orders/types';
 import AccountsPage from '@/modules/accounts/AccountsPage';
 import AdminPage from '@/modules/admin/AdminPage';
 import AuthPage from '@/modules/auth/AuthPage';
@@ -20,7 +21,7 @@ interface Props {
   cartItems: Service[];
   onAddToCart: (id: number) => void;
   onRemoveFromCart: (id: number) => void;
-  onCheckout: (ingame: string, note: string, promo?: string) => Promise<void>;
+  onCheckout: (ingame: string, note: string, promo?: string, creds?: Creds) => Promise<void>;
   onLogin: (email: string, password: string) => Promise<LoginResult>;
   onRegister: (p: RegisterInput) => Promise<PendingVerification | null>;
   onVerify: (email: string, code: string, ticket: string) => Promise<boolean>;
