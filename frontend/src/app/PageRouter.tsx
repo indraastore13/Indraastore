@@ -42,7 +42,7 @@ export default function PageRouter(p: Props) {
     case 'accounts': return <AccountsPage />;
     case 'sell': return <SellPage />;
     case 'help': return <HelpPage />;
-    case 'profile': return <ProfilePage onUpdateProfile={p.onUpdateProfile} onChangePassword={p.onChangePassword} onLogout={p.onLogout} />;
+    case 'profile': return <ProfilePage onUpdateProfile={p.onUpdateProfile} onChangePassword={p.onChangePassword} />;
     case 'testimoni': return <TestimoniPage onOpen={p.onOpenTesti} onPhoto={p.onPhoto} />;
     case 'orders': return <OrdersPage />;
     case 'cart': return <CartPage items={p.cartItems} onRemove={p.onRemoveFromCart} onCheckout={p.onCheckout} />;

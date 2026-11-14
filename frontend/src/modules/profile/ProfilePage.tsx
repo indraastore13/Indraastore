@@ -8,11 +8,10 @@ import type { Order } from '@/modules/orders/types';
 interface Props {
   onUpdateProfile: (username: string, ingame: string) => Promise<boolean>;
   onChangePassword: (oldPassword: string, newPassword: string) => Promise<boolean>;
-  onLogout: () => void;
 }
 
-export default function ProfilePage({ onUpdateProfile, onChangePassword, onLogout }: Props) {
-  const { user, navigate, notify } = useApp();
+export default function ProfilePage({ onUpdateProfile, onChangePassword }: Props) {
+  const { user, notify } = useApp();
   const { data: orders, loaded } = usePoll(user ? ordersApi.mine : null, [] as Order[], [user?.uid], 30000);
   const [username, setUsername] = useState(user?.username || '');
   const [ingame, setIngame] = useState(user?.ingame || '');
@@ -61,12 +60,6 @@ export default function ProfilePage({ onUpdateProfile, onChangePassword, onLogou
 
       <div className="stats-grid profile-stats">
         {cards.map(([l, v]) => <div className="stat-card" key={l}><div className="stat-card-label">{l}</div><div className="stat-card-val profile-val">{v}</div></div>)}
-      </div>
-
-      <div className="profile-links">
-        <button className="btn-secondary" onClick={() => navigate('orders')}>Lihat pesanan</button>
-        <button className="btn-secondary" onClick={() => navigate('sell')}>Jual akun</button>
-        <button className="btn-secondary" onClick={onLogout}>Keluar</button>
       </div>
 
       <div className="checkout-form profile-card">

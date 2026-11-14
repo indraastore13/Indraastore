@@ -86,7 +86,6 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
             )}
             {promoMsg && <div className="promo-msg" role="alert">{promoMsg}</div>}
           </div>
-          <div className="safe-note">Harga akhir dihitung ulang oleh server saat pesanan dibuat. Setelah itu Anda diarahkan ke WhatsApp untuk konfirmasi, dan statusnya bisa dipantau di halaman Pesanan.</div>
           <div className="checkout-form checkout-note">
             <div className="form-group" style={{ marginTop: '1.25rem' }}>
               <label className="form-label">Username In-Game (Blox Fruits)</label>
