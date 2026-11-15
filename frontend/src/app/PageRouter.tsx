@@ -10,6 +10,7 @@ import AuthPage from '@/modules/auth/AuthPage';
 import CartPage from '@/modules/cart/CartPage';
 import HelpPage from '@/modules/help/HelpPage';
 import HomePage from '@/modules/home/HomePage';
+import LegalPage from '@/modules/legal/LegalPage';
 import OrdersPage from '@/modules/orders/OrdersPage';
 import ProfilePage from '@/modules/profile/ProfilePage';
 import SellPage from '@/modules/sell/SellPage';
@@ -43,6 +44,7 @@ export default function PageRouter(p: Props) {
     case 'accounts': return <AccountsPage />;
     case 'sell': return <SellPage />;
     case 'help': return <HelpPage />;
+    case 'legal': return <LegalPage />;
     case 'profile': return <ProfilePage onUpdateProfile={p.onUpdateProfile} onChangePassword={p.onChangePassword} />;
     case 'testimoni': return <TestimoniPage onOpen={p.onOpenTesti} onPhoto={p.onPhoto} />;
     case 'orders': return <OrdersPage />;

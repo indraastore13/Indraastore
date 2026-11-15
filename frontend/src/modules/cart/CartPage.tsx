@@ -119,6 +119,7 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
                 <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
                 <span>Saya mengizinkan toko menyimpan data akun ini (terenkripsi) selama pesanan berjalan.</span>
               </label>
+              <a className="btn-link" href="/syarat" target="_blank" rel="noopener">Baca Syarat dan Privasi</a>
             </div>
           )}
           <button className="btn-primary" style={{ width: '100%', padding: '1rem' }} onClick={open}>Pesan</button>

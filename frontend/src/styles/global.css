@@ -2272,3 +2272,9 @@ body.scroll-locked { overflow: hidden; }
 /* footer */
 .footer-mail { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text); font-weight: 600; text-decoration: none; margin-bottom: 0.6rem; }
 .footer-mail:hover { color: var(--cyan); }
+
+/* ---- halaman Syarat dan Privasi ---- */
+.legal-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1.25rem 0; }
+.legal-tab { font-family: inherit; font-size: 0.9rem; font-weight: 600; padding: 0.55rem 1.1rem; border-radius: 999px; border: 1px solid var(--border2); background: var(--bg3); color: var(--cyan); cursor: pointer; }
+.legal-tab.active { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+.legal-list { padding: 0 1.1rem 1rem 2.3rem; font-size: 0.88rem; line-height: 1.65; color: var(--text2); display: flex; flex-direction: column; gap: 0.4rem; }

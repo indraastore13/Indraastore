@@ -11,6 +11,7 @@ export default function HomeFooter() {
         <button className="btn-link" onClick={() => navigate('help')}>Bantuan</button>
         <button className="btn-link" onClick={() => navigate('sell')}>Jual Akun</button>
         <button className="btn-link" onClick={() => navigate('testimoni')}>Testimoni</button>
+        <button className="btn-link" onClick={() => navigate('legal')}>Syarat dan Privasi</button>
       </div>
       © {new Date().getFullYear()} Indraa Store
     </div>
