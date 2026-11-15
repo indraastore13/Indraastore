@@ -2215,3 +2215,17 @@ body.scroll-locked { overflow: hidden; }
 .section-divider-line { flex: 1; height: 1px; background: var(--text); }
 .section-divider-gem { width: 9px; height: 9px; background: var(--text); transform: rotate(45deg); }
 @media (max-width: 768px) { .section-divider { margin: -1.5rem auto; padding: 0 1rem; } }
+
+/* ---- gambar latar hero (sangat samar) ----
+   Atur keterlihatan lewat --hero-bg-opacity (0 = hilang, 1 = penuh). Bagian bawah memudar agar menyatu dengan section berikutnya. */
+.hero { --hero-bg-opacity: 0.1; }
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url('/hero-bg.jpg') center / cover no-repeat;
+  opacity: var(--hero-bg-opacity);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
