@@ -209,3 +209,26 @@ sudo systemctl restart pocketbase-joki
 - Hanya satu orang yang jadi admin website; pakai password kuat dan aktifkan 2-step di akun email/Cloudflare/GitHub.
 - Salin kredensial hanya untuk dipakai login, jangan ditempel ke chat, spreadsheet, atau catatan.
 - Setelah pesanan selesai, ingatkan pelanggan mengganti password dan membuat ulang backup code.
+
+## Notifikasi admin, banner promo, dan pengecekan otomatis
+
+### Email untuk admin
+Tiap checkout baru dan tiap pembatalan oleh pembeli mengirim email ke admin (lewat antrean email yang sama dengan notifikasi pembeli). Isinya layanan, total, pembeli, username Roblox, dan penanda apakah data akun joki sudah diisi. Password dan backup code **tidak pernah** ada di email.
+
+- Tujuan bawaan: `Indraastore70@gmail.com`. Untuk mengganti tanpa mengubah kode: `sudo systemctl edit pocketbase-joki`, tambahkan `Environment=INDRAA_NOTIFY_EMAIL=alamat@contoh.com`, lalu restart service.
+
+### Banner promo di beranda
+Di panel admin → Promo, centang **Tampilkan di beranda (banner)** pada kode yang ingin diiklankan. Banner hanya tampil bila kode aktif, dalam periode berlaku, dan kuotanya belum habis. Kode tanpa centang tidak pernah terlihat publik. Kolom baru `featured` dibuat otomatis oleh migrasi `1760000006_promo_featured.js` saat PocketBase restart.
+
+### Memasang update server
+```bash
+sudo cp upd/backend/pb_hooks/*.js /opt/pocketbase-joki/pb_hooks/
+sudo cp upd/backend/pb_migrations/1760000006_promo_featured.js /opt/pocketbase-joki/pb_migrations/
+sudo chown -R apptimely:apptimely /opt/pocketbase-joki/pb_hooks /opt/pocketbase-joki/pb_migrations
+sudo systemctl restart pocketbase-joki
+sudo journalctl -u pocketbase-joki -n 30 --no-pager
+curl -s https://api.indraastore.my.id/ib/promo/featured; echo     # harus {"promo":null} bila belum ada promo yang dicentang
+```
+
+### Pengecekan otomatis (GitHub Actions)
+Berkas `.github/workflows/check.yml` menjalankan pengecekan tipe + build frontend dan pengecekan sintaks file server tiap push ke `main` dan tiap pull request. Hasilnya terlihat di tab **Actions** dan sebagai tanda centang/silang di commit. Tidak perlu pengaturan tambahan.

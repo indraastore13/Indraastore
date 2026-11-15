@@ -3,6 +3,7 @@ import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
 import { byNewest, fmt } from '@/core/lib/format';
 import { mailUrl } from '@/core/lib/contact';
+import { setReviewDraft } from '@/core/lib/handoff';
 import Modal from '@/shared/components/Modal';
 import { credsApi, ordersApi } from './api';
 import CredsForm from './components/CredsForm';
@@ -13,8 +14,10 @@ import { StatusBadge } from './components/StatusBadge';
 import { statusMap } from './constants';
 import type { Creds, Order, Status } from './types';
 
-export default function OrdersPage() {
-  const { user, navigate, notify } = useApp();
+export default function OrdersPage({ onReorder }: { onReorder: (serviceId: number) => void }) {
+  const { user, navigate, notify, services } = useApp();
+  const canReorder = (o: Order) => o.serviceId > 0 && services.some(s => s.id === o.serviceId && s.badge !== 'Stok Habis');
+  const review = (o: Order) => { setReviewDraft(o.service); navigate('testimoni'); };
   const [filter, setFilter] = useState<'all' | Status>('all');
   const { data, error, loaded, reload } = usePoll(user ? ordersApi.mine : null, [] as Order[], [user?.uid]);
   const [credOrder, setCredOrder] = useState<Order | null>(null);
@@ -63,6 +66,8 @@ export default function OrdersPage() {
             <div className="order-meta">
               <div className="order-price">{fmt(o.price)}{o.discount > 0 && <div className="order-promo">Hemat {fmt(o.discount)} · {o.promoCode}</div>}</div>
               <StatusBadge s={o.status} />
+              {o.status === 'done' && <button className="action-btn action-btn-pri" style={{ marginTop: '0.4rem' }} onClick={() => review(o)}>Beri ulasan</button>}
+              {o.status === 'done' && <button className="action-btn" style={{ marginTop: '0.4rem' }} disabled={!canReorder(o)} title={canReorder(o) ? '' : 'Layanan ini sedang tidak tersedia'} onClick={() => onReorder(o.serviceId)}>Pesan lagi</button>}
               {o.status === 'pending' && <button className="action-btn action-cancel" style={{ marginTop: '0.4rem' }} onClick={() => cancel(o)}>Batalkan</button>}
               {o.hasCreds && (o.status === 'pending' || o.status === 'process') && <button className="action-btn" style={{ marginTop: '0.4rem' }} onClick={() => setCredOrder(o)}>Perbarui data akun</button>}
               {o.status !== 'cancel' && <a className="order-help" href={mailUrl(`Pesanan ${o.code || o.id}`, `Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${o.service}).`)}>Email admin</a>}

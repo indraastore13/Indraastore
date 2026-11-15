@@ -21,6 +21,7 @@ interface Props {
   view: Page;
   cartItems: Service[];
   onAddToCart: (id: number) => void;
+  onReorder: (serviceId: number) => void;
   onRemoveFromCart: (id: number) => void;
   onCheckout: (ingame: string, note: string, promo?: string, creds?: Creds) => Promise<void>;
   onLogin: (email: string, password: string) => Promise<LoginResult>;
@@ -47,7 +48,7 @@ export default function PageRouter(p: Props) {
     case 'legal': return <LegalPage />;
     case 'profile': return <ProfilePage onUpdateProfile={p.onUpdateProfile} onChangePassword={p.onChangePassword} />;
     case 'testimoni': return <TestimoniPage onOpen={p.onOpenTesti} onPhoto={p.onPhoto} />;
-    case 'orders': return <OrdersPage />;
+    case 'orders': return <OrdersPage onReorder={p.onReorder} />;
     case 'cart': return <CartPage items={p.cartItems} onRemove={p.onRemoveFromCart} onCheckout={p.onCheckout} />;
     case 'auth': return <AuthPage onLogin={p.onLogin} onRegister={p.onRegister} onVerify={p.onVerify} onResend={p.onResend} onForgot={p.onForgot} onReset={p.onReset} onBack={p.onBackHome} />;
     case 'admin': return <AdminPage onLogout={p.onLogout} />;

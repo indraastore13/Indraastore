@@ -14,21 +14,38 @@ import { effectiveAccStatus } from './utils';
 const SORTS = [['newest', 'Terbaru'], ['price_asc', 'Harga Terendah'], ['price_desc', 'Harga Tertinggi'], ['level_desc', 'Level Tertinggi']] as const;
 const LABEL = { tersedia: 'Tersedia', reserved: 'Reserved', terjual: 'Terjual' };
 
+// Rentang filter (ubah angkanya di sini bila perlu). Level 0 / kosong dianggap belum diisi dan tidak masuk rentang mana pun.
+type RangeKey = 'all' | 'a' | 'b' | 'c';
+const PRICE_FILTERS: [RangeKey, string, (n: number) => boolean][] = [
+  ['all', 'Semua', () => true], ['a', '< 100 rb', n => n < 100000], ['b', '100 – 500 rb', n => n >= 100000 && n <= 500000], ['c', '> 500 rb', n => n > 500000],
+];
+const LEVEL_FILTERS: [RangeKey, string, (n: number) => boolean][] = [
+  ['all', 'Semua', () => true], ['a', '≤ 700', n => n > 0 && n <= 700], ['b', '700 – 1500', n => n > 700 && n <= 1500], ['c', '1500+', n => n > 1500],
+];
+
 export default function AccountsPage() {
   const { user, navigate, notify } = useApp();
   const { data, loaded, reload } = usePoll(accountsApi.list, [] as Account[], []);
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<(typeof SORTS)[number][0]>('newest');
   const [sel, setSel] = useState<Account | null>(null);
+  const [price, setPrice] = useState<RangeKey>('all');
+  const [lvl, setLvl] = useState<RangeKey>('all');
+  const [onlyAvail, setOnlyAvail] = useState(false);
+  const filtersOn = price !== 'all' || lvl !== 'all' || onlyAvail;
+  const resetFilters = () => { setPrice('all'); setLvl('all'); setOnlyAvail(false); };
 
   const list = useMemo(() => {
     const s = q.toLowerCase();
-    const f = data.filter(a => !s || [a.nama, a.permanent, a.fruitInv, a.gamepass].some(t => (t || '').toLowerCase().includes(s)));
+    const inPrice = PRICE_FILTERS.find(x => x[0] === price)![2];
+    const inLevel = LEVEL_FILTERS.find(x => x[0] === lvl)![2];
+    const f = data.filter(a => (!s || [a.nama, a.permanent, a.fruitInv, a.gamepass].some(t => (t || '').toLowerCase().includes(s)))
+      && inPrice(a.harga) && inLevel(a.level || 0) && (!onlyAvail || effectiveAccStatus(a) === 'tersedia'));
     if (sort === 'price_asc') return [...f].sort((a, b) => a.harga - b.harga);
     if (sort === 'price_desc') return [...f].sort((a, b) => b.harga - a.harga);
     if (sort === 'level_desc') return [...f].sort((a, b) => (b.level || 0) - (a.level || 0));
     return byNewest(f);
-  }, [data, q, sort]);
+  }, [data, q, sort, price, lvl, onlyAvail]);
 
   const buy = async (a: Account) => {
     if (!user) { notify('Silakan masuk terlebih dahulu untuk membeli akun.', 'error'); navigate('auth'); return; }
@@ -53,9 +70,20 @@ export default function AccountsPage() {
           {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </div>
+      <div className="acc-filters">
+        <div className="acc-filter-group"><span className="acc-filter-label">Harga</span>
+          {PRICE_FILTERS.map(([k, l]) => <button key={k} className={`filter-btn ${price === k ? 'active' : ''}`} onClick={() => setPrice(k)}>{l}</button>)}</div>
+        <div className="acc-filter-group"><span className="acc-filter-label">Level</span>
+          {LEVEL_FILTERS.map(([k, l]) => <button key={k} className={`filter-btn ${lvl === k ? 'active' : ''}`} onClick={() => setLvl(k)}>{l}</button>)}</div>
+        <div className="acc-filter-group">
+          <button className={`filter-btn ${onlyAvail ? 'active' : ''}`} onClick={() => setOnlyAvail(v => !v)}>Tersedia saja</button>
+          {filtersOn && <button className="btn-link" onClick={resetFilters}>Reset filter</button>}
+        </div>
+        {(filtersOn || q) && loaded && <div className="acc-filter-count">Menampilkan {list.length} dari {data.length} akun</div>}
+      </div>
       <div className="acc-cards-grid">
         {!loaded && <SkeletonCards kind="acc" count={6} />}
-        {loaded && list.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>{q ? 'Akun tidak ditemukan.' : 'Belum ada akun yang dijual saat ini.'}</p></div>}
+        {loaded && list.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>{q || filtersOn ? 'Akun tidak ditemukan.' : 'Belum ada akun yang dijual saat ini.'}</p></div>}
         {list.map(a => {
           const d = effectiveAccStatus(a);
           const img = csv(a.foto)[0];

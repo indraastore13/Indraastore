@@ -39,6 +39,16 @@ export default function App() {
   const cart = useCart({ user, services, settings, notify, navigate: setPage });
   const checkout = useCheckout({ items: cart.items, settings, notify, navigate: setPage, clear: cart.clear });
 
+  // "Pesan lagi" di riwayat pesanan: masukkan layanan yang sama ke keranjang (harga terbaru), lalu buka keranjang.
+  const reorder = (serviceId: number) => {
+    const svc = services.find(s => s.id === serviceId);
+    if (!svc) { notify('Layanan ini sudah tidak tersedia.', 'error'); return; }
+    if (svc.badge === 'Stok Habis') { notify('Stok sedang habis.', 'error'); return; }
+    if (!settings.storeOpen) { notify('Toko sedang tutup.', 'error'); return; }
+    cart.add(serviceId);
+    setPage('cart');
+  };
+
   useEffect(() => installAntiInspect(), []);
   useEffect(() => installReveal(), []);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [page]);
@@ -55,7 +65,7 @@ export default function App() {
       <Notification {...notice} />
       {view !== 'auth' && view !== 'admin' && <Navbar cartCount={cart.count} onLogout={logout} />}
       <div key={view} className="page-fade">
-      {!checkingSession && <PageRouter view={view} cartItems={cart.items} onAddToCart={cart.add} onRemoveFromCart={cart.remove} onCheckout={checkout}
+      {!checkingSession && <PageRouter view={view} cartItems={cart.items} onAddToCart={cart.add} onRemoveFromCart={cart.remove} onCheckout={checkout} onReorder={reorder}
         onLogin={login} onRegister={register} onVerify={verifyEmail} onResend={resendCode} onForgot={forgotPassword} onReset={resetPassword} onUpdateProfile={updateProfile} onChangePassword={changePassword} onLogout={logout} onBackHome={() => setPage('home')} onOpenTesti={setTesti} onPhoto={setPhoto} />}
       </div>
       <TestiDetail t={testi} onClose={() => setTesti(null)} onPhoto={setPhoto} />

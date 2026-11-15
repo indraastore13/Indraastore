@@ -7,8 +7,8 @@ import type { Promo, PromoInput, PromoType } from '@/modules/promo/types';
 import { Empty } from './shared';
 
 // Isi form disimpan sebagai teks supaya kolom bisa dikosongkan; 0 / kosong = tanpa batas.
-interface Form { code: string; type: PromoType; value: string; maxDiscount: string; minTotal: string; quota: string; perUser: string; startsAt: string; expiresAt: string; active: boolean; note: string; }
-const blank: Form = { code: '', type: 'percent', value: '', maxDiscount: '', minTotal: '', quota: '', perUser: '1', startsAt: '', expiresAt: '', active: true, note: '' };
+interface Form { code: string; type: PromoType; value: string; maxDiscount: string; minTotal: string; quota: string; perUser: string; startsAt: string; expiresAt: string; active: boolean; featured: boolean; note: string; }
+const blank: Form = { code: '', type: 'percent', value: '', maxDiscount: '', minTotal: '', quota: '', perUser: '1', startsAt: '', expiresAt: '', active: true, featured: false, note: '' };
 
 // <input type="datetime-local"> memakai jam setempat; server menyimpan milidetik.
 const toLocal = (ms: number) => (ms ? new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
@@ -44,7 +44,7 @@ export default function PromoPanel() {
   const reset = () => { setF(blank); setEditing(null); };
   const edit = (p: Promo) => {
     setEditing(p);
-    setF({ code: p.code, type: p.type, value: String(p.value), maxDiscount: p.maxDiscount ? String(p.maxDiscount) : '', minTotal: p.minTotal ? String(p.minTotal) : '', quota: p.quota ? String(p.quota) : '', perUser: String(p.perUser), startsAt: toLocal(p.startsAt), expiresAt: toLocal(p.expiresAt), active: p.active, note: p.note });
+    setF({ code: p.code, type: p.type, value: String(p.value), maxDiscount: p.maxDiscount ? String(p.maxDiscount) : '', minTotal: p.minTotal ? String(p.minTotal) : '', quota: p.quota ? String(p.quota) : '', perUser: String(p.perUser), startsAt: toLocal(p.startsAt), expiresAt: toLocal(p.expiresAt), active: p.active, featured: p.featured, note: p.note });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -58,7 +58,7 @@ export default function PromoPanel() {
     const body: PromoInput = {
       code: f.code.trim().toUpperCase(), type: f.type, value,
       maxDiscount: f.type === 'percent' ? num(f.maxDiscount) : 0, minTotal: num(f.minTotal), quota: num(f.quota), perUser: num(f.perUser),
-      startsAt, expiresAt, active: f.active, note: f.note.trim(),
+      startsAt, expiresAt, active: f.active, featured: f.featured, note: f.note.trim(),
     };
     setBusy(true);
     try {
@@ -101,6 +101,7 @@ export default function PromoPanel() {
         <div className="form-group"><label className="form-label">Catatan internal (opsional)</label>
           <input className="form-input" maxLength={200} value={f.note} onChange={e => set('note', e.target.value)} placeholder="Hanya terlihat oleh admin" /></div>
         <label className="promo-check"><input type="checkbox" checked={f.active} onChange={e => set('active', e.target.checked)} /> Aktif</label>
+        <label className="promo-check"><input type="checkbox" checked={f.featured} onChange={e => set('featured', e.target.checked)} /> Tampilkan di beranda (banner)</label>
         <div className="offer-btns" style={{ marginTop: '1rem' }}>
           <button className="btn-primary" disabled={busy} onClick={save}>{busy ? 'Menyimpan...' : editing ? 'Simpan perubahan' : 'Buat kode'}</button>
           {editing && <button className="btn-secondary" disabled={busy} onClick={reset}>Batal</button>}

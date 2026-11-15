@@ -2278,3 +2278,21 @@ body.scroll-locked { overflow: hidden; }
 .legal-tab { font-family: inherit; font-size: 0.9rem; font-weight: 600; padding: 0.55rem 1.1rem; border-radius: 999px; border: 1px solid var(--border2); background: var(--bg3); color: var(--cyan); cursor: pointer; }
 .legal-tab.active { background: var(--cyan); color: #fff; border-color: var(--cyan); }
 .legal-list { padding: 0 1.1rem 1rem 2.3rem; font-size: 0.88rem; line-height: 1.65; color: var(--text2); display: flex; flex-direction: column; gap: 0.4rem; }
+
+/* ---- banner promo beranda ---- */
+.promo-banner { max-width: 1200px; margin: 1rem auto 0; padding: 0 2rem; }
+.promo-banner-in { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; background: var(--bg3); border: 1px solid var(--gold); border-radius: 16px; padding: 0.75rem 1rem; box-shadow: var(--card-shadow); }
+.promo-banner-text { flex: 1; min-width: 150px; }
+.promo-banner-text b { display: block; font-weight: 700; }
+.promo-banner-text span { font-size: 0.8rem; color: var(--text3); }
+.promo-banner-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; font-weight: 700; color: var(--cyan); border: 1px dashed var(--cyan); border-radius: 8px; padding: 0.35rem 0.7rem; }
+@media (max-width: 768px) { .promo-banner { padding: 0 1rem; } }
+
+/* ---- tombol utama kecil (Beri ulasan, Salin kode) ---- */
+.action-btn.action-btn-pri { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+
+/* ---- filter halaman Akun ---- */
+.acc-filters { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.25rem; }
+.acc-filter-group { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.acc-filter-label { font-size: 0.78rem; font-weight: 700; color: var(--text3); min-width: 3rem; }
+.acc-filter-count { font-size: 0.8rem; color: var(--text3); }

@@ -1,6 +1,7 @@
 import type { Testimoni } from '@/modules/testimoni/types';
 import HeroSection from './components/HeroSection';
 import Highlights from './components/Highlights';
+import PromoBanner from './components/PromoBanner';
 import HomeFooter from './components/HomeFooter';
 import HowItWorks from './components/HowItWorks';
 import SectionDivider from './components/SectionDivider';
@@ -12,6 +13,7 @@ interface Props { onOpenTesti: (t: Testimoni) => void; onPhoto: (t: Testimoni) =
 export default function HomePage({ onOpenTesti, onPhoto }: Props) {
   return (
     <div className="home">
+      <PromoBanner />
       <HeroSection />
       <Highlights />
       <HowItWorks />

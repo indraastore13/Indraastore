@@ -91,6 +91,7 @@ function promoView(r) {
     startsAt: r.getInt("startsAt"),
     expiresAt: r.getInt("expiresAt"),
     active: r.getBool("active"),
+    featured: r.getBool("featured"),
   };
 }
 
@@ -161,6 +162,7 @@ function promoFields(b, partial) {
   if (f.startsAt && f.expiresAt && f.expiresAt <= f.startsAt) return { error: "Tanggal berakhir harus setelah tanggal mulai." };
   if (!partial || b.active !== undefined) f.active = b.active !== false && b.active !== "false" && b.active !== 0;
   if (!partial || b.note !== undefined) f.note = L.str(b.note, 200);
+  if (!partial || b.featured !== undefined) f.featured = b.featured === true || b.featured === "true" || b.featured === 1;
   return { fields: f };
 }
 
@@ -180,6 +182,7 @@ function promoOut(r, stat) {
     startsAt: v.startsAt,
     expiresAt: v.expiresAt,
     active: v.active,
+    featured: v.featured,
     note: r.getString("note"),
     uses: stat ? stat.uses : 0,
     saved: stat ? stat.saved : 0,
@@ -201,7 +204,25 @@ function statsByCode(app) {
   return map;
 }
 
+// Promo yang boleh tampil sebagai banner di beranda: dicentang "Tampilkan di beranda", aktif, dalam periode, dan kuota belum habis.
+// Hanya data yang aman untuk publik (tanpa catatan internal, jumlah pemakaian, atau batas per pengguna). Null bila tidak ada.
+function featuredPromo(app) {
+  let list = [];
+  try { list = app.findRecordsByFilter("promo_codes", "featured = true && active = true", "-created", 20, 0); } catch (_) { return null; }
+  const now = Date.now();
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i];
+    const p = promoView(r);
+    const code = r.getString("code");
+    if (p.startsAt && now < p.startsAt) continue;
+    if (p.expiresAt && now > p.expiresAt) continue;
+    if (p.quota > 0 && usesCount(app, code, "") >= p.quota) continue;
+    return { code: code, type: p.type, value: p.value, maxDiscount: p.maxDiscount, minTotal: p.minTotal, expiresAt: p.expiresAt };
+  }
+  return null;
+}
+
 module.exports = {
   CODE_RE, normalizeCode, priceLines, subtotalOf, computeDiscount, splitDiscount,
-  usesCount, findPromo, evaluate, promoFields, promoOut, statsByCode,
+  usesCount, findPromo, evaluate, promoFields, promoOut, statsByCode, featuredPromo,
 };

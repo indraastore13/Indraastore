@@ -164,6 +164,54 @@ function notifyOrderStatus(app, uid, username, order, status) {
   if (m) enqueue(app, to, m.subject, m.html, m.text);
 }
 
+// ---------- email untuk admin toko ----------
+// Tujuan: environment INDRAA_NOTIFY_EMAIL bila diisi, selain itu email resmi toko. TIDAK PERNAH memuat password atau backup code.
+const ADMIN_NOTIFY_DEFAULT = "Indraastore70@gmail.com";
+function adminTo() {
+  let v = "";
+  try { v = $os.getenv("INDRAA_NOTIFY_EMAIL") || ""; } catch (_) { v = ""; }
+  return oneLine(v, 200) || ADMIN_NOTIFY_DEFAULT;
+}
+
+function buildAdminNewOrder(buyer, orders, hasCreds) {
+  const total = orders.reduce((s, o) => s + (Number(o.price) || 0), 0);
+  const discount = orders.reduce((s, o) => s + (Number(o.discount) || 0), 0);
+  const codes = orders.map((o) => o.code).join(", ");
+  const rows = orders.map((o) => [esc(o.service) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(o.code) + "</span>", esc(rupiah(o.price))]);
+  if (discount > 0) rows.push(["Hemat" + (orders[0].promoCode ? " (" + esc(orders[0].promoCode) + ")" : ""), "-" + esc(rupiah(discount))]);
+  rows.push(["<strong>Total</strong>", "<strong>" + esc(rupiah(total)) + "</strong>"]);
+  const note = oneLine(orders[0].note, 300);
+  const info = [
+    ["Pembeli", esc(oneLine(buyer.username, 64)) + (buyer.email ? " · " + esc(oneLine(buyer.email, 120)) : "")],
+    ["Username Roblox", esc(oneLine(orders[0].ingame, 40))],
+  ];
+  if (note) info.push(["Catatan", esc(note)]);
+  info.push(["Data akun joki", hasCreds ? "Sudah diisi (dibuka lewat panel admin)" : "Tidak diperlukan"]);
+  const html = layout("Ada pesanan baru", P("Pesanan baru menunggu konfirmasi."), linesTable(rows) + linesTable(info), "Buka panel admin", "/admin");
+  const text = "Ada pesanan baru - Indraa Store\n\n" + orders.map((o) => "- " + o.service + " (" + o.code + "): " + rupiah(o.price)).join("\n") +
+    "\nTotal: " + rupiah(total) + "\nPembeli: " + oneLine(buyer.username, 64) + (buyer.email ? " (" + oneLine(buyer.email, 120) + ")" : "") +
+    "\nUsername Roblox: " + oneLine(orders[0].ingame, 40) + "\nData akun joki: " + (hasCreds ? "sudah diisi" : "tidak diperlukan") + "\n\nPanel admin: " + siteUrl() + "/admin";
+  return { subject: "Pesanan baru " + codes + " · " + rupiah(total), html: html, text: text };
+}
+
+function buildAdminCancel(buyer, order) {
+  const html = layout("Pesanan dibatalkan pembeli", P(esc(oneLine(buyer.username, 64)) + " membatalkan pesanannya."),
+    linesTable([[esc(order.service) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(order.code) + "</span>", esc(rupiah(order.price))]]), "Buka panel admin", "/admin");
+  const text = "Pesanan dibatalkan pembeli - Indraa Store\n\n" + oneLine(buyer.username, 64) + " membatalkan " + order.service + " (" + order.code + "): " + rupiah(order.price) + "\n\nPanel admin: " + siteUrl() + "/admin";
+  return { subject: "Pesanan dibatalkan: " + order.code, html: html, text: text };
+}
+
+function notifyAdminOrdersCreated(app, buyer, orders, hasCreds) {
+  if (!orders.length) return;
+  const m = buildAdminNewOrder(buyer, orders, hasCreds);
+  enqueue(app, adminTo(), m.subject, m.html, m.text);
+}
+
+function notifyAdminOrderCancelled(app, buyer, order) {
+  const m = buildAdminCancel(buyer, order);
+  enqueue(app, adminTo(), m.subject, m.html, m.text);
+}
+
 function notifyOfferDecision(app, uid, username, offer, approved) {
   const to = emailOf(app, uid);
   if (!to) return;
@@ -175,4 +223,5 @@ module.exports = {
   MAX_ATTEMPTS, esc, oneLine, rupiah, enqueue, emailOf,
   buildOrderCreated, buildOrderStatus, buildOfferDecision,
   notifyOrdersCreated, notifyOrderStatus, notifyOfferDecision,
+  buildAdminNewOrder, buildAdminCancel, notifyAdminOrdersCreated, notifyAdminOrderCancelled,
 };

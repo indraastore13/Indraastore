@@ -275,6 +275,8 @@ routerAdd("POST", "/ib/orders", (e) => {
 
   // Email konfirmasi masuk antrean (dikirim cron); gagal kirim tidak memengaruhi pesanan.
   require(`${__hooks}/mailer.js`).notifyOrdersCreated($app, u.id, u.getString("username"), out);
+  // Admin juga diberi tahu (tanpa data akun joki, hanya penanda sudah diisi).
+  require(`${__hooks}/mailer.js`).notifyAdminOrdersCreated($app, { username: u.getString("username"), email: u.getString("email") }, out, !!credBlob);
   return e.json(200, out);
 });
 
@@ -300,6 +302,9 @@ routerAdd("PATCH", "/ib/orders/{id}", (e) => {
   if (L.isAdmin(u) && status !== before) {
     const o = L.orderOut(rec);
     require(`${__hooks}/mailer.js`).notifyOrderStatus($app, rec.getString("uid"), rec.getString("user"), o, status);
+  }
+  else if (!L.isAdmin(u) && status === "cancel" && before !== "cancel") {
+    require(`${__hooks}/mailer.js`).notifyAdminOrderCancelled($app, { username: u.getString("username") }, L.orderOut(rec));
   }
   return e.json(200, L.orderOut(rec));
 });

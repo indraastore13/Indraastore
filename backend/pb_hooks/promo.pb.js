@@ -23,6 +23,14 @@ routerAdd("POST", "/ib/promo/check", (e) => {
   return e.json(200, { code: ev.code, subtotal: subtotal, discount: ev.discount, total: subtotal - ev.discount });
 });
 
+// Banner promo di beranda (publik, tanpa login). Hanya promo yang dicentang "Tampilkan di beranda".
+routerAdd("GET", "/ib/promo/featured", (e) => {
+  const L = require(`${__hooks}/lib.js`);
+  const P = require(`${__hooks}/promo.js`);
+  L.noStore(e);
+  return e.json(200, { promo: P.featuredPromo($app) });
+});
+
 // ======================= ADMIN =======================
 routerAdd("GET", "/ib/promos", (e) => {
   const L = require(`${__hooks}/lib.js`);

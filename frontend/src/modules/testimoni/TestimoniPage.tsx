@@ -3,6 +3,7 @@ import { uploadImage } from '@/core/api/upload';
 import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
 import { byNewest } from '@/core/lib/format';
+import { takeReviewDraft } from '@/core/lib/handoff';
 import Modal from '@/shared/components/Modal';
 import SkeletonCards from '@/shared/components/Skeleton';
 import { testimoniApi } from './api';
@@ -22,6 +23,12 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
   const [preview, setPreview] = useState('');
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+
+  // Datang dari tombol "Beri ulasan" di Pesanan: formulir langsung terbuka dengan nama layanan terisi.
+  useEffect(() => {
+    const draft = takeReviewDraft();
+    if (draft && user) { setF({ ...blank, layanan: draft.slice(0, 200) }); setFormOpen(true); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!file) { setPreview(''); return; }

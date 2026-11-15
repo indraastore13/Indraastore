@@ -1,9 +1,11 @@
 import { request, send } from '@/core/api/http';
-import type { Promo, PromoCheck, PromoInput } from './types';
+import type { FeaturedPromo, Promo, PromoCheck, PromoInput } from './types';
 
 export const promoApi = {
   // Pembeli: pratinjau potongan. Potongan sebenarnya dihitung ulang server saat pesanan dibuat.
   check: (code: string, items: { serviceId: number }[]) => request<PromoCheck>('/promo/check', send('POST', { code, items })),
+  // Publik: promo yang dicentang "Tampilkan di beranda" (null bila tidak ada).
+  featured: () => request<{ promo: FeaturedPromo | null }>('/promo/featured'),
   // Admin
   list: () => request<Promo[]>('/promos'),
   create: (p: PromoInput) => request<Promo>('/promos', send('POST', p)),
