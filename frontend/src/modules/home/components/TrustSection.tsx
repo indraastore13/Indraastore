@@ -2,7 +2,7 @@ import { useApp } from '@/core/context';
 import { TRUST_POINTS } from '@/modules/help/content';
 import Icon, { type IconName } from '@/shared/components/Icons';
 
-// Ringkasan singkat untuk beranda; teks lengkapnya tetap ada di halaman Bantuan. Angka pesanan, ulasan, dan akun terjual ada di hero.
+// Ringkasan singkat untuk beranda; teks lengkapnya tetap ada di halaman Bantuan.
 const BRIEF: Record<string, [IconName, string]> = {
   'Harga dihitung server': ['tag', 'Tidak bisa diubah'],
   'Status bisa dipantau': ['eye', 'Dari Menunggu sampai Selesai'],
