@@ -75,19 +75,19 @@ export default function SellPage() {
         <>
           <div className="checkout-form sell-form">
             <div className="acc-form-title">Data akun</div>
-            {field('nama', 'Judul akun', 'Contoh: Akun Dragon Level 2450')}
+            {field('nama', 'Judul akun', 'Masukkan judul akun')}
             <div className="sell-row">
-              {field('level', 'Level', '2450', 'number')}
-              {field('harga', 'Harga yang diinginkan (Rp)', '500000', 'number')}
+              {field('level', 'Level', 'Masukkan level', 'number')}
+              {field('harga', 'Harga yang diinginkan (Rp)', 'Masukkan harga yang diinginkan', 'number')}
             </div>
-            {field('contact', 'Nomor WhatsApp Anda', '08xxxxxxxxxx', 'tel')}
-            {field('permanent', 'Buah permanent', 'Dragon, Dough, Leopard...')}
-            {field('fruitInv', 'Fruit inventory', 'Control, Venom, Shadow...')}
-            {field('gamepass', 'Gamepass', 'Fruit Notifier, 2x EXP...')}
-            {field('item', 'Item / aksesoris', 'Leviathan Crown, Dark Dagger...')}
-            {field('title', 'Title / gelar', 'Sea Legend...')}
+            {field('contact', 'Nomor WhatsApp Anda', 'Masukkan nomor WhatsApp', 'tel')}
+            {field('permanent', 'Buah permanent', 'Masukkan buah permanent')}
+            {field('fruitInv', 'Fruit inventory', 'Masukkan fruit inventory')}
+            {field('gamepass', 'Gamepass', 'Masukkan gamepass')}
+            {field('item', 'Item / aksesoris', 'Masukkan item atau aksesoris')}
+            {field('title', 'Title / gelar', 'Masukkan title atau gelar')}
             <div className="form-group"><label className="form-label">Keterangan tambahan</label>
-              <textarea className="form-input" rows={4} maxLength={4000} value={f.keterangan} onChange={e => setF({ ...f, keterangan: e.target.value })} placeholder="Race, fighting style, mastery, alasan menjual, dll." /></div>
+              <textarea className="form-input" rows={4} maxLength={4000} value={f.keterangan} onChange={e => setF({ ...f, keterangan: e.target.value })} placeholder="Masukkan keterangan tambahan" /></div>
             <div className="form-group"><label className="form-label">Foto akun (1 sampai {MAX_PHOTOS})</label>
               <div className="thumb-row">
                 {photos.map(u => (
