@@ -66,8 +66,17 @@ export default function AccountsPanel() {
           <textarea className="form-input" rows={4} value={f.keterangan} onChange={e => setF({ ...f, keterangan: e.target.value })} placeholder="Race, fighting style, mastery, dll." /></div>
         <div className="form-group"><label className="form-label">Foto (boleh lebih dari satu)</label>
           <input type="file" accept="image/*" multiple onChange={e => { void upload(e.target.files); e.target.value = ''; }} />
-          {status && <div style={{ fontSize: '0.8rem', marginTop: '0.4rem' }}>{status}</div>}</div>
-        {text('foto', 'URL foto', 'https://..., https://...')}
+          {status && <div style={{ fontSize: '0.8rem', marginTop: '0.4rem' }}>{status}</div>}
+          {csv(f.foto).length > 0 && (
+            <div className="thumb-row" style={{ marginTop: '0.75rem' }}>
+              {csv(f.foto).map(u => (
+                <div className="thumb" key={u}>
+                  <img src={u} alt="foto akun" />
+                  <button type="button" aria-label="Hapus foto" onClick={() => setF(p => ({ ...p, foto: csv(p.foto).filter(x => x !== u).join(', ') }))}>×</button>
+                </div>
+              ))}
+            </div>
+          )}</div>
         <button className="btn-primary" onClick={save}>Simpan Akun</button>
         {editing && <button className="btn-secondary" onClick={() => { setF(blankAcc); setEditing(null); }}>Batal Edit</button>}
       </div>

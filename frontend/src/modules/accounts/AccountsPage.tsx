@@ -64,7 +64,7 @@ export default function AccountsPage() {
     <div className="orders-page">
       <div className="page-title">Akun</div>
       <div className="page-subtitle">Daftar akun Blox Fruits yang dijual. Punya akun yang ingin dijual? <button className="btn-link" style={{ fontSize: 'inherit' }} onClick={() => navigate('sell')}>Ajukan di sini</button></div>
-      <div className="order-filters">
+      <div className="acc-toolbar">
         <input className="form-input" placeholder="Cari akun..." value={q} onChange={e => setQ(e.target.value)} />
         <select className="form-input" value={sort} onChange={e => setSort(e.target.value as typeof sort)}>
           {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
