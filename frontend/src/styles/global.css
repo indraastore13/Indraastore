@@ -2321,3 +2321,12 @@ body.scroll-locked { overflow: hidden; }
 .promo-close { position: absolute; top: 6px; right: 8px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: var(--text3); font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit; }
 .promo-close:hover { background: rgba(20,35,54,0.08); color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .promo-banner-in { animation: promoFade 0.7s ease 0.5s backwards; } }
+
+/* Sidebar admin: menu dalam grid dengan garis pembatas hitam tipis */
+.admin-sidebar { border-right: 1px solid #000000; }
+.admin-sidebar .admin-logo { padding-bottom: 0.9rem; margin-bottom: 1rem; border-bottom: 1px solid #000000; }
+.admin-sidebar .sidebar-btn { border: 1px solid #000000; border-radius: 0; margin: 0 0 -1px; position: relative; }
+.admin-sidebar .sidebar-btn:hover, .admin-sidebar .sidebar-btn.active { z-index: 1; }
+.admin-sidebar .admin-logo + .sidebar-btn, .admin-sidebar .sidebar-gap + .sidebar-btn { border-top-left-radius: 10px; border-top-right-radius: 10px; }
+.admin-sidebar .sidebar-btn:has(+ .sidebar-gap), .admin-sidebar .sidebar-btn:last-child { border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; }
+@media (max-width: 768px) { .admin-sidebar { gap: 0; border-right: 0; border-bottom: 1px solid #000000; } .admin-sidebar .sidebar-gap + .sidebar-btn { margin-top: 0.9rem; } }
