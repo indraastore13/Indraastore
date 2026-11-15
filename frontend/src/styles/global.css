@@ -2008,6 +2008,7 @@ body.scroll-locked { overflow: hidden; }
 .rv { opacity: 0; }
 .rv.rv-in { opacity: 1; animation: rvIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--rv-d, 0ms) backwards; }
 @keyframes rvIn { from { opacity: 0; transform: translateY(18px); } }
+@keyframes rvFade { from { opacity: 0; } }
 
 /* Pindah halaman: fade singkat (hanya opacity) */
 .page-fade { animation: pageFade 0.28s ease-out backwards; }
@@ -2073,7 +2074,9 @@ body.scroll-locked { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-fade, .cart-bump, .rv.rv-in, .skel, .step::after, .step.is-current .step-dot { animation: none; }
+  .page-fade, .cart-bump, .skel, .step::after, .step.is-current .step-dot { animation: none; }
+  /* Muncul saat scroll tetap ada, tapi hanya memudar perlahan (tanpa geser) */
+  .rv.rv-in { animation: rvFade 0.8s ease var(--rv-d, 0ms) backwards; }
   .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
   .marquee-track { animation: none; }
   .marquee-row[aria-hidden="true"] { display: none; }

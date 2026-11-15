@@ -1,12 +1,13 @@
 // Animasi muncul saat scroll. Elemen yang cocok dengan SELECTOR diberi kelas "rv" (tersembunyi) lalu
 // "rv-in" (animasi masuk) saat terlihat di layar. Urutan antar saudara diberi jeda kecil (stagger).
-// Tidak dipasang bila pengguna memilih "kurangi gerakan". Animasi menunggu intro pembuka selesai.
-const SELECTOR = '.how-item, .stat-item, .svc-card, .acc-card, .testi-card, .order-card';
+// Bila pengguna memilih "kurangi gerakan" (mis. efek animasi Windows dimatikan), CSS hanya memudarkan (tanpa geser).
+// Animasi menunggu intro pembuka selesai. Judul dan kartu di beranda ikut muncul perlahan (di bawah .home).
+const SELECTOR = '.how-item, .stat-item, .svc-card, .acc-card, .testi-card, .order-card, .home .section-title, .home .section-sub, .home .trust-fact, .home .trust-item, .home .trust-more';
 const STAGGER_MS = 60;
 const MAX_STEPS = 8;
 
 export function installReveal(): () => void {
-  if (typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  if (typeof IntersectionObserver === 'undefined') return () => {};
   const introActive = () => !!document.querySelector('.intro');
   const pending = new Set<Element>();
   const seen = new WeakSet<Element>();

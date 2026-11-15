@@ -10,13 +10,13 @@ interface Props { onOpenTesti: (t: Testimoni) => void; onPhoto: (t: Testimoni) =
 
 export default function HomePage({ onOpenTesti, onPhoto }: Props) {
   return (
-    <>
+    <div className="home">
       <HeroSection />
       <HowItWorks />
       <SectionDivider />
       <TrustSection />
       <TestimonialPreview onOpen={onOpenTesti} onPhoto={onPhoto} />
       <HomeFooter />
-    </>
+    </div>
   );
 }
