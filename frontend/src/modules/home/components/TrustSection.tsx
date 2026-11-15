@@ -10,13 +10,11 @@ export default function TrustSection() {
   const { data: s } = usePoll(homeApi.stats, null as PublicStats | null, [], 60000);
   const orders = useCountUp(s ? s.completedOrders : null);
   const sold = useCountUp(s ? s.soldAccounts : null);
-  const members = useCountUp(s ? s.members : null);
 
   const facts: [string, string][] = [];
   if (s && s.completedOrders > 0) facts.push([(orders ?? 0).toLocaleString('id-ID'), 'Pesanan selesai']);
   if (s && s.soldAccounts > 0) facts.push([(sold ?? 0).toLocaleString('id-ID'), 'Akun terjual']);
   if (s && s.reviewCount > 0) facts.push([`${s.ratingAvg.toFixed(1)} / 5`, `Rata-rata dari ${s.reviewCount} ulasan`]);
-  if (s && s.members > 0) facts.push([(members ?? 0).toLocaleString('id-ID'), 'Member terdaftar']);
 
   return (
     <div className="section">
