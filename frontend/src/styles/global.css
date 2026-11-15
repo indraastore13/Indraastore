@@ -2330,3 +2330,57 @@ body.scroll-locked { overflow: hidden; }
 .admin-sidebar .admin-logo + .sidebar-btn, .admin-sidebar .sidebar-gap + .sidebar-btn { border-top-left-radius: 10px; border-top-right-radius: 10px; }
 .admin-sidebar .sidebar-btn:has(+ .sidebar-gap), .admin-sidebar .sidebar-btn:last-child { border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; }
 @media (max-width: 768px) { .admin-sidebar { gap: 0; border-right: 0; border-bottom: 1px solid #000000; } .admin-sidebar .sidebar-gap + .sidebar-btn { margin-top: 0.9rem; } }
+
+/* ============ MENU AKUN (DROPDOWN DI NAVBAR) ============
+   Muncul dengan fade + turun + membesar dari pojok kanan atas, item masuk bergantian, panah memutar. */
+.nav-account { position: relative; z-index: 2; }
+.nav-account-btn { display: inline-flex; align-items: center; gap: 0.45rem; }
+.nav-account-label { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-caret { width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.nav-account-btn.is-open { color: var(--gold); }
+.nav-account-btn.is-open .nav-caret { transform: translateY(1px) rotate(225deg); }
+.nav-menu {
+  position: absolute; top: calc(100% + 12px); right: 0; min-width: 184px; padding: 0.4rem;
+  background: #0c0c0c; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(-10px) scale(0.94); transform-origin: top right;
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.3s;
+}
+.nav-menu.open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+.nav-menu::before {
+  content: ''; position: absolute; top: -6px; right: 22px; width: 10px; height: 10px; background: #0c0c0c;
+  border-left: 1px solid rgba(255, 255, 255, 0.14); border-top: 1px solid rgba(255, 255, 255, 0.14); transform: rotate(45deg);
+}
+.nav-menu-item {
+  display: block; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 8px; color: #ffffff;
+  padding: 0.6rem 0.85rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.875rem; cursor: pointer;
+  opacity: 0; transform: translateY(-6px);
+  transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s, color 0.15s;
+}
+.nav-menu.open .nav-menu-item { opacity: 1; transform: none; }
+.nav-menu.open .nav-menu-item:nth-of-type(1) { transition-delay: 0.05s, 0.05s, 0s, 0s; }
+.nav-menu.open .nav-menu-item:nth-of-type(2) { transition-delay: 0.09s, 0.09s, 0s, 0s; }
+.nav-menu.open .nav-menu-item:nth-of-type(3) { transition-delay: 0.13s, 0.13s, 0s, 0s; }
+.nav-menu-item:hover, .nav-menu-item:focus-visible { background: rgba(255, 255, 255, 0.09); color: var(--gold); outline: none; }
+.nav-menu-item.danger { color: #ff9b94; }
+.nav-menu-item.danger:hover, .nav-menu-item.danger:focus-visible { background: rgba(214, 92, 92, 0.16); color: #ff7a70; }
+.nav-menu-sep { height: 1px; background: rgba(255, 255, 255, 0.12); margin: 0.3rem 0.4rem; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu, .nav-menu-item, .nav-caret { transition-duration: 0.01s; transition-delay: 0s !important; }
+}
+
+/* Di HP: menu akun mengembang ke bawah di dalam drawer (accordion) */
+@media (max-width: 640px) {
+  .nav-links .nav-account { width: 100%; }
+  .nav-links .nav-account-btn { width: 100%; justify-content: space-between; }
+  .nav-links.open .nav-account .nav-btn { transition-delay: 0.45s; }
+  .nav-menu {
+    position: static; min-width: 0; padding: 0 0.4rem; background: transparent; border: 0; border-radius: 0; box-shadow: none;
+    max-height: 0; overflow: hidden; opacity: 1; transform: none; visibility: hidden;
+    transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), padding 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.38s;
+  }
+  .nav-menu::before { display: none; }
+  .nav-menu.open { max-height: 240px; padding: 0.3rem 0.4rem 0.2rem; visibility: visible; transition-delay: 0s; }
+  .nav-menu-item { padding: 0.8rem 1rem; }
+}

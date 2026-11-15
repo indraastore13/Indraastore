@@ -9,7 +9,20 @@ export default function Navbar({ cartCount, onLogout }: { cartCount: number; onL
   const prevCount = useRef(cartCount);
   const [bump, setBump] = useState(0);
   useEffect(() => { if (cartCount > prevCount.current) setBump(b => b + 1); prevCount.current = cartCount; }, [cartCount]);
-  const go = (p: Page) => { setOpen(false); navigate(p); };
+  // Menu akun (dropdown): tertutup otomatis saat klik di luar, tekan Esc, atau pindah halaman
+  const [acc, setAcc] = useState(false);
+  const accRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!acc) return;
+    const onDown = (e: MouseEvent | TouchEvent) => { if (accRef.current && !accRef.current.contains(e.target as Node)) setAcc(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setAcc(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('touchstart', onDown); document.removeEventListener('keydown', onKey); };
+  }, [acc]);
+  const go = (p: Page) => { setOpen(false); setAcc(false); navigate(p); };
+  const accLabel = isAdmin ? 'Admin' : (user?.username?.trim() || 'Profil');
   const btn = (p: Page, label: string) => <button className="nav-btn" onClick={() => go(p)}>{label}</button>;
 
   return (
@@ -33,9 +46,19 @@ export default function Navbar({ cartCount, onLogout }: { cartCount: number; onL
             Keranjang <span key={bump} className={`cart-count${bump ? ' cart-bump' : ''}`}>{cartCount}</span>
           </button>
         )}
-        {user && btn('profile', 'Profil')}
-        {user ? <button className="nav-btn" onClick={() => { setOpen(false); onLogout(); }}>Keluar</button> : <button className="nav-btn primary" onClick={() => go('auth')}>Masuk</button>}
-        {isAdmin && btn('admin', 'Admin')}
+        {user ? (
+          <div className="nav-account" ref={accRef}>
+            <button className={`nav-btn nav-account-btn${acc ? ' is-open' : ''}`} aria-haspopup="menu" aria-expanded={acc} onClick={() => setAcc(v => !v)}>
+              <span className="nav-account-label">{accLabel}</span><span className="nav-caret" aria-hidden="true" />
+            </button>
+            <div className={`nav-menu${acc ? ' open' : ''}`} role="menu">
+              {isAdmin && <button className="nav-menu-item" role="menuitem" onClick={() => go('admin')}>Panel Admin</button>}
+              <button className="nav-menu-item" role="menuitem" onClick={() => go('profile')}>Profil</button>
+              <div className="nav-menu-sep" />
+              <button className="nav-menu-item danger" role="menuitem" onClick={() => { setOpen(false); setAcc(false); onLogout(); }}>Keluar</button>
+            </div>
+          </div>
+        ) : <button className="nav-btn primary" onClick={() => go('auth')}>Masuk</button>}
       </div>
     </nav>
   );
