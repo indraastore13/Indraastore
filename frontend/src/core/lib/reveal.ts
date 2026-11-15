@@ -2,7 +2,7 @@
 // "rv-in" (animasi masuk) saat terlihat di layar. Urutan antar saudara diberi jeda kecil (stagger).
 // Bila pengguna memilih "kurangi gerakan" (mis. efek animasi Windows dimatikan), CSS hanya memudarkan (tanpa geser).
 // Animasi menunggu intro pembuka selesai. Judul dan kartu di beranda ikut muncul perlahan (di bawah .home).
-const SELECTOR = '.how-item, .stat-item, .svc-card, .acc-card, .testi-card, .order-card, .home .section-title, .home .section-sub, .home .trust-fact, .home .trust-item, .home .trust-more';
+const SELECTOR = '.how-item, .stat-item, .svc-card, .acc-card, .testi-card, .order-card, .home .section-title, .home .section-sub, .home .trust-fact, .home .trust-item, .home .trust-more, .home .feat-card';
 const STAGGER_MS = 60;
 const MAX_STEPS = 8;
 
