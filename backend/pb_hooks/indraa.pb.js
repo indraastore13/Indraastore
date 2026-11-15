@@ -20,7 +20,7 @@ routerAdd("POST", "/ib/auth/register", (e) => {
   if (!username || !ingame || !email || !password) return L.err(e, 400, "Semua kolom wajib diisi.");
   if (!L.SAFE_NAME.test(username) || !L.SAFE_NAME.test(ingame)) return L.err(e, 400, "Username hanya boleh huruf, angka, spasi, . _ - (2-32 karakter).");
   if (!L.EMAIL_RE.test(email)) return L.err(e, 400, "Format email tidak valid.");
-  if (password.length < 6 || password.length > 71) return L.err(e, 400, "Password harus 6-71 karakter.");
+  if (password.length < 8 || password.length > 71) return L.err(e, 400, "Password harus 8-71 karakter.");
 
   // Email yang sudah terverifikasi tidak bisa didaftarkan lagi. Akun yang BELUM terverifikasi boleh
   // didaftarkan ulang (menimpa data lama), supaya orang lain tidak bisa "memblokir" email Anda

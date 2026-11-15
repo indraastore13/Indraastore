@@ -54,9 +54,9 @@ export default function ForgotPasswordForm({ initialEmail, onRequest, onReset, o
       </div>
       <div className="form-group">
         <label className="form-label">Password baru</label>
-        <input className="form-input" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Minimal 6 karakter" autoComplete="new-password" />
+        <input className="form-input" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Minimal 8 karakter" autoComplete="new-password" />
       </div>
-      <button className="form-submit" disabled={busy || code.length !== 6 || password.length < 6} onClick={reset}>{busy ? 'Memproses...' : 'Ganti password'}</button>
+      <button className="form-submit" disabled={busy || code.length !== 6 || password.length < 8} onClick={reset}>{busy ? 'Memproses...' : 'Ganti password'}</button>
       <div className="auth-step-actions">
         <button className="btn-link" disabled={busy || left > 0} onClick={request}>{left > 0 ? `Kirim ulang kode (${left} dtk)` : 'Kirim ulang kode'}</button>
         <button className="btn-link" disabled={busy} onClick={() => { setStep('email'); setCode(''); }}>Ganti email</button>

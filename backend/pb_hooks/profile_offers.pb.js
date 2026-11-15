@@ -35,7 +35,7 @@ routerAdd("POST", "/ib/auth/change-password", (e) => {
   const oldPassword = String(b.oldPassword || "");
   const newPassword = String(b.newPassword || "");
   if (!oldPassword || !newPassword) return L.err(e, 400, "Password lama dan baru wajib diisi.");
-  if (newPassword.length < 6 || newPassword.length > 71) return L.err(e, 400, "Password baru harus 6-71 karakter.");
+  if (newPassword.length < 8 || newPassword.length > 71) return L.err(e, 400, "Password baru harus 8-71 karakter.");
   if (!u.validatePassword(oldPassword)) return L.err(e, 400, "Password lama salah.");
   if (newPassword === oldPassword) return L.err(e, 400, "Password baru harus berbeda dari yang lama.");
   try {

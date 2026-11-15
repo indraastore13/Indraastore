@@ -32,7 +32,7 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
   // Daftar -> server mengirim kode ke email. Mengembalikan data "menunggu verifikasi", belum ada sesi.
   const register = async (p: RegisterInput): Promise<PendingVerification | null> => {
     if (!p.username || !p.email || !p.password || !p.ingame) { notify('Semua kolom wajib diisi.', 'error'); return null; }
-    if (p.password.length < 6) { notify('Password minimal 6 karakter.', 'error'); return null; }
+    if (p.password.length < 8) { notify('Password minimal 8 karakter.', 'error'); return null; }
     if (!SAFE_NAME.test(p.username) || !SAFE_NAME.test(p.ingame)) { notify('Username hanya boleh huruf, angka, spasi, . _ - (2-32 karakter).', 'error'); return null; }
     try {
       const pending = await authApi.register(p);
@@ -68,7 +68,7 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
 
   const resetPassword = async (email: string, code: string, password: string): Promise<boolean> => {
     if (!/^\d{6}$/.test(code)) { notify('Masukkan kode 6 digit dari email.', 'error'); return false; }
-    if (password.length < 6) { notify('Password minimal 6 karakter.', 'error'); return false; }
+    if (password.length < 8) { notify('Password minimal 8 karakter.', 'error'); return false; }
     try { await authApi.resetPassword(email, code, password); notify('Password berhasil diganti. Silakan masuk.'); return true; }
     catch (e) { fail('', e); return false; }
   };
@@ -81,7 +81,7 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
 
   const changePassword = async (oldPassword: string, newPassword: string): Promise<boolean> => {
     if (!oldPassword || !newPassword) { notify('Password lama dan baru wajib diisi.', 'error'); return false; }
-    if (newPassword.length < 6) { notify('Password baru minimal 6 karakter.', 'error'); return false; }
+    if (newPassword.length < 8) { notify('Password baru minimal 8 karakter.', 'error'); return false; }
     try { setUser(await authApi.changePassword(oldPassword, newPassword)); notify('Password diganti. Perangkat lain otomatis keluar.'); return true; }
     catch (e) { fail('', e); return false; }
   };

@@ -94,7 +94,7 @@ routerAdd("POST", "/ib/auth/reset", (e) => {
   const password = String(b.password || "");
   if (!L.EMAIL_RE.test(email) || !O.CODE_RE.test(code)) return L.err(e, 400, O.BAD_CODE);
   // password dicek SEBELUM kode dipakai, supaya kode yang benar tidak hangus gara-gara password terlalu pendek
-  if (password.length < 6 || password.length > 71) return L.err(e, 400, "Password harus 6-71 karakter.");
+  if (password.length < 8 || password.length > 71) return L.err(e, 400, "Password harus 8-71 karakter.");
 
   const r = O.verifyCode(email, "reset", code, null);
   if (!r.ok) return L.err(e, 400, r.locked ? "Terlalu banyak percobaan salah. Minta kode baru." : O.BAD_CODE);
