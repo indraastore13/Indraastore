@@ -111,6 +111,7 @@ routerAdd("POST", "/ib/auth/reset", (e) => {
     return L.err(e, 400, "Password baru ditolak. Coba password lain.");
   }
   O.discard(email, "verify");
+  require(`${__hooks}/loginlock.js`).clear(email); // jalan keluar bila akun sempat terkunci karena salah-salah login
   L.noStore(e);
   return e.json(200, { ok: true });
 });

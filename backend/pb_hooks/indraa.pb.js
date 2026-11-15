@@ -73,14 +73,23 @@ routerAdd("POST", "/ib/auth/register", (e) => {
 
 routerAdd("POST", "/ib/auth/login", (e) => {
   const L = require(`${__hooks}/lib.js`);
+  const LK = require(`${__hooks}/loginlock.js`);
   const b = L.body(e);
   const email = L.str(b.email, 200).toLowerCase();
   const password = String(b.password || "");
   if (!email || !password) return L.err(e, 400, "Email dan password wajib diisi.");
 
+  // Email yang sedang dikunci ditolak SEBELUM password diperiksa (termasuk bila password-nya benar).
+  if (LK.isLocked(email)) return L.err(e, 429, LK.MSG);
+
   let rec = null;
   try { rec = $app.findAuthRecordByEmail("users", email); } catch (_) { rec = null; }
-  if (!rec || !rec.validatePassword(password)) return L.err(e, 401, "Email atau password salah.");
+  if (!rec || !rec.validatePassword(password)) {
+    // dicatat untuk email apa pun (ada/tidak), supaya balasannya tidak membedakan akun yang ada
+    if (LK.recordFailure(email)) return L.err(e, 429, LK.MSG);
+    return L.err(e, 401, "Email atau password salah.");
+  }
+  LK.clear(email); // password benar: penghitung gagal dihapus
 
   // Password benar tetapi email belum diverifikasi: tidak ada sesi. (Status ini baru diberitahukan
   // setelah password terbukti benar, jadi tidak membocorkan email mana yang terdaftar.)
