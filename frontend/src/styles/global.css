@@ -2209,3 +2209,9 @@ body.scroll-locked { overflow: hidden; }
 .creds-note { font-size: 0.8rem; line-height: 1.5; opacity: 0.8; margin: 0.5rem 0 0.75rem; }
 .creds-agree { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.85rem; line-height: 1.4; margin: 0.5rem 0 1rem; cursor: pointer; }
 .creds-agree input { margin-top: 0.2rem; }
+
+/* ---- garis pemisah antar bagian (hitam) ---- */
+.section-divider { display: flex; align-items: center; gap: 1rem; max-width: 1200px; margin: -2.5rem auto; padding: 0 2rem; position: relative; }
+.section-divider-line { flex: 1; height: 1px; background: var(--text); }
+.section-divider-gem { width: 9px; height: 9px; background: var(--text); transform: rotate(45deg); }
+@media (max-width: 768px) { .section-divider { margin: -1.5rem auto; padding: 0 1rem; } }
