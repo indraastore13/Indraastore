@@ -27,7 +27,6 @@ export default function Navbar({ cartCount, onLogout }: { cartCount: number; onL
         {btn('services', 'Layanan')}
         {btn('accounts', 'Akun')}
         {btn('testimoni', 'Testimoni')}
-        {btn('help', 'Bantuan')}
         {user && btn('orders', 'Pesanan')}
         {user && (
           <button className="nav-btn cart-badge" onClick={() => go('cart')}>
