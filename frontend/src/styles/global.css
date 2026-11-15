@@ -2221,7 +2221,7 @@ body.scroll-locked { overflow: hidden; }
 
 /* ---- gambar latar hero (sangat samar) ----
    Atur keterlihatan lewat --hero-bg-opacity (0 = hilang, 1 = penuh). Bagian bawah memudar agar menyatu dengan section berikutnya. */
-.hero { --hero-bg-opacity: 0.1; }
+.hero { --hero-bg-opacity: 0.22; }
 .hero::before {
   content: '';
   position: absolute;
@@ -2299,17 +2299,25 @@ body.scroll-locked { overflow: hidden; }
 
 /* Beranda: banner promo mengambang di atas hero, kartu dengan garis hitam */
 .home { position: relative; }
-.home .feat-card, .home .how-item, .home .trust-item { border: 2px solid #000000; }
+.home .feat-card, .home .how-item, .home .trust-item { border: 1px solid #000000; }
 @media (max-width: 768px) { .promo-banner { top: 0.6rem; } }
 
 /* Halaman Akun: toolbar dan filter dalam grid dengan garis hitam */
 .acc-toolbar { display: grid; grid-template-columns: 1fr 220px; gap: 0.75rem; margin-bottom: 1rem; }
-.acc-toolbar .form-input { border: 2px solid #000000; background: var(--bg3); }
-.acc-filters { background: var(--bg3); border: 2px solid #000000; border-radius: 14px; padding: 0.9rem 1rem; gap: 0; }
-.acc-filter-group { padding: 0.6rem 0; border-bottom: 2px solid #000000; }
+.acc-toolbar .form-input { border: 1px solid #000000; background: var(--bg3); }
+.acc-filters { background: var(--bg3); border: 1px solid #000000; border-radius: 14px; padding: 0.9rem 1rem; gap: 0; }
+.acc-filter-group { padding: 0.6rem 0; border-bottom: 1px solid #000000; }
 .acc-filter-group:first-child { padding-top: 0; }
 .acc-filter-group:last-child { border-bottom: 0; padding-bottom: 0; }
 .acc-filter-count { padding-top: 0.6rem; }
 .acc-filter-label { min-width: 3.5rem; }
-.acc-card { border: 2px solid #000000; }
+.acc-card { border: 1px solid #000000; }
 @media (max-width: 768px) { .acc-toolbar { grid-template-columns: 1fr; } }
+
+/* Banner promo: muncul perlahan dari atas, dengan tombol tutup */
+@keyframes promoDrop { from { opacity: 0; transform: translateY(-28px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes promoFade { from { opacity: 0; } to { opacity: 1; } }
+.promo-banner-in { animation: promoDrop 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.5s backwards; position: relative; padding-right: 2.6rem; }
+.promo-close { position: absolute; top: 6px; right: 8px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: var(--text3); font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit; }
+.promo-close:hover { background: rgba(20,35,54,0.08); color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .promo-banner-in { animation: promoFade 0.7s ease 0.5s backwards; } }
