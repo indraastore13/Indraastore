@@ -8,6 +8,9 @@ docs/       panduan awal
 
 Alamat: website `https://indraastore.my.id`, API `https://api.indraastore.my.id` (Cloudflare Tunnel ke VM).
 
+## Aplikasi Android + notifikasi push
+Lihat `docs/ANDROID-DAN-PUSH.md` (APK lewat Capacitor, push pesanan masuk lewat FCM).
+
 ## Cloudflare Pages (sekali saja)
 Dashboard Cloudflare > Workers & Pages > Create application > Pages > Connect to Git > pilih repo ini.
 
@@ -29,7 +32,7 @@ Setiap `git push` ke `main` membangun dan memasang ulang website otomatis.
 cd ~/indraa-store            # clone repo ini di VM
 git pull
 sudo cp backend/pb_hooks/*.js /opt/pocketbase-joki/pb_hooks/
-sudo cp backend/pb_migrations/*.js /opt/pocketbase-joki/pb_migrations/   # wajib kali ini: 1760000004_mail_promo.js (antrean email, kode promo, field promo di pesanan)
+sudo cp backend/pb_migrations/*.js /opt/pocketbase-joki/pb_migrations/   # wajib kali ini: 1760000009_push_devices.js (token perangkat untuk push); lihat docs/ANDROID-DAN-PUSH.md
 sudo chown -R apptimely:apptimely /opt/pocketbase-joki
 sudo systemctl restart pocketbase-joki
 curl http://127.0.0.1:8110/ib/health

@@ -74,6 +74,7 @@ routerAdd("POST", "/ib/offers", (e) => {
   rec.set("adminNote", "");
   rec.set("listedId", "");
   $app.save(rec);
+  require(`${__hooks}/push.js`).offerCreated($app, u.getString("username"), L.offerOut(rec));
   L.noStore(e);
   return e.json(200, L.offerOut(rec));
 });
@@ -153,6 +154,7 @@ routerAdd("PATCH", "/ib/offers/{id}", (e) => {
   // Penjual diberi tahu lewat email (antrean; gagal kirim tidak memengaruhi penilaian).
   const out = L.offerOut(result);
   require(`${__hooks}/mailer.js`).notifyOfferDecision($app, result.getString("uid"), result.getString("user"), out, out.status === "approved");
+  require(`${__hooks}/push.js`).offerDecision($app, result.getString("uid"), out, out.status === "approved");
   return e.json(200, out);
 });
 

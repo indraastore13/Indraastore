@@ -3,6 +3,7 @@ import { AppCtx } from '@/core/context';
 import { installAntiInspect } from '@/core/lib/antiInspect';
 import { installReveal } from '@/core/lib/reveal';
 import { PATHS, pageFromPath } from '@/core/lib/routes';
+import { initPush, isNative, registerPush } from '@/core/native/push';
 import { applySeo } from '@/core/lib/seo';
 import type { Page } from '@/core/types';
 import { useCart } from '@/modules/cart/useCart';
@@ -48,6 +49,13 @@ export default function App() {
     cart.add(serviceId);
     setPage('cart');
   };
+
+  // Aplikasi Android: pasang pendengar push sekali; daftarkan token setiap ada pengguna login / sesi pulih.
+  useEffect(() => { initPush((title, body) => notify(body ? `${title}: ${body}` : title), (r) => setPage(pageFromPath(r))); }, [notify, setPage]);
+  useEffect(() => {
+    if (!user || !isNative()) return;
+    void registerPush().then(ok => { if (!ok) notify('Izinkan notifikasi di pengaturan HP agar info pesanan masuk.', 'error'); });
+  }, [user?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => installAntiInspect(), []);
   useEffect(() => installReveal(), []);

@@ -1,0 +1,10 @@
+{
+  "appId": "id.my.indraastore.app",
+  "appName": "Indraa Store",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native" },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}

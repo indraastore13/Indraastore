@@ -286,6 +286,8 @@ routerAdd("POST", "/ib/orders", (e) => {
   require(`${__hooks}/mailer.js`).notifyOrdersCreated($app, u.id, u.getString("username"), out);
   // Admin juga diberi tahu (tanpa data akun joki, hanya penanda sudah diisi).
   require(`${__hooks}/mailer.js`).notifyAdminOrdersCreated($app, { username: u.getString("username"), email: u.getString("email") }, out, !!credBlob);
+  // Push ke aplikasi Android admin (tanpa data akun joki). Gagal kirim tidak memengaruhi pesanan.
+  require(`${__hooks}/push.js`).orderCreated($app, u.getString("username"), out);
   return e.json(200, out);
 });
 
@@ -311,9 +313,11 @@ routerAdd("PATCH", "/ib/orders/{id}", (e) => {
   if (L.isAdmin(u) && status !== before) {
     const o = L.orderOut(rec);
     require(`${__hooks}/mailer.js`).notifyOrderStatus($app, rec.getString("uid"), rec.getString("user"), o, status);
+    require(`${__hooks}/push.js`).orderStatus($app, rec.getString("uid"), o, status);
   }
   else if (!L.isAdmin(u) && status === "cancel" && before !== "cancel") {
     require(`${__hooks}/mailer.js`).notifyAdminOrderCancelled($app, { username: u.getString("username") }, L.orderOut(rec));
+    require(`${__hooks}/push.js`).orderCancelledByBuyer($app, u.getString("username"), L.orderOut(rec));
   }
   return e.json(200, L.orderOut(rec));
 });

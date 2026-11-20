@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ApiError, getToken } from '@/core/api/http';
 import type { NoticeType, Page } from '@/core/types';
+import { unregisterPush } from '@/core/native/push';
 import { authApi } from '@/modules/auth/api';
 import { clearPending, savePending } from '@/modules/auth/pending';
 import type { PendingVerification, RegisterInput, User } from '@/modules/auth/types';
@@ -87,6 +88,7 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
   };
 
   const logout = async () => {
+    await unregisterPush(); // selagi token sesi masih berlaku
     try { await authApi.logout(); } catch { /* sesi lokal tetap dibersihkan */ }
     setUser(null); navigate('home'); notify('Berhasil keluar.');
   };

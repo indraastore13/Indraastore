@@ -1,0 +1,18 @@
+# Jalankan di folder ini:  docker compose up -d --build
+# Service ini TERPISAH dari fcm-sender milik TimeLy (port 8787), tetapi memakai kode yang sama.
+# Rahasia dibaca dari file .env di folder yang sama (salin .env.example -> .env).
+services:
+  fcm-sender-indraa:
+    build: .
+    container_name: fcm-sender-indraa
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8788:8788"
+    environment:
+      PORT: "8788"
+      SENDER_SECRET: ${SENDER_SECRET:?isi SENDER_SECRET di file .env}
+      FCM_KEY_FILE: /run/secrets/fcm-key.json
+      FCM_CHANNEL_ID: indraa_orders      # harus sama dengan channel di MainActivity.java
+      FCM_ICON: ic_stat_indraa           # harus sama dengan drawable ic_stat_indraa di aplikasi
+    volumes:
+      - ./secrets/fcm-key.json:/run/secrets/fcm-key.json:ro

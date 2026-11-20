@@ -11,3 +11,8 @@ pb_data/
 *.sqlite
 backup*
 *.tgz
+# fcm-sender: kunci service account Firebase dan rahasia TIDAK boleh masuk Git
+backend/fcm-sender/secrets/
+backend/fcm-sender/.env
+*.keystore
+*.jks
