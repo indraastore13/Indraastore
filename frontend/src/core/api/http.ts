@@ -23,11 +23,17 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(base + path, { ...init, headers });
-  const data = await res.json().catch(() => ({}));
+  // Balasan kosong (mis. DELETE) dianggap {}. Balasan bukan JSON (mis. halaman galat proxy berstatus 200) ditolak,
+  // supaya data bukan-daftar tidak masuk ke tampilan dan membuat seluruh halaman kosong.
+  const raw = await res.text();
+  let data: unknown = {};
+  let valid = true;
+  try { data = raw ? JSON.parse(raw) : {}; } catch { valid = false; }
   if (!res.ok) {
-    const d = data as Record<string, unknown>;
+    const d = (valid && data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
     throw new ApiError(typeof d.error === 'string' ? d.error : `Permintaan gagal (${res.status})`, res.status, d);
   }
+  if (!valid) throw new ApiError('Balasan server tidak valid.', res.status, {});
   return data as T;
 }
 
