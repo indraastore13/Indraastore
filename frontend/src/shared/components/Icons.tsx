@@ -7,7 +7,6 @@ const PATHS = {
   bag: <><path d="M5 8h14l-1 11H6z" /><path d="M9 8V6.5a3 3 0 016 0V8" /></>,
   cart: <><path d="M3 4h2.5l2 10h9.5l2-7H7" /><circle cx="9.5" cy="18.5" r="1.3" /><circle cx="16.5" cy="18.5" r="1.3" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 20c1-4 4-6 8-6s7 2 8 6" /></>,
-  chat: <><path d="M4 5.5h16v10.5H10.5L6 19.5V16H4z" /></>,
   mail: <><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3.5 7l8.5 6 8.5-6" /></>,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   tag: <><path d="M3.5 12.5V4.5h8l9 9-8 8z" /><circle cx="8" cy="9" r="1.2" /></>,

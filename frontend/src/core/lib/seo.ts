@@ -6,8 +6,8 @@ interface Meta { title: string; description: string; index: boolean; }
 
 // Judul + deskripsi per halaman. Halaman pribadi (masuk, keranjang, pesanan, profil, admin) diberi noindex.
 const META: Record<Page, Meta> = {
-  home: { title: 'Indraa Store | Joki dan Jual Beli Akun Blox Fruits', description: 'Layanan joki Blox Fruits, jual beli buah, dan akun Blox Fruits dengan harga jelas. Pesan lewat website, konfirmasi lewat WhatsApp, status pesanan bisa dipantau.', index: true },
-  services: { title: 'Layanan Joki dan Buah Blox Fruits | Indraa Store', description: 'Daftar layanan joki level, raid, dan buah Blox Fruits lengkap dengan harga. Pilih layanan, tambahkan ke keranjang, lalu konfirmasi lewat WhatsApp.', index: true },
+  home: { title: 'Indraa Store | Joki dan Jual Beli Akun Blox Fruits', description: 'Layanan joki Blox Fruits, jual beli buah, dan akun Blox Fruits dengan harga jelas. Pesan lewat website, konfirmasi lewat email, status pesanan bisa dipantau.', index: true },
+  services: { title: 'Layanan Joki dan Buah Blox Fruits | Indraa Store', description: 'Daftar layanan joki level, raid, dan buah Blox Fruits lengkap dengan harga. Pilih layanan, tambahkan ke keranjang, lalu konfirmasi lewat email.', index: true },
   accounts: { title: 'Akun Blox Fruits Dijual | Indraa Store', description: 'Akun Blox Fruits siap beli: level, buah permanent, gamepass, dan item tercantum jelas. Akun direservasi sementara saat Anda menghubungi admin.', index: true },
   sell: { title: 'Jual Akun Blox Fruits | Indraa Store', description: 'Punya akun Blox Fruits yang ingin dijual? Ajukan lewat form, admin menilai dan menghubungi Anda lewat WhatsApp.', index: true },
   testimoni: { title: 'Testimoni Pelanggan | Indraa Store', description: 'Ulasan asli dari pelanggan Indraa Store. Ulasan dari pembeli yang pesanannya sudah selesai diberi tanda pembelian terverifikasi.', index: true },

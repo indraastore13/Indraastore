@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
+import { SUPPORT_EMAIL } from '@/core/config';
 import { useApp } from '@/core/context';
 import { addJsonLd } from '@/core/lib/seo';
-import { waDisplay, waUrl } from '@/core/lib/contact';
+import { mailUrl } from '@/core/lib/contact';
 import { FAQ, SAFE_TIPS } from './content';
 
 export default function HelpPage() {
@@ -20,10 +21,10 @@ export default function HelpPage() {
 
       <div className="help-contact">
         <div>
-          <div className="help-contact-title">WhatsApp resmi Indraa Store</div>
-          <div className="help-contact-num">{waDisplay()}</div>
+          <div className="help-contact-title">Email resmi Indraa Store</div>
+          <div className="help-contact-num">{SUPPORT_EMAIL}</div>
         </div>
-        <a className="btn-primary help-contact-btn" target="_blank" rel="noreferrer" href={waUrl('Halo Indraa Store, saya butuh bantuan.')}>Chat WhatsApp</a>
+        <a className="btn-primary help-contact-btn" href={mailUrl('Bantuan Indraa Store', 'Halo Indraa Store, saya butuh bantuan.')}>Kirim Email</a>
       </div>
 
       <div className="admin-h2" style={{ marginTop: '2rem' }}>Tips bertransaksi aman</div>

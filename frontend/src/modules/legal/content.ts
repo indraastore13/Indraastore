@@ -17,8 +17,8 @@ export const TERMS: LegalSection[] = [
   ] },
   { title: 'Pesanan dan pembayaran', points: [
     'Harga dan nama layanan ditetapkan oleh server saat pesanan dibuat.',
-    'Pesanan dikonfirmasi dan dibayar lewat WhatsApp resmi toko, lalu diproses oleh admin.',
-    'Status pesanan: Menunggu, Diproses, Selesai, atau Batal. Pesanan Menunggu bisa Anda batalkan sendiri. Setelah diproses, hubungi admin lewat WhatsApp.',
+    'Pesanan dikonfirmasi dan dibayar lewat email resmi toko, lalu diproses oleh admin.',
+    'Status pesanan: Menunggu, Diproses, Selesai, atau Batal. Pesanan Menunggu bisa Anda batalkan sendiri. Setelah diproses, hubungi admin lewat email.',
     'Admin dapat membatalkan pesanan. Anda akan menerima pemberitahuan lewat email.',
   ] },
   { title: 'Reservasi akun', points: [
