@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react';
 import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
 import { byNewest, csv, fmt } from '@/core/lib/format';
-import { SUPPORT_EMAIL } from '@/core/config';
-import { mailUrl } from '@/core/lib/contact';
+import { waDisplay, waUrl } from '@/core/lib/contact';
 import Modal from '@/shared/components/Modal';
 import SkeletonCards from '@/shared/components/Skeleton';
 import { accountsApi } from './api';
@@ -53,7 +52,7 @@ export default function AccountsPage() {
       try { await accountsApi.reserve(a.id); }
       catch { notify('Akun ini baru saja direservasi atau terjual. Silakan pilih akun lain.', 'error'); void reload(); return; }
     }
-    window.location.href = mailUrl(`Pembelian akun ${a.nama}`, `Halo Indraa Store, saya tertarik membeli akun:\n\n${a.nama}\nLevel: ${a.level}\nHarga: ${fmt(a.harga)}\n\nApakah masih tersedia?`);
+    window.location.href = waUrl(`Halo Indraa Store, saya tertarik membeli akun:\n\n${a.nama}\nLevel: ${a.level}\nHarga: ${fmt(a.harga)}\n\nApakah masih tersedia?`);
     setSel(null); void reload();
   };
 
@@ -122,7 +121,7 @@ export default function AccountsPage() {
             <DetailSection label="Item / Aksesoris" value={sel.item} />
             <DetailSection label="Title / Gelar" value={sel.title} cls="gold-chip" />
             {sel.keterangan && <div className="acc-detail-section"><div className="acc-detail-label">Keterangan</div><div className="acc-detail-ket" style={{ whiteSpace: 'pre-line' }}>{sel.keterangan}</div></div>}
-            <div className="safe-note">Setelah menekan tombol beli, akun ditahan atas nama Anda selama 15 menit. Lanjutkan hanya lewat email resmi toko ({SUPPORT_EMAIL}) dan jangan bagikan kode 6 digit yang dikirim ke email Anda.</div>
+            <div className="safe-note">Setelah menekan tombol beli, akun ditahan atas nama Anda selama 15 menit. Lanjutkan hanya lewat WhatsApp resmi toko ({waDisplay()}) dan jangan bagikan kode 6 digit yang dikirim ke email Anda.</div>
             <div className="modal-btns">
               <button className="modal-btn modal-cancel" onClick={() => setSel(null)}>Tutup</button>
               {st !== 'terjual' && <button className="modal-btn modal-confirm" disabled={byOthers} onClick={() => buy(sel)}>{byOthers ? 'Sedang Direservasi' : 'Hubungi untuk Beli'}</button>}

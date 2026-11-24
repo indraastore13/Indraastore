@@ -3,7 +3,7 @@ import Icon, { type IconName } from '@/shared/components/Icons';
 const STEPS: [IconName, string, string][] = [
   ['cart', 'Pilih layanan', 'Masukkan ke keranjang'],
   ['user', 'Checkout', 'Isi data akun'],
-  ['mail', 'Konfirmasi', 'Lewat email'],
+  ['chat', 'Konfirmasi', 'Lewat WhatsApp'],
   ['clock', 'Pengerjaan', 'Pantau di Pesanan'],
 ];
 
