@@ -2384,3 +2384,22 @@ body.scroll-locked { overflow: hidden; }
   .nav-menu.open { max-height: 240px; padding: 0.3rem 0.4rem 0.2rem; visibility: visible; transition-delay: 0s; }
   .nav-menu-item { padding: 0.8rem 1rem; }
 }
+
+/* ============ DIALOG KONFIRMASI ============
+   Pengganti confirm() bawaan browser (lihat shared/components/ConfirmDialog.tsx). Latar putih, tanpa gradient. */
+.cfm-overlay { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(0,0,0,0.5); animation: cfm-fade 0.15s ease; }
+.cfm-box { width: 100%; max-width: 400px; padding: 1.5rem; background: #FFFFFF; border: 1px solid #000000; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); animation: cfm-pop 0.18s ease; }
+.cfm-title { margin-bottom: 0.6rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--text); }
+.cfm-msg { color: var(--text2); font-size: 0.95rem; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.cfm-btns { display: flex; gap: 0.75rem; margin-top: 1.4rem; }
+.cfm-btn { flex: 1; padding: 0.75rem 1rem; border-radius: 10px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease; }
+.cfm-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.cfm-cancel { background: #FFFFFF; border: 1px solid #000000; color: var(--text); }
+.cfm-cancel:hover { border-color: var(--cyan); color: var(--cyan); }
+.cfm-ok { background: var(--cyan); border: 1px solid var(--cyan); color: #FFFFFF; }
+.cfm-ok.danger { background: var(--red); border-color: var(--red); }
+.cfm-ok:hover { opacity: 0.9; }
+@keyframes cfm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cfm-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 480px) { .cfm-box { padding: 1.25rem; } }
+@media (prefers-reduced-motion: reduce) { .cfm-overlay, .cfm-box { animation: none; } }

@@ -13,6 +13,7 @@ import { OrderStepper } from './components/OrderStepper';
 import { StatusBadge } from './components/StatusBadge';
 import { statusMap } from './constants';
 import type { Creds, Order, Status } from './types';
+import { confirmDialog } from '@/shared/components/ConfirmDialog';
 
 export default function OrdersPage({ onReorder }: { onReorder: (serviceId: number) => void }) {
   const { user, navigate, notify, services } = useApp();
@@ -26,7 +27,7 @@ export default function OrdersPage({ onReorder }: { onReorder: (serviceId: numbe
   const list = byNewest(data).filter(o => filter === 'all' || o.status === filter);
 
   const cancel = async (o: Order) => {
-    if (!window.confirm(`Batalkan pesanan ${o.code || o.id}?`)) return;
+    if (!(await confirmDialog({ title: 'Batalkan pesanan', message: `Pesanan ${o.code || o.id} akan dibatalkan.`, confirmText: 'Batalkan pesanan', danger: true, cancelText: 'Kembali' }))) return;
     try { await ordersApi.setStatus(o.id, 'cancel'); notify('Pesanan dibatalkan.'); void reload(); }
     catch { notify('Gagal membatalkan pesanan (mungkin sudah diproses admin).', 'error'); }
   };

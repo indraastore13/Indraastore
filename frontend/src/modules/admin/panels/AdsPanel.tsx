@@ -6,6 +6,7 @@ import { adsApi } from '@/modules/ads/api';
 import { AD_PAGES, AD_PAGE_LABEL, type Ad, type AdInput, type AdPage, type AdTarget } from '@/modules/ads/types';
 import { Empty } from './shared';
 import '@/modules/ads/ads.css';
+import { confirmDialog } from '@/shared/components/ConfirmDialog';
 
 // Isi form disimpan sebagai teks supaya kolom bisa dikosongkan; tanggal kosong = tanpa batas.
 interface Form { image: string; title: string; target: AdTarget; page: AdPage; waText: string; sort: string; startsAt: string; expiresAt: string; active: boolean; }
@@ -74,7 +75,7 @@ export default function AdsPanel() {
     catch (e) { notify((e as Error).message || 'Gagal mengubah status iklan.', 'error'); }
   };
   const del = async (a: Ad) => {
-    if (!window.confirm(`Hapus iklan${a.title ? ` "${a.title}"` : ''}? Untuk menghentikan sementara, pakai Nonaktifkan.`)) return;
+    if (!(await confirmDialog({ title: 'Hapus iklan', message: `Iklan${a.title ? ` "${a.title}"` : ''} akan dihapus. Untuk menghentikan sementara, gunakan Nonaktifkan.`, confirmText: 'Hapus', danger: true }))) return;
     try { await adsApi.remove(a.id); notify('Iklan dihapus.'); if (editing?.id === a.id) reset(); void reload(); } catch { notify('Gagal menghapus iklan.', 'error'); }
   };
 

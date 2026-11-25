@@ -18,6 +18,7 @@ import PageRouter from './PageRouter';
 import { useAuth } from './hooks/useAuth';
 import { useNotice } from './hooks/useNotice';
 import { useStoreSettings } from './hooks/useStoreSettings';
+import ConfirmHost from '@/shared/components/ConfirmDialog';
 
 export default function App() {
   // Alamat (/layanan, /akun, ...) mengikuti halaman: dibaca saat dibuka, diperbarui saat pindah, dan tombol Kembali browser berfungsi.
@@ -71,6 +72,7 @@ export default function App() {
     <AppCtx.Provider value={{ user, isAdmin, settings, services, navigate: setPage, notify, reloadSettings }}>
       <IntroSplash />
       <Notification {...notice} />
+      <ConfirmHost />
       {view !== 'auth' && view !== 'admin' && <Navbar cartCount={cart.count} onLogout={logout} />}
       <div key={view} className="page-fade">
       {!checkingSession && <PageRouter view={view} cartItems={cart.items} onAddToCart={cart.add} onRemoveFromCart={cart.remove} onCheckout={checkout} onReorder={reorder}

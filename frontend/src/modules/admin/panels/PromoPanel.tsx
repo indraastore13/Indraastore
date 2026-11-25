@@ -5,6 +5,7 @@ import { byNewest, fmt } from '@/core/lib/format';
 import { promoApi } from '@/modules/promo/api';
 import type { Promo, PromoInput, PromoType } from '@/modules/promo/types';
 import { Empty } from './shared';
+import { confirmDialog } from '@/shared/components/ConfirmDialog';
 
 // Isi form disimpan sebagai teks supaya kolom bisa dikosongkan; 0 / kosong = tanpa batas.
 interface Form { code: string; type: PromoType; value: string; maxDiscount: string; minTotal: string; quota: string; perUser: string; startsAt: string; expiresAt: string; active: boolean; featured: boolean; note: string; }
@@ -73,7 +74,7 @@ export default function PromoPanel() {
     try { await promoApi.update(p.id, { ...rest, active: !p.active }); notify(p.active ? 'Kode dinonaktifkan.' : 'Kode diaktifkan.'); void reload(); } catch (e) { notify((e as Error).message || 'Gagal mengubah status kode.', 'error'); }
   };
   const del = async (p: Promo) => {
-    if (!window.confirm(`Hapus kode ${p.code}? Pesanan lama tetap menyimpan potongannya. Untuk menghentikan sementara, pakai Nonaktifkan.`)) return;
+    if (!(await confirmDialog({ title: 'Hapus kode promo', message: `Kode ${p.code} akan dihapus. Pesanan sebelumnya tetap menyimpan potongan harga. Untuk menghentikan sementara, gunakan Nonaktifkan.`, confirmText: 'Hapus', danger: true }))) return;
     try { await promoApi.remove(p.id); notify('Kode promo dihapus.'); if (editing?.id === p.id) reset(); void reload(); } catch { notify('Gagal menghapus kode promo.', 'error'); }
   };
 

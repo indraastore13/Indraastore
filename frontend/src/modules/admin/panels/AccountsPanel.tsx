@@ -7,6 +7,7 @@ import { accountsApi } from '@/modules/accounts/api';
 import type { Account, AccountInput, AccStatus } from '@/modules/accounts/types';
 import { effectiveAccStatus } from '@/modules/accounts/utils';
 import { Empty } from './shared';
+import { confirmDialog } from '@/shared/components/ConfirmDialog';
 
 const blankAcc: AccountInput = { nama: '', level: 0, harga: 0, status: 'tersedia', gamepass: '', permanent: '', fruitInv: '', item: '', title: '', keterangan: '', foto: '' };
 
@@ -38,7 +39,7 @@ export default function AccountsPanel() {
     } catch { notify('Gagal menyimpan akun. Periksa izin admin atau koneksi.', 'error'); }
   };
   const del = async (a: Account) => {
-    if (!window.confirm('Hapus akun ini?')) return;
+    if (!(await confirmDialog({ title: 'Hapus akun', message: 'Akun ini akan dihapus.', confirmText: 'Hapus', danger: true }))) return;
     try { await accountsApi.remove(a.id); notify('Akun berhasil dihapus.'); void reload(); } catch { notify('Gagal menghapus akun.', 'error'); }
   };
   const toggle = async (a: Account) => {

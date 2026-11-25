@@ -6,6 +6,7 @@ import type { User } from '@/modules/auth/types';
 import type { Order } from '@/modules/orders/types';
 import { usersApi } from '@/modules/users/api';
 import { Empty } from './shared';
+import { confirmDialog } from '@/shared/components/ConfirmDialog';
 
 export default function UsersPanel({ orders }: { orders: Order[] }) {
   const { notify } = useApp();
@@ -26,7 +27,7 @@ export default function UsersPanel({ orders }: { orders: Order[] }) {
   const list = data.filter(u => !needle || [u.username, u.email, u.ingame].some(t => (t || '').toLowerCase().includes(needle)));
 
   const del = async (u: User) => {
-    if (!window.confirm(`Hapus profil pengguna "${u.username}"? Pesanan mereka tetap tersimpan.`)) return;
+    if (!(await confirmDialog({ title: 'Hapus pengguna', message: `Profil pengguna "${u.username}" akan dihapus. Pesanan terkait tetap tersimpan.`, confirmText: 'Hapus', danger: true }))) return;
     try { await usersApi.remove(u.uid); notify(`Profil pengguna "${u.username}" berhasil dihapus.`); void reload(); } catch { notify('Gagal menghapus pengguna.', 'error'); }
   };
   return (

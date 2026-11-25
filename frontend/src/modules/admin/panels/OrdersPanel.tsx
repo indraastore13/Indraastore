@@ -8,6 +8,7 @@ import { StatusBadge } from '@/modules/orders/components/StatusBadge';
 import { statusMap } from '@/modules/orders/constants';
 import type { AdminCreds, Order, Status } from '@/modules/orders/types';
 import { Empty, mono } from './shared';
+import { confirmDialog } from '@/shared/components/ConfirmDialog';
 
 export default function OrdersPanel({ orders, reload }: { orders: Order[]; reload: () => void }) {
   const { notify } = useApp();
@@ -24,7 +25,7 @@ export default function OrdersPanel({ orders, reload }: { orders: Order[]; reloa
     try { await ordersApi.setStatus(o.id, s); notify('Status pesanan diperbarui.'); reload(); } catch { notify('Gagal memperbarui status pesanan.', 'error'); }
   };
   const del = async (o: Order) => {
-    if (!window.confirm(`Hapus pesanan ${o.code || o.id}?`)) return;
+    if (!(await confirmDialog({ title: 'Hapus pesanan', message: `Pesanan ${o.code || o.id} akan dihapus.`, confirmText: 'Hapus', danger: true }))) return;
     try { await ordersApi.remove(o.id); notify('Pesanan dihapus.'); reload(); } catch { notify('Gagal menghapus pesanan.', 'error'); }
   };
   const reveal = async (o: Order) => {

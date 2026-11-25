@@ -6,6 +6,7 @@ import { byNewest } from '@/core/lib/format';
 import { testimoniApi } from '@/modules/testimoni/api';
 import type { Testimoni, TestimoniInput } from '@/modules/testimoni/types';
 import { Empty } from './shared';
+import { confirmDialog } from '@/shared/components/ConfirmDialog';
 
 const blankT: TestimoniInput = { nama: '', layanan: '', rating: '5', foto: '', pesan: '' };
 
@@ -50,7 +51,7 @@ export default function TestimoniPanel() {
             <tr key={t.id}><td>{t.nama}</td><td>{t.layanan || '—'}</td><td>{Number(t.rating) || 5}/5</td><td>{t.foto ? <a href={t.foto} target="_blank" rel="noreferrer">Lihat</a> : '—'}</td>
               <td>
                 <button className="action-btn action-process" onClick={() => { setF({ nama: t.nama, layanan: t.layanan, rating: String(t.rating), foto: t.foto, pesan: t.pesan }); setEditing(t.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Edit</button>
-                <button className="action-btn action-del" onClick={() => { if (window.confirm('Hapus testimoni ini?')) void run(() => testimoniApi.remove(t.id), 'Testimoni dihapus.', 'Gagal menghapus testimoni.'); }}>Hapus</button>
+                <button className="action-btn action-del" onClick={() => { void confirmDialog({ title: 'Hapus testimoni', message: 'Testimoni ini akan dihapus.', confirmText: 'Hapus', danger: true }).then(ok => { if (ok) void run(() => testimoniApi.remove(t.id), 'Testimoni dihapus.', 'Gagal menghapus testimoni.'); }); }}>Hapus</button>
               </td></tr>))}</tbody></>}
       </table></div>
     </>

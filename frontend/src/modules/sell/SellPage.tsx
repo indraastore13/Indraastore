@@ -6,6 +6,7 @@ import { byNewest, csv, fmt } from '@/core/lib/format';
 import SkeletonCards from '@/shared/components/Skeleton';
 import { offersApi } from '@/modules/offers/api';
 import { OFFER_BADGE, OFFER_LABEL, type Offer } from '@/modules/offers/types';
+import { confirmDialog } from '@/shared/components/ConfirmDialog';
 
 const MAX_PHOTOS = 5;
 const blank = { nama: '', level: '', harga: '', contact: '', gamepass: '', permanent: '', fruitInv: '', item: '', title: '', keterangan: '' };
@@ -55,7 +56,7 @@ export default function SellPage() {
   };
 
   const withdraw = async (o: Offer) => {
-    if (!window.confirm(`Tarik pengajuan "${o.nama}"?`)) return;
+    if (!(await confirmDialog({ title: 'Tarik pengajuan', message: `Pengajuan "${o.nama}" akan ditarik.`, confirmText: 'Tarik', danger: true }))) return;
     try { await offersApi.remove(o.id); notify('Pengajuan ditarik.'); void reload(); } catch (e) { notify((e as Error).message || 'Gagal menarik pengajuan.', 'error'); }
   };
 

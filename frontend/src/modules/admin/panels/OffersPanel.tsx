@@ -3,6 +3,7 @@ import { useApp } from '@/core/context';
 import { byNewest, csv, fmt } from '@/core/lib/format';
 import { offersApi } from '@/modules/offers/api';
 import { OFFER_BADGE, OFFER_LABEL, type Offer, type OfferStatus } from '@/modules/offers/types';
+import { confirmDialog } from '@/shared/components/ConfirmDialog';
 
 // Nomor lokal (08..) diubah ke format internasional untuk tautan wa.me.
 const waNumber = (n: string) => (n.startsWith('0') ? '62' + n.slice(1) : n.startsWith('8') ? '62' + n : n);
@@ -17,8 +18,8 @@ function OfferRow({ o, onDone }: { o: Offer; onDone: () => void }) {
   const review = async (action: 'approve' | 'reject') => {
     const harga = parseInt(price, 10);
     if (action === 'approve' && (!harga || harga < 1000)) { notify('Isi harga jual yang valid.', 'error'); return; }
-    if (action === 'reject' && !note.trim() && !window.confirm('Tolak tanpa catatan alasan?')) return;
-    if (action === 'approve' && !window.confirm(`Setujui dan tayangkan "${o.nama}" dengan harga ${fmt(harga)}?`)) return;
+    if (action === 'reject' && !note.trim() && !(await confirmDialog({ title: 'Tolak tanpa alasan', message: 'Catatan alasan penolakan belum diisi. Tetap tolak pengajuan ini?', confirmText: 'Tolak', danger: true }))) return;
+    if (action === 'approve' && !(await confirmDialog({ title: 'Setujui pengajuan', message: `Akun "${o.nama}" akan ditayangkan dengan harga ${fmt(harga)}.`, confirmText: 'Setujui' }))) return;
     setBusy(true);
     try {
       await offersApi.review(o.id, { action, adminNote: note.trim(), ...(action === 'approve' ? { harga } : {}) });
@@ -27,7 +28,7 @@ function OfferRow({ o, onDone }: { o: Offer; onDone: () => void }) {
     finally { setBusy(false); }
   };
   const remove = async () => {
-    if (!window.confirm('Hapus pengajuan ini? Akun yang sudah tayang tidak ikut terhapus.')) return;
+    if (!(await confirmDialog({ title: 'Hapus pengajuan', message: 'Pengajuan ini akan dihapus. Akun yang sudah tayang tidak ikut terhapus.', confirmText: 'Hapus', danger: true }))) return;
     try { await offersApi.remove(o.id); notify('Pengajuan dihapus.'); onDone(); } catch { notify('Gagal menghapus pengajuan.', 'error'); }
   };
   const detail = (label: string, v: string) => v ? <div className="offer-detail"><span>{label}</span>{v}</div> : null;
