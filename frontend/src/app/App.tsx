@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppCtx } from '@/core/context';
-import { installAntiInspect } from '@/core/lib/antiInspect';
 import { installReveal } from '@/core/lib/reveal';
+import { clearReturnTo, rememberReturnTo } from '@/core/lib/returnTo';
 import { PATHS, pageFromPath } from '@/core/lib/routes';
 import { initPush, isNative, registerPush } from '@/core/native/push';
 import { applySeo } from '@/core/lib/seo';
@@ -24,6 +24,9 @@ export default function App() {
   // Alamat (/layanan, /akun, ...) mengikuti halaman: dibaca saat dibuka, diperbarui saat pindah, dan tombol Kembali browser berfungsi.
   const [page, setPageState] = useState<Page>(() => pageFromPath(window.location.pathname));
   const setPage = useCallback((p: Page) => {
+    // Menuju halaman Masuk: ingat halaman asal agar setelah login pengguna kembali ke sana, bukan ke Beranda.
+    if (p === 'auth') { const from = pageFromPath(window.location.pathname); if (from !== 'auth') rememberReturnTo(from); }
+    else clearReturnTo();
     setPageState(p);
     if (window.location.pathname !== PATHS[p]) window.history.pushState(null, '', PATHS[p]);
   }, []);
@@ -58,12 +61,13 @@ export default function App() {
     void registerPush().then(ok => { if (!ok) notify('Izinkan notifikasi di pengaturan HP agar info pesanan masuk.', 'error'); });
   }, [user?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => installAntiInspect(), []);
   useEffect(() => installReveal(), []);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [page]);
 
-  const needsUser = (page === 'cart' || page === 'orders' || page === 'profile') && !user;
-  const view: Page = page === 'admin' && !isAdmin ? 'home' : needsUser ? 'auth' : page;
+  const needsUser = (page === 'cart' || page === 'orders' || page === 'profile' || page === 'admin') && !user;
+  const view: Page = needsUser ? 'auth' : page === 'admin' && !isAdmin ? 'home' : page;
+  // Halaman pribadi dibuka langsung saat belum login (mis. /keranjang): ingat tujuannya untuk setelah login.
+  useEffect(() => { if (ready && needsUser) rememberReturnTo(page); }, [ready, needsUser, page]);
   const checkingSession = !ready && (page === 'cart' || page === 'orders' || page === 'profile' || page === 'admin');
 
   useEffect(() => { applySeo(view); }, [view]);
@@ -79,7 +83,7 @@ export default function App() {
         onLogin={login} onRegister={register} onVerify={verifyEmail} onResend={resendCode} onForgot={forgotPassword} onReset={resetPassword} onUpdateProfile={updateProfile} onChangePassword={changePassword} onLogout={logout} onBackHome={() => setPage('home')} onOpenTesti={setTesti} onPhoto={setPhoto} />}
       </div>
       <TestiDetail t={testi} onClose={() => setTesti(null)} onPhoto={setPhoto} />
-      <Modal open={!!photo} onClose={() => setPhoto(null)} className="modal-photo">
+      <Modal open={!!photo} onClose={() => setPhoto(null)} className="modal-photo" label="Foto testimoni">
         {photo && <img src={photo.foto} alt={`Foto dari ${photo.nama}`} />}
       </Modal>
     </AppCtx.Provider>

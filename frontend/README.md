@@ -17,7 +17,7 @@
         context.tsx  types.ts
         api/                      http.ts (klien fetch), upload.ts (unggah gambar)
         hooks/usePoll.ts          pemuatan ulang data berkala
-        lib/                      format.ts, contact.ts, antiInspect.ts
+        lib/                      format.ts, contact.ts, returnTo.ts, scrollLock.ts
       shared/components/          Modal, Navbar, Notification
       modules/                    satu folder per modul/menu
         auth/        AuthPage, api, types, validation

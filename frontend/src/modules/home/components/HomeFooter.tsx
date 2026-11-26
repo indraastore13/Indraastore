@@ -1,17 +1,16 @@
 import { SUPPORT_EMAIL } from '@/core/config';
-import { useApp } from '@/core/context';
 import Icon from '@/shared/components/Icons';
+import NavLink from '@/shared/components/NavLink';
 
 export default function HomeFooter() {
-  const { navigate } = useApp();
   return (
     <div className="footer">
       <a className="footer-mail" href={`mailto:${SUPPORT_EMAIL}`}><Icon name="mail" size={16} />{SUPPORT_EMAIL}</a>
       <div className="footer-links">
-        <button className="btn-link" onClick={() => navigate('help')}>Bantuan</button>
-        <button className="btn-link" onClick={() => navigate('sell')}>Jual Akun</button>
-        <button className="btn-link" onClick={() => navigate('testimoni')}>Testimoni</button>
-        <button className="btn-link" onClick={() => navigate('legal')}>Syarat dan Privasi</button>
+        <NavLink page="help" className="btn-link">Bantuan</NavLink>
+        <NavLink page="sell" className="btn-link">Jual Akun</NavLink>
+        <NavLink page="testimoni" className="btn-link">Testimoni</NavLink>
+        <NavLink page="legal" className="btn-link">Syarat dan Privasi</NavLink>
       </div>
       © {new Date().getFullYear()} Indraa Store
     </div>

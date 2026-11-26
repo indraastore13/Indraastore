@@ -16,7 +16,8 @@ const blank = { layanan: '', rating: '5', pesan: '' };
 
 export default function TestimoniPage({ onOpen, onPhoto }: Props) {
   const { user, navigate, notify } = useApp();
-  const { data, loaded, reload } = usePoll(() => testimoniApi.list(), [] as T[], []);
+  const { data, error, loaded, reload } = usePoll(() => testimoniApi.list(), [] as T[], []);
+  const loadFailed = loaded && !!error && data.length === 0; // gagal memuat dan belum ada data lama untuk ditampilkan
   const [formOpen, setFormOpen] = useState(false);
   const [f, setF] = useState(blank);
   const [file, setFile] = useState<File | null>(null);
@@ -77,11 +78,17 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
       </div>
       <div className="testi-grid">
         {!loaded && <SkeletonCards kind="testi" count={6} />}
-        {loaded && data.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>Belum ada testimoni.</p></div>}
+        {loadFailed && (
+          <div className="empty-state" style={{ gridColumn: '1/-1' }} role="alert">
+            <p>Gagal memuat testimoni. Periksa koneksi internet Anda lalu coba lagi.</p>
+            <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => void reload()}>Coba lagi</button>
+          </div>
+        )}
+        {loaded && !loadFailed && data.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>Belum ada testimoni.</p></div>}
         {byNewest(data).map(t => <TestiCard key={t.id} t={t} onOpen={onOpen} onPhoto={onPhoto} />)}
       </div>
 
-      <Modal open={formOpen} onClose={closeForm} className="testi-form-box">
+      <Modal open={formOpen} onClose={closeForm} className="testi-form-box" label="Tulis testimoni">
         <div className="modal-title">Buat Testimoni</div>
         <div className="form-group"><label className="form-label">Layanan</label>
           <input className="form-input" maxLength={200} value={f.layanan} onChange={e => setF({ ...f, layanan: e.target.value })} placeholder="Contoh: Joki level" /></div>

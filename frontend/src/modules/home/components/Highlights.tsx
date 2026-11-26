@@ -1,7 +1,7 @@
-import { useApp } from '@/core/context';
 import { fmtShort } from '@/core/lib/format';
 import { SERVICES } from '@/modules/services/data/services';
 import Icon, { type IconName } from '@/shared/components/Icons';
+import NavLink from '@/shared/components/NavLink';
 import type { Page } from '@/core/types';
 
 // Pintasan ke kelompok layanan. Harga "Mulai ..." dihitung dari katalog yang sama dengan halaman Layanan.
@@ -18,7 +18,6 @@ const minPrice = (cats: string[]) => {
 };
 
 export default function Highlights() {
-  const { navigate } = useApp();
   return (
     <div className="section">
       <h2 className="section-title">Layanan populer</h2>
@@ -26,18 +25,18 @@ export default function Highlights() {
         {CARDS.map(c => {
           const min = c.cats ? minPrice(c.cats) : 0;
           return (
-            <button className="feat-card" key={c.name} onClick={() => navigate(c.page)}>
+            <NavLink page={c.page} className="feat-card" key={c.name}>
               <span className="ic-tile sm"><Icon name={c.icon} size={22} /></span>
               <span>
                 <span className="feat-name">{c.name}</span>
                 <span className="feat-sub">{min > 0 ? `Mulai ${fmtShort(min)}` : 'Lihat akun'}</span>
               </span>
               <span className="feat-arrow"><Icon name="arrow" size={18} /></span>
-            </button>
+            </NavLink>
           );
         })}
       </div>
-      <div className="trust-more"><button className="btn-link" onClick={() => navigate('services')}>Lihat semua layanan</button></div>
+      <div className="trust-more"><NavLink page="services" className="btn-link">Lihat semua layanan</NavLink></div>
     </div>
   );
 }

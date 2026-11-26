@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ApiError, getToken } from '@/core/api/http';
 import type { NoticeType, Page } from '@/core/types';
+import { takeReturnTo } from '@/core/lib/returnTo';
 import { unregisterPush } from '@/core/native/push';
 import { authApi } from '@/modules/auth/api';
 import { clearPending, savePending } from '@/modules/auth/pending';
@@ -23,7 +24,7 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
 
   const login = async (email: string, password: string): Promise<LoginResult> => {
     if (!email || !password) { notify('Email dan password wajib diisi.', 'error'); return 'error'; }
-    try { const u = await authApi.login(email, password); clearPending(); setUser(u); navigate('home'); notify(`Selamat datang, ${u.username}.`); return 'ok'; }
+    try { const u = await authApi.login(email, password); clearPending(); setUser(u); navigate(takeReturnTo() ?? 'home'); notify(`Selamat datang, ${u.username}.`); return 'ok'; }
     catch (e) {
       fail('Gagal masuk: ', e);
       return e instanceof ApiError && e.data.needsVerify === true ? 'unverified' : 'error';
@@ -47,7 +48,7 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
     if (!/^\d{6}$/.test(code)) { notify('Masukkan kode 6 digit dari email.', 'error'); return false; }
     try {
       const u = await authApi.verifyEmail(email, code, ticket);
-      clearPending(); setUser(u); navigate('home'); notify(`Email terverifikasi. Selamat datang, ${u.username}.`);
+      clearPending(); setUser(u); navigate(takeReturnTo() ?? 'home'); notify(`Email terverifikasi. Selamat datang, ${u.username}.`);
       return true;
     } catch (e) { fail('', e); return false; }
   };

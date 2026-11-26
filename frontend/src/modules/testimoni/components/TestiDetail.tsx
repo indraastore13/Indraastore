@@ -4,7 +4,7 @@ import type { Testimoni as T } from '../types';
 
 export default function TestiDetail({ t, onClose, onPhoto }: { t: T | null; onClose: () => void; onPhoto: (t: T) => void }) {
   return (
-    <Modal open={!!t} onClose={onClose} className="testi-detail-box">
+    <Modal open={!!t} onClose={onClose} className="testi-detail-box" label="Detail testimoni">
       {t && (
         <>
           {t.foto && <img className="testi-detail-photo" src={t.foto} alt={`Foto dari ${t.nama}`} onClick={() => onPhoto(t)} onError={e => (e.currentTarget.style.display = 'none')} />}

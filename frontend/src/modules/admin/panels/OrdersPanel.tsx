@@ -61,7 +61,7 @@ export default function OrdersPanel({ orders, reload }: { orders: Order[]; reloa
                 <button className="action-btn action-del" onClick={() => del(o)}>Hapus</button>
               </td></tr>))}</tbody></>}
       </table></div>
-      <Modal open={!!shown} onClose={() => setShown(null)}>
+      <Modal open={!!shown} onClose={() => setShown(null)} label="Data akun pesanan">
         <div className="modal-title">Data akun ({shown?.orders.join(', ')})</div>
         {shown && <>
           {row('Username', shown.username)}

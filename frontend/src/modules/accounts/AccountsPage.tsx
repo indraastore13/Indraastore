@@ -24,7 +24,8 @@ const LEVEL_FILTERS: [RangeKey, string, (n: number) => boolean][] = [
 
 export default function AccountsPage() {
   const { user, navigate, notify } = useApp();
-  const { data, loaded, reload } = usePoll(accountsApi.list, [] as Account[], []);
+  const { data, error, loaded, reload } = usePoll(accountsApi.list, [] as Account[], []);
+  const loadFailed = loaded && !!error && data.length === 0; // gagal memuat dan belum ada data lama untuk ditampilkan
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<(typeof SORTS)[number][0]>('newest');
   const [sel, setSel] = useState<Account | null>(null);
@@ -82,7 +83,13 @@ export default function AccountsPage() {
       </div>
       <div className="acc-cards-grid">
         {!loaded && <SkeletonCards kind="acc" count={6} />}
-        {loaded && list.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>{q || filtersOn ? 'Akun tidak ditemukan.' : 'Belum ada akun yang dijual saat ini.'}</p></div>}
+        {loadFailed && (
+          <div className="empty-state" style={{ gridColumn: '1/-1' }} role="alert">
+            <p>Gagal memuat daftar akun. Periksa koneksi internet Anda lalu coba lagi.</p>
+            <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => void reload()}>Coba lagi</button>
+          </div>
+        )}
+        {loaded && !loadFailed && list.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>{q || filtersOn ? 'Akun tidak ditemukan.' : 'Belum ada akun yang dijual saat ini.'}</p></div>}
         {list.map(a => {
           const d = effectiveAccStatus(a);
           const img = csv(a.foto)[0];
@@ -105,7 +112,7 @@ export default function AccountsPage() {
           );
         })}
       </div>
-      <Modal open={!!sel} onClose={() => setSel(null)} className="acc-detail-box">
+      <Modal open={!!sel} onClose={() => setSel(null)} className="acc-detail-box" label={sel ? `Detail akun ${sel.nama}` : 'Detail akun'}>
         {sel && (
           <>
             {csv(sel.foto).length > 0 && <div className="acc-detail-gallery">{csv(sel.foto).map(f => <img key={f} src={f} alt="foto akun" onError={e => (e.currentTarget.style.display = 'none')} />)}</div>}

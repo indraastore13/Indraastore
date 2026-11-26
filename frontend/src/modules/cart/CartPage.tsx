@@ -125,7 +125,7 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
           <button className="btn-primary" style={{ width: '100%', padding: '1rem' }} onClick={open}>Pesan</button>
         </>
       )}
-      <Modal open={confirm} onClose={() => !busy && setConfirm(false)}>
+      <Modal open={confirm} onClose={() => !busy && setConfirm(false)} label="Konfirmasi pesanan">
         <div className="modal-title">Konfirmasi Pesanan</div>
         {items.map(c => <div className="cart-summary-row" key={c.id}><span>{c.name}</span><span>{fmt(c.price)}</span></div>)}
         {promo && <div className="cart-summary-row promo-row-saved"><span>Promo {promo.code}</span><span>−{fmt(promo.discount)}</span></div>}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/core/context';
 import type { Page } from '@/core/types';
+import NavLink from './NavLink';
 
 export default function Navbar({ cartCount, onLogout }: { cartCount: number; onLogout: () => void }) {
   const { user, isAdmin, settings, navigate } = useApp();
@@ -23,28 +24,29 @@ export default function Navbar({ cartCount, onLogout }: { cartCount: number; onL
   }, [acc]);
   const go = (p: Page) => { setOpen(false); setAcc(false); navigate(p); };
   const accLabel = isAdmin ? 'Admin' : (user?.username?.trim() || 'Profil');
-  const btn = (p: Page, label: string) => <button className="nav-btn" onClick={() => go(p)}>{label}</button>;
+  const closeMenus = () => { setOpen(false); setAcc(false); };
+  const link = (p: Page, label: string) => <NavLink page={p} className="nav-btn" onNavigate={closeMenus}>{label}</NavLink>;
 
   return (
     <nav className={open ? 'drawer-active' : ''}>
-      <div className="nav-logo" onClick={() => go('home')}>
+      <NavLink page="home" className="nav-logo" onNavigate={closeMenus}>
         <img src="/logo-icon.png" alt="" />
         <span className="nav-name">Indraa Store</span>
         <span className={`store-badge ${settings.storeOpen ? 'store-open' : 'store-closed'}`}>{settings.storeOpen ? 'Buka' : 'Tutup'}</span>
-      </div>
+      </NavLink>
       <button className={`nav-hamburger ${open ? 'active' : ''}`} aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? 'Tutup' : 'Menu'}
       </button>
       <div className={`nav-links ${open ? 'open' : ''}`}>
-        {btn('home', 'Beranda')}
-        {btn('services', 'Layanan')}
-        {btn('accounts', 'Akun')}
-        {btn('testimoni', 'Testimoni')}
-        {user && btn('orders', 'Pesanan')}
+        {link('home', 'Beranda')}
+        {link('services', 'Layanan')}
+        {link('accounts', 'Akun')}
+        {link('testimoni', 'Testimoni')}
+        {user && link('orders', 'Pesanan')}
         {user && (
-          <button className="nav-btn cart-badge" onClick={() => go('cart')}>
+          <NavLink page="cart" className="nav-btn cart-badge" onNavigate={closeMenus}>
             Keranjang <span key={bump} className={`cart-count${bump ? ' cart-bump' : ''}`}>{cartCount}</span>
-          </button>
+          </NavLink>
         )}
         {user ? (
           <div className="nav-account" ref={accRef}>
@@ -55,10 +57,10 @@ export default function Navbar({ cartCount, onLogout }: { cartCount: number; onL
               {isAdmin && <button className="nav-menu-item" role="menuitem" onClick={() => go('admin')}>Panel Admin</button>}
               <button className="nav-menu-item" role="menuitem" onClick={() => go('profile')}>Profil</button>
               <div className="nav-menu-sep" />
-              <button className="nav-menu-item danger" role="menuitem" onClick={() => { setOpen(false); setAcc(false); onLogout(); }}>Keluar</button>
+              <button className="nav-menu-item danger" role="menuitem" onClick={() => { closeMenus(); onLogout(); }}>Keluar</button>
             </div>
           </div>
-        ) : <button className="nav-btn primary" onClick={() => go('auth')}>Masuk</button>}
+        ) : <NavLink page="auth" className="nav-btn primary" onNavigate={closeMenus}>Masuk</NavLink>}
       </div>
     </nav>
   );

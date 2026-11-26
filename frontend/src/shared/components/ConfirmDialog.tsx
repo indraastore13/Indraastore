@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { lockScroll, unlockScroll } from '@/core/lib/scrollLock';
 
 export interface ConfirmOptions {
   title?: string;
@@ -48,7 +49,7 @@ export default function ConfirmHost() {
 
   useEffect(() => {
     if (!p) return;
-    document.body.classList.add('scroll-locked');
+    lockScroll();
     (p.danger ? cancelRef : okRef).current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); finish(false); return; }
@@ -61,7 +62,7 @@ export default function ConfirmHost() {
       else if (act !== a && act !== b) { e.preventDefault(); a.focus(); }
     };
     document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('keydown', onKey); document.body.classList.remove('scroll-locked'); opener.current?.focus(); };
+    return () => { document.removeEventListener('keydown', onKey); unlockScroll(); opener.current?.focus(); };
   }, [p, finish]);
 
   if (!p) return null;

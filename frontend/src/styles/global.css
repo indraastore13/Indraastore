@@ -2403,3 +2403,14 @@ body.scroll-locked { overflow: hidden; }
 @keyframes cfm-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (max-width: 480px) { .cfm-box { padding: 1.25rem; } }
 @media (prefers-reduced-motion: reduce) { .cfm-overlay, .cfm-box { animation: none; } }
+
+
+/* --- Tautan navigasi (<a href>) memakai tampilan yang sama dengan tombol sebelumnya --- */
+:where(a.nav-btn) { display: inline-block; text-decoration: none; }
+a.nav-logo, a.feat-card { text-decoration: none; }
+.footer a.btn-link { color: var(--text3); text-decoration: underline; }
+.footer a.btn-link:hover { color: var(--cyan); }
+
+/* --- Dialog: kunci scroll berlaku di semua ukuran layar; kotak dialog boleh menerima fokus tanpa garis tepi --- */
+body.scroll-locked { overflow: hidden; }
+.modal-box:focus { outline: none; }
