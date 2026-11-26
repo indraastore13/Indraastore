@@ -12,6 +12,11 @@ export interface Ctx {
   navigate: (p: Page) => void;
   notify: (msg: string, type?: NoticeType) => void;
   reloadSettings: () => Promise<void>;
+  /** id akun yang sedang dibuka lewat alamat /akun/<id>, atau null. */
+  accountId: string | null;
+  openAccount: (id: string) => void;
+  /** replace = true: ganti alamat tanpa menambah/mengurangi riwayat browser (dipakai saat pindah ke WhatsApp). */
+  closeAccount: (replace?: boolean) => void;
 }
 export const AppCtx = createContext<Ctx>(null as unknown as Ctx);
 export const useApp = () => useContext(AppCtx);

@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppCtx } from '@/core/context';
 import { installReveal } from '@/core/lib/reveal';
 import { clearReturnTo, rememberReturnTo } from '@/core/lib/returnTo';
-import { PATHS, pageFromPath } from '@/core/lib/routes';
+import { PATHS, accountIdFromPath, accountPath, pageFromPath } from '@/core/lib/routes';
 import { initPush, isNative, registerPush } from '@/core/native/push';
 import { applySeo } from '@/core/lib/seo';
 import type { Page } from '@/core/types';
@@ -23,15 +23,34 @@ import ConfirmHost from '@/shared/components/ConfirmDialog';
 export default function App() {
   // Alamat (/layanan, /akun, ...) mengikuti halaman: dibaca saat dibuka, diperbarui saat pindah, dan tombol Kembali browser berfungsi.
   const [page, setPageState] = useState<Page>(() => pageFromPath(window.location.pathname));
+  // Detail akun punya alamat sendiri (/akun/<id>) tetapi tetap tampil sebagai dialog di atas daftar akun.
+  const [accountId, setAccountId] = useState<string | null>(() => accountIdFromPath(window.location.pathname));
+  // true bila entri /akun/<id> di riwayat dibuat oleh aplikasi (klik kartu), bukan dari link langsung: menutup detail = mundur satu langkah.
+  const accountPushed = useRef(false);
   const setPage = useCallback((p: Page) => {
     // Menuju halaman Masuk: ingat halaman asal agar setelah login pengguna kembali ke sana, bukan ke Beranda.
     if (p === 'auth') { const from = pageFromPath(window.location.pathname); if (from !== 'auth') rememberReturnTo(from); }
     else clearReturnTo();
     setPageState(p);
+    setAccountId(null);
+    accountPushed.current = false;
     if (window.location.pathname !== PATHS[p]) window.history.pushState(null, '', PATHS[p]);
   }, []);
+  const openAccount = useCallback((id: string) => {
+    const path = accountPath(id);
+    if (window.location.pathname !== path) { window.history.pushState(null, '', path); accountPushed.current = true; }
+    setPageState('accounts');
+    setAccountId(id);
+  }, []);
+  const closeAccount = useCallback((replace = false) => {
+    setAccountId(null);
+    if (!accountIdFromPath(window.location.pathname)) return;
+    if (!replace && accountPushed.current) window.history.back(); // popstate memperbarui halaman
+    else window.history.replaceState(null, '', PATHS.accounts);
+    accountPushed.current = false;
+  }, []);
   useEffect(() => {
-    const onPop = () => setPageState(pageFromPath(window.location.pathname));
+    const onPop = () => { setPageState(pageFromPath(window.location.pathname)); setAccountId(accountIdFromPath(window.location.pathname)); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -73,7 +92,7 @@ export default function App() {
   useEffect(() => { applySeo(view); }, [view]);
 
   return (
-    <AppCtx.Provider value={{ user, isAdmin, settings, services, navigate: setPage, notify, reloadSettings }}>
+    <AppCtx.Provider value={{ user, isAdmin, settings, services, navigate: setPage, notify, reloadSettings, accountId, openAccount, closeAccount }}>
       <IntroSplash />
       <Notification {...notice} />
       <ConfirmHost />
