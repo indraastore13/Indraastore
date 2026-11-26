@@ -6,4 +6,4 @@ Disallow: /keranjang
 Disallow: /pesanan
 Disallow: /profil
 
-Sitemap: https://indraastore.my.id/sitemap.xml
+Sitemap: https://www.indraastore.my.id/sitemap.xml

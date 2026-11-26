@@ -6,7 +6,7 @@
 
 const MAX_ATTEMPTS = 3;
 const MAX_QUEUE = 500;
-const SITE_DEFAULT = "https://indraastore.my.id";
+const SITE_DEFAULT = "https://www.indraastore.my.id";
 
 function esc(s) {
   return String(s === undefined || s === null ? "" : s)

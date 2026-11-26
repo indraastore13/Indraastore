@@ -6,7 +6,7 @@ backend/    PocketBase (pb_hooks + pb_migrations) untuk VM Proxmox. TIDAK ikut k
 docs/       panduan awal
 ```
 
-Alamat: website `https://indraastore.my.id`, API `https://api.indraastore.my.id` (Cloudflare Tunnel ke VM).
+Alamat: website `https://www.indraastore.my.id`, API `https://api.indraastore.my.id` (Cloudflare Tunnel ke VM).
 
 ## Aplikasi Android + notifikasi push
 Lihat `docs/ANDROID-DAN-PUSH.md` (APK lewat Capacitor, push pesanan masuk lewat FCM).
@@ -74,7 +74,7 @@ Koleksi baru `account_offers` dibuat oleh migrasi `1760000003_account_offers.js`
 **SEO**: tiap halaman punya alamat sendiri (`/layanan`, `/akun`, `/testimoni`, `/bantuan`, `/jual-akun`; lihat `core/lib/routes.ts`) dengan judul, deskripsi, canonical, dan Open Graph sendiri (`core/lib/seo.ts`).
 Halaman pribadi (masuk, keranjang, pesanan, profil, admin) diberi `noindex`. Ada `robots.txt`, `sitemap.xml`, data terstruktur (WebSite, Organization, FAQPage di halaman Bantuan).
 Cloudflare Pages otomatis menyajikan `index.html` untuk alamat seperti `/layanan` selama tidak ada file `404.html` di folder `frontend/public`. Jangan menambahkan `404.html`.
-Setelah deploy, daftarkan `https://indraastore.my.id/sitemap.xml` di Google Search Console. Catatan: isi halaman dirender oleh JavaScript, jadi indeks Google lebih lambat daripada situs statis. Hasilnya cukup untuk
+Setelah deploy, daftarkan `https://www.indraastore.my.id/sitemap.xml` di Google Search Console. Catatan: isi halaman dirender oleh JavaScript, jadi indeks Google lebih lambat daripada situs statis. Hasilnya cukup untuk
 kata kunci merek dan halaman utama, tetapi tidak menyamai situs yang di-render di server.
 
 ## Email notifikasi
@@ -86,7 +86,7 @@ Pembeli dan penjual akun mendapat email otomatis (kode: `backend/pb_hooks/mailer
 Email tidak dikirim langsung. Setiap email masuk ke koleksi `mail_queue`, lalu cron `indraa-mail-queue` mengirim maksimal 15 email per menit
 dan mencoba ulang sampai 3 kali bila SMTP gagal. Email yang sudah terkirim dihapus dari antrean; yang gagal terus dibuang setelah 2 hari.
 Syaratnya sama dengan kode verifikasi: SMTP di PocketBase dashboard > Settings > Mail settings harus aktif.
-Opsional: set env `SITE_URL` (default `https://indraastore.my.id`) bila alamat website berubah; dipakai untuk tombol di dalam email.
+Opsional: set env `SITE_URL` (default `https://www.indraastore.my.id`) bila alamat website berubah; dipakai untuk tombol di dalam email.
 Memeriksa antrean: dashboard PocketBase > koleksi `mail_queue` (kolom `lastError` berisi alasan bila gagal).
 
 ## Kode promo

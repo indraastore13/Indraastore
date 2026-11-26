@@ -17,5 +17,5 @@ export const SUPPORT_EMAIL = 'Indraastore70@gmail.com';
 export const SUPPORT_WA = '62895321940805';
 
 // Alamat publik website (dipakai untuk SEO: canonical, sitemap, data terstruktur). Tanpa garis miring di akhir.
-export const SITE_URL = 'https://indraastore.my.id';
+export const SITE_URL = 'https://www.indraastore.my.id';
 export const SITE_NAME = 'Indraa Store';
