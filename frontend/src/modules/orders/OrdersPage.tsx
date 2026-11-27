@@ -12,10 +12,11 @@ import SkeletonCards from '@/shared/components/Skeleton';
 import { OrderStepper } from './components/OrderStepper';
 import { StatusBadge } from './components/StatusBadge';
 import { statusMap } from './constants';
+import { orderLabel } from './label';
 import type { Creds, Order, Status } from './types';
 import { confirmDialog } from '@/shared/components/ConfirmDialog';
 
-export default function OrdersPage({ onReorder }: { onReorder: (serviceId: number) => void }) {
+export default function OrdersPage({ onReorder }: { onReorder: (serviceId: number, qty: number) => void }) {
   const { user, navigate, notify, services } = useApp();
   const canReorder = (o: Order) => o.serviceId > 0 && services.some(s => s.id === o.serviceId && s.badge !== 'Stok Habis');
   const review = (o: Order) => { setReviewDraft(o.service); navigate('testimoni'); };
@@ -60,7 +61,7 @@ export default function OrdersPage({ onReorder }: { onReorder: (serviceId: numbe
         ) : list.map(o => (
           <div className="order-card" key={o.id}>
             <div className="order-info">
-              <div className="order-name">{o.service}</div>
+              <div className="order-name">{orderLabel(o)}</div>
               <div className="order-id">{o.code || o.id}</div>
               <div className="order-date">{o.date} · {o.ingame}</div>
             </div>
@@ -68,10 +69,10 @@ export default function OrdersPage({ onReorder }: { onReorder: (serviceId: numbe
               <div className="order-price">{fmt(o.price)}{o.discount > 0 && <div className="order-promo">Hemat {fmt(o.discount)} · {o.promoCode}</div>}</div>
               <StatusBadge s={o.status} />
               {o.status === 'done' && <button className="action-btn action-btn-pri" style={{ marginTop: '0.4rem' }} onClick={() => review(o)}>Beri ulasan</button>}
-              {o.status === 'done' && <button className="action-btn" style={{ marginTop: '0.4rem' }} disabled={!canReorder(o)} title={canReorder(o) ? '' : 'Layanan ini sedang tidak tersedia'} onClick={() => onReorder(o.serviceId)}>Pesan lagi</button>}
+              {o.status === 'done' && <button className="action-btn" style={{ marginTop: '0.4rem' }} disabled={!canReorder(o)} title={canReorder(o) ? '' : 'Layanan ini sedang tidak tersedia'} onClick={() => onReorder(o.serviceId, o.qty)}>Pesan lagi</button>}
               {o.status === 'pending' && <button className="action-btn action-cancel" style={{ marginTop: '0.4rem' }} onClick={() => cancel(o)}>Batalkan</button>}
               {o.hasCreds && (o.status === 'pending' || o.status === 'process') && <button className="action-btn" style={{ marginTop: '0.4rem' }} onClick={() => setCredOrder(o)}>Perbarui data akun</button>}
-              {o.status !== 'cancel' && o.status !== 'done' && <a className="order-help" target="_blank" rel="noreferrer" href={waUrl(`Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${o.service}).`)}>WhatsApp admin</a>}
+              {o.status !== 'cancel' && o.status !== 'done' && <a className="order-help" target="_blank" rel="noreferrer" href={waUrl(`Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${orderLabel(o)}).`)}>WhatsApp admin</a>}
             </div>
             <OrderStepper status={o.status} />
           </div>

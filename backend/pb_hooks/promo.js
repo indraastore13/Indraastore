@@ -12,12 +12,25 @@ const L = require(`${__hooks}/lib.js`);
 const CODE_RE = /^[A-Z0-9_-]{3,24}$/;
 const MAX_MS = 4102444800000; // tahun 2100: batas kewajaran untuk tanggal mulai/berakhir
 
+// Layanan yang boleh dipesan lebih dari 1x dalam satu baris. HARUS sama dengan frontend/src/modules/services/data/qty.ts.
+const QTY_MAX = 99;
+const QTY_CATEGORIES = { raid: true, bossraid: true, material: true, currency: true, mastery: true };
+
 function normalizeCode(v) {
   return String(v === undefined || v === null ? "" : v).trim().toUpperCase().replace(/\s+/g, "");
 }
 
 // ---------- harga keranjang ----------
-// items = [{serviceId}], st = settingsOut(). Mengembalikan { lines: [{svc, price}] } atau { error }.
+// Jumlah per layanan. Tidak dikirim = 1. Hanya menerima angka bulat >= 1 (atau teks berisi 1-3 digit); selain itu 0 = tidak valid.
+function parseQty(v) {
+  if (v === undefined || v === null || v === "") return 1;
+  if (typeof v === "string") return /^[0-9]{1,3}$/.test(v) && Number(v) >= 1 ? Number(v) : 0;
+  if (typeof v !== "number") return 0;
+  return isFinite(v) && Math.floor(v) === v && v >= 1 ? v : 0;
+}
+
+// items = [{serviceId, qty}], st = settingsOut(). Mengembalikan { lines: [{svc, qty, unit, price}] } atau { error }.
+// Harga TIDAK pernah diambil dari klien: price = harga satuan (katalog + override admin) x jumlah, dihitung di sini.
 function priceLines(items, st) {
   const lines = [];
   const seen = {};
@@ -27,10 +40,15 @@ function priceLines(items, st) {
     if (!svc) return { error: "Layanan tidak dikenal." };
     if (seen[id]) continue;
     seen[id] = true;
+    const qty = parseQty(items[i] && items[i].qty);
+    if (qty === 0) return { error: "Jumlah tidak valid." };
+    if (qty > 1 && !QTY_CATEGORIES[svc.category]) return { error: svc.name + " hanya bisa dipesan 1x." };
+    if (qty > QTY_MAX) return { error: "Jumlah maksimal " + QTY_MAX + " per layanan." };
     if (svc.category === "fruit" && st.fruitStock[id] !== undefined && st.fruitStock[id] <= 0) {
       return { error: "Stok " + svc.name + " sedang habis." };
     }
-    lines.push({ svc: svc, price: st.prices[id] !== undefined ? st.prices[id] : svc.price });
+    const unit = st.prices[id] !== undefined ? st.prices[id] : svc.price;
+    lines.push({ svc: svc, qty: qty, unit: unit, price: unit * qty });
   }
   return { lines: lines };
 }

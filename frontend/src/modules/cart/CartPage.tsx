@@ -4,14 +4,17 @@ import { fmt } from '@/core/lib/format';
 import Modal from '@/shared/components/Modal';
 import { promoApi } from '@/modules/promo/api';
 import type { PromoCheck } from '@/modules/promo/types';
-import type { Service } from '@/modules/services/types';
+import { allowsQty } from '@/modules/services/data/qty';
+import QtyStepper from './QtyStepper';
+import type { CartItem } from './useCart';
 import CredsForm from '@/modules/orders/components/CredsForm';
 import { cleanCreds, credsError, emptyCreds } from '@/modules/orders/creds';
 import type { Creds } from '@/modules/orders/types';
 
-interface Props { items: Service[]; onRemove: (id: number) => void; onCheckout: (ingame: string, note: string, promo?: string, creds?: Creds) => Promise<void>; }
+interface Props { items: CartItem[]; onRemove: (id: number) => void;
+  onSetQty: (id: number, qty: number) => void; onCheckout: (ingame: string, note: string, promo?: string, creds?: Creds) => Promise<void>; }
 
-export default function CartPage({ items, onRemove, onCheckout }: Props) {
+export default function CartPage({ items, onRemove, onSetQty, onCheckout }: Props) {
   const { navigate, notify, user } = useApp();
   const [ingame, setIngame] = useState(user?.ingame || '');
   const [note, setNote] = useState('');
@@ -21,13 +24,13 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
   const needsCreds = items.some(c => c.category !== 'fruit');
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
-  const subtotal = items.reduce((s, c) => s + c.price, 0);
+  const subtotal = items.reduce((s, c) => s + c.price * c.qty, 0);
   const [promoInput, setPromoInput] = useState('');
   const [promo, setPromo] = useState<PromoCheck | null>(null);
   const [promoMsg, setPromoMsg] = useState('');
   const [promoBusy, setPromoBusy] = useState(false);
   // Potongan dihitung server untuk isi keranjang tertentu; bila isi keranjang berubah, kode perlu diterapkan lagi.
-  const cartKey = items.map(c => c.id).join(',');
+  const cartKey = items.map(c => `${c.id}x${c.qty}`).join(',');
   const lastKey = useRef(cartKey);
   useEffect(() => {
     if (lastKey.current === cartKey) return;
@@ -42,7 +45,7 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
     if (!code) { setPromoMsg('Masukkan kode promo.'); return; }
     setPromoBusy(true); setPromoMsg('');
     try {
-      const r = await promoApi.check(code, items.map(c => ({ serviceId: c.id })));
+      const r = await promoApi.check(code, items.map(c => ({ serviceId: c.id, qty: c.qty })));
       setPromo(r); setPromoInput(r.code);
     } catch (e) { setPromo(null); setPromoMsg((e as Error).message || 'Kode promo tidak dapat dipakai.'); }
     finally { setPromoBusy(false); }
@@ -75,8 +78,9 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
         <>
           {items.map(c => (
             <div className="cart-item" key={c.id}>
-              <div className="cart-item-info"><div className="cart-item-name">{c.name}</div><div className="cart-item-desc">{c.badge || c.tag || c.category}</div></div>
-              <div className="cart-item-price">{fmt(c.price)}</div>
+              <div className="cart-item-info"><div className="cart-item-name">{c.name}</div><div className="cart-item-desc">{c.badge || c.tag || c.category}{c.qty > 1 ? ` · ${fmt(c.price)} × ${c.qty}` : ''}</div></div>
+              {allowsQty(c.category) && <QtyStepper value={c.qty} label={`Jumlah ${c.name}`} onChange={n => onSetQty(c.id, n)} />}
+              <div className="cart-item-price">{fmt(c.price * c.qty)}</div>
               <button className="remove-btn" onClick={() => onRemove(c.id)}>Hapus</button>
             </div>
           ))}
@@ -127,7 +131,7 @@ export default function CartPage({ items, onRemove, onCheckout }: Props) {
       )}
       <Modal open={confirm} onClose={() => !busy && setConfirm(false)} label="Konfirmasi pesanan">
         <div className="modal-title">Konfirmasi Pesanan</div>
-        {items.map(c => <div className="cart-summary-row" key={c.id}><span>{c.name}</span><span>{fmt(c.price)}</span></div>)}
+        {items.map(c => <div className="cart-summary-row" key={c.id}><span>{c.name}{c.qty > 1 ? ` ×${c.qty}` : ''}</span><span>{fmt(c.price * c.qty)}</span></div>)}
         {promo && <div className="cart-summary-row promo-row-saved"><span>Promo {promo.code}</span><span>−{fmt(promo.discount)}</span></div>}
         <div className="cart-summary-row total"><span>Total</span><span>{fmt(total)}</span></div>
         <div className="modal-btns">

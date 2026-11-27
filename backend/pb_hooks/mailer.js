@@ -17,6 +17,9 @@ function oneLine(s, max) {
   return String(s === undefined || s === null ? "" : s).replace(/[\r\n\t]+/g, " ").trim().slice(0, max || 200);
 }
 
+// Nama layanan beserta jumlahnya bila lebih dari satu, mis. "Normal Raid 1X x3".
+function svcLabel(o) { return svcLabel(o) + (o.qty > 1 ? " x" + o.qty : ""); }
+
 function rupiah(n) {
   return "Rp " + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
@@ -94,7 +97,7 @@ function buildOrderCreated(username, orders) {
   const total = orders.reduce((s, o) => s + o.price, 0);
   const discount = orders.reduce((s, o) => s + (o.discount || 0), 0);
   const promo = orders.length && orders[0].promoCode ? orders[0].promoCode : "";
-  const rows = orders.map((o) => [esc(o.service) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(o.code) + "</span>", esc(rupiah(o.price))]);
+  const rows = orders.map((o) => [esc(svcLabel(o)) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(o.code) + "</span>", esc(rupiah(o.price))]);
   if (discount > 0) rows.push(['<span style="color:#1d7a46">Hemat' + (promo ? " (" + esc(promo) + ")" : "") + "</span>", '<span style="color:#1d7a46">-' + esc(rupiah(discount)) + "</span>"]);
   rows.push(["<strong>Total</strong>", "<strong>" + esc(rupiah(total)) + "</strong>"]);
   const html = layout(
@@ -104,7 +107,7 @@ function buildOrderCreated(username, orders) {
     "Lihat pesanan", "/pesanan"
   );
   const text = "Pesanan diterima - Indraa Store\n\nHalo " + oneLine(username, 64) + ", pesanan Anda menunggu konfirmasi admin.\n\n" +
-    orders.map((o) => "- " + o.service + " (" + o.code + "): " + rupiah(o.price)).join("\n") +
+    orders.map((o) => "- " + svcLabel(o) + " (" + o.code + "): " + rupiah(o.price)).join("\n") +
     (discount > 0 ? "\nHemat" + (promo ? " (" + promo + ")" : "") + ": -" + rupiah(discount) : "") +
     "\nTotal: " + rupiah(total) + "\n\nPantau status: " + siteUrl() + "/pesanan";
   return { subject: "Pesanan diterima: " + codes, html: html, text: text };
@@ -123,10 +126,10 @@ function buildOrderStatus(username, order, status) {
   const html = layout(
     c.title,
     P("Halo " + esc(username) + ", " + esc(c.lead)),
-    linesTable([[esc(order.service) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(order.code) + "</span>", esc(rupiah(order.price))]]) + extra,
+    linesTable([[esc(svcLabel(order)) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(order.code) + "</span>", esc(rupiah(order.price))]]) + extra,
     status === "done" ? "Tulis testimoni" : "Lihat pesanan", status === "done" ? "/testimoni" : "/pesanan"
   );
-  const text = c.title + " - Indraa Store\n\nHalo " + oneLine(username, 64) + ", " + c.lead + "\n\n" + order.service + " (" + order.code + "): " + rupiah(order.price) + "\n\n" + siteUrl() + "/pesanan";
+  const text = c.title + " - Indraa Store\n\nHalo " + oneLine(username, 64) + ", " + c.lead + "\n\n" + svcLabel(order) + " (" + order.code + "): " + rupiah(order.price) + "\n\n" + siteUrl() + "/pesanan";
   return { subject: c.title + ": " + order.code, html: html, text: text };
 }
 
@@ -177,7 +180,7 @@ function buildAdminNewOrder(buyer, orders, hasCreds) {
   const total = orders.reduce((s, o) => s + (Number(o.price) || 0), 0);
   const discount = orders.reduce((s, o) => s + (Number(o.discount) || 0), 0);
   const codes = orders.map((o) => o.code).join(", ");
-  const rows = orders.map((o) => [esc(o.service) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(o.code) + "</span>", esc(rupiah(o.price))]);
+  const rows = orders.map((o) => [esc(svcLabel(o)) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(o.code) + "</span>", esc(rupiah(o.price))]);
   if (discount > 0) rows.push(["Hemat" + (orders[0].promoCode ? " (" + esc(orders[0].promoCode) + ")" : ""), "-" + esc(rupiah(discount))]);
   rows.push(["<strong>Total</strong>", "<strong>" + esc(rupiah(total)) + "</strong>"]);
   const note = oneLine(orders[0].note, 300);
@@ -188,7 +191,7 @@ function buildAdminNewOrder(buyer, orders, hasCreds) {
   if (note) info.push(["Catatan", esc(note)]);
   info.push(["Data akun joki", hasCreds ? "Sudah diisi (dibuka lewat panel admin)" : "Tidak diperlukan"]);
   const html = layout("Ada pesanan baru", P("Pesanan baru menunggu konfirmasi."), linesTable(rows) + linesTable(info), "Buka panel admin", "/admin");
-  const text = "Ada pesanan baru - Indraa Store\n\n" + orders.map((o) => "- " + o.service + " (" + o.code + "): " + rupiah(o.price)).join("\n") +
+  const text = "Ada pesanan baru - Indraa Store\n\n" + orders.map((o) => "- " + svcLabel(o) + " (" + o.code + "): " + rupiah(o.price)).join("\n") +
     "\nTotal: " + rupiah(total) + "\nPembeli: " + oneLine(buyer.username, 64) + (buyer.email ? " (" + oneLine(buyer.email, 120) + ")" : "") +
     "\nUsername Roblox: " + oneLine(orders[0].ingame, 40) + "\nData akun joki: " + (hasCreds ? "sudah diisi" : "tidak diperlukan") + "\n\nPanel admin: " + siteUrl() + "/admin";
   return { subject: "Pesanan baru " + codes + " · " + rupiah(total), html: html, text: text };
@@ -196,8 +199,8 @@ function buildAdminNewOrder(buyer, orders, hasCreds) {
 
 function buildAdminCancel(buyer, order) {
   const html = layout("Pesanan dibatalkan pembeli", P(esc(oneLine(buyer.username, 64)) + " membatalkan pesanannya."),
-    linesTable([[esc(order.service) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(order.code) + "</span>", esc(rupiah(order.price))]]), "Buka panel admin", "/admin");
-  const text = "Pesanan dibatalkan pembeli - Indraa Store\n\n" + oneLine(buyer.username, 64) + " membatalkan " + order.service + " (" + order.code + "): " + rupiah(order.price) + "\n\nPanel admin: " + siteUrl() + "/admin";
+    linesTable([[esc(svcLabel(order)) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(order.code) + "</span>", esc(rupiah(order.price))]]), "Buka panel admin", "/admin");
+  const text = "Pesanan dibatalkan pembeli - Indraa Store\n\n" + oneLine(buyer.username, 64) + " membatalkan " + svcLabel(order) + " (" + order.code + "): " + rupiah(order.price) + "\n\nPanel admin: " + siteUrl() + "/admin";
   return { subject: "Pesanan dibatalkan: " + order.code, html: html, text: text };
 }
 

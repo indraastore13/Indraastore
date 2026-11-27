@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { byNewest, fmt, fmtShort } from '@/core/lib/format';
 import { StatusBadge } from '@/modules/orders/components/StatusBadge';
 import type { Order, Status } from '@/modules/orders/types';
+import { orderLabel } from '@/modules/orders/label';
 import { Empty, mono } from './shared';
 
 // 7 tanggal terakhir (WIB), dari yang terlama ke hari ini, format YYYY-MM-DD seperti kolom `date` pesanan.
@@ -58,7 +59,7 @@ export default function DashboardPanel({ orders, pendingOffers, goOffers }: { or
       <div className="admin-h2">Pesanan terbaru</div>
       <div className="table-wrapper"><table className="admin-table">
         {recent.length === 0 ? <Empty cols={5} text="Belum ada pesanan" /> : <><thead><tr><th>ID</th><th>User</th><th>Layanan</th><th>Harga</th><th>Status</th></tr></thead>
-          <tbody>{recent.map(o => <tr key={o.id}><td style={mono}>{o.code || o.id}</td><td>{o.user}</td><td>{o.service}</td><td>{fmt(o.price)}</td><td><StatusBadge s={o.status} /></td></tr>)}</tbody></>}
+          <tbody>{recent.map(o => <tr key={o.id}><td style={mono}>{o.code || o.id}</td><td>{o.user}</td><td>{orderLabel(o)}</td><td>{fmt(o.price)}</td><td><StatusBadge s={o.status} /></td></tr>)}</tbody></>}
       </table></div>
     </>
   );

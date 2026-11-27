@@ -260,6 +260,7 @@ routerAdd("POST", "/ib/orders", (e) => {
         rec.set("user", u.getString("username"));
         rec.set("uid", u.id);
         rec.set("serviceId", ln.svc.id);
+        rec.set("qty", ln.qty);
         rec.set("service", ln.svc.name);
         rec.set("price", ln.price - discounts[i]);
         rec.set("discount", discounts[i]);

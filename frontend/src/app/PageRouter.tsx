@@ -2,12 +2,12 @@ import type { Page } from '@/core/types';
 import type { LoginResult } from '@/app/hooks/useAuth';
 import type { PendingVerification, RegisterInput } from '@/modules/auth/types';
 import type { Testimoni } from '@/modules/testimoni/types';
-import type { Service } from '@/modules/services/types';
 import type { Creds } from '@/modules/orders/types';
 import AccountsPage from '@/modules/accounts/AccountsPage';
 import AdminPage from '@/modules/admin/AdminPage';
 import AuthPage from '@/modules/auth/AuthPage';
 import CartPage from '@/modules/cart/CartPage';
+import type { CartItem } from '@/modules/cart/useCart';
 import HelpPage from '@/modules/help/HelpPage';
 import HomePage from '@/modules/home/HomePage';
 import LegalPage from '@/modules/legal/LegalPage';
@@ -19,10 +19,11 @@ import TestimoniPage from '@/modules/testimoni/TestimoniPage';
 
 interface Props {
   view: Page;
-  cartItems: Service[];
+  cartItems: CartItem[];
   onAddToCart: (id: number) => void;
-  onReorder: (serviceId: number) => void;
+  onReorder: (serviceId: number, qty: number) => void;
   onRemoveFromCart: (id: number) => void;
+  onSetCartQty: (id: number, qty: number) => void;
   onCheckout: (ingame: string, note: string, promo?: string, creds?: Creds) => Promise<void>;
   onLogin: (email: string, password: string) => Promise<LoginResult>;
   onRegister: (p: RegisterInput) => Promise<PendingVerification | null>;
@@ -49,7 +50,7 @@ export default function PageRouter(p: Props) {
     case 'profile': return <ProfilePage onUpdateProfile={p.onUpdateProfile} onChangePassword={p.onChangePassword} />;
     case 'testimoni': return <TestimoniPage onOpen={p.onOpenTesti} onPhoto={p.onPhoto} />;
     case 'orders': return <OrdersPage onReorder={p.onReorder} />;
-    case 'cart': return <CartPage items={p.cartItems} onRemove={p.onRemoveFromCart} onCheckout={p.onCheckout} />;
+    case 'cart': return <CartPage items={p.cartItems} onRemove={p.onRemoveFromCart} onSetQty={p.onSetCartQty} onCheckout={p.onCheckout} />;
     case 'auth': return <AuthPage onLogin={p.onLogin} onRegister={p.onRegister} onVerify={p.onVerify} onResend={p.onResend} onForgot={p.onForgot} onReset={p.onReset} onBack={p.onBackHome} />;
     case 'admin': return <AdminPage onLogout={p.onLogout} />;
   }

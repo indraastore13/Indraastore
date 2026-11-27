@@ -3,7 +3,7 @@ import type { FeaturedPromo, Promo, PromoCheck, PromoInput } from './types';
 
 export const promoApi = {
   // Pembeli: pratinjau potongan. Potongan sebenarnya dihitung ulang server saat pesanan dibuat.
-  check: (code: string, items: { serviceId: number }[]) => request<PromoCheck>('/promo/check', send('POST', { code, items })),
+  check: (code: string, items: { serviceId: number; qty: number }[]) => request<PromoCheck>('/promo/check', send('POST', { code, items })),
   // Publik: promo yang dicentang "Tampilkan di beranda" (null bila tidak ada).
   featured: () => request<{ promo: FeaturedPromo | null }>('/promo/featured'),
   // Admin

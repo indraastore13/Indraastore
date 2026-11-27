@@ -93,6 +93,7 @@ function orderOut(r) {
     serviceId: r.getInt("serviceId"),
     service: r.getString("service"),
     price: r.getInt("price"),
+    qty: r.getInt("qty") || 1, // pesanan lama belum punya qty = 1
     status: r.getString("status"),
     date: r.getString("date"),
     ingame: r.getString("ingame"),

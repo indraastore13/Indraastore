@@ -13,6 +13,9 @@ function sendUrl() { return env("INDRAA_FCM_URL") || "http://127.0.0.1:8788/send
 function ready() { return secret().length >= 32; }
 
 function one(s, max) { return String(s === undefined || s === null ? "" : s).replace(/\s+/g, " ").trim().slice(0, max); }
+// Nama layanan beserta jumlahnya bila lebih dari satu, mis. "Normal Raid 1X x3".
+function svcLabel(o) { return o.service + (o.qty > 1 ? " x" + o.qty : ""); }
+
 function rupiah(n) { return "Rp " + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
 
 function tokensOf(app, uids) {
@@ -70,18 +73,18 @@ function orderCreated(app, buyerName, orders) {
   const first = orders[0];
   const title = orders.length === 1 ? "Pesanan baru · " + first.code : orders.length + " pesanan baru";
   const body = orders.length === 1
-    ? one(buyerName, 32) + ": " + one(first.service, 80) + " · " + rupiah(total)
+    ? one(buyerName, 32) + ": " + one(svcLabel(first), 80) + " · " + rupiah(total)
     : one(buyerName, 32) + " · " + orders.length + " layanan · " + rupiah(total);
   toAdmins(app, title, body, { type: "order_new", route: "/admin", code: first.code });
 }
 
 function orderCancelledByBuyer(app, buyerName, order) {
-  toAdmins(app, "Pesanan dibatalkan · " + order.code, one(buyerName, 32) + " membatalkan " + one(order.service, 80), { type: "order_cancel", route: "/admin", code: order.code });
+  toAdmins(app, "Pesanan dibatalkan · " + order.code, one(buyerName, 32) + " membatalkan " + one(svcLabel(order), 80), { type: "order_cancel", route: "/admin", code: order.code });
 }
 
 const STATUS_TITLE = { process: "Pesanan sedang diproses", done: "Pesanan selesai", cancel: "Pesanan dibatalkan", pending: "Pesanan menunggu" };
 function orderStatus(app, uid, order, status) {
-  toUser(app, uid, STATUS_TITLE[status] || "Status pesanan berubah", one(order.service, 80) + " (" + order.code + ")", { type: "order_status", route: "/pesanan", code: order.code, status: status });
+  toUser(app, uid, STATUS_TITLE[status] || "Status pesanan berubah", one(svcLabel(order), 80) + " (" + order.code + ")", { type: "order_status", route: "/pesanan", code: order.code, status: status });
 }
 
 function offerCreated(app, buyerName, offer) {

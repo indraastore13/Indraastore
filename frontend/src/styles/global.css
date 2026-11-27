@@ -2414,3 +2414,15 @@ a.nav-logo, a.feat-card { text-decoration: none; }
 /* --- Dialog: kunci scroll berlaku di semua ukuran layar; kotak dialog boleh menerima fokus tanpa garis tepi --- */
 body.scroll-locked { overflow: hidden; }
 .modal-box:focus { outline: none; }
+
+/* --- Jumlah per layanan di keranjang --- */
+.qty-stepper { display: inline-flex; align-items: center; border: 1px solid #000000; border-radius: 10px; overflow: hidden; background: var(--bg); }
+.qty-stepper button { width: 2.25rem; height: 2.25rem; border: 0; background: transparent; color: var(--text); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.qty-stepper button:hover:not(:disabled) { background: var(--bg3); }
+.qty-stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
+.qty-stepper input { width: 2.75rem; height: 2.25rem; border: 0; border-left: 1px solid #000000; border-right: 1px solid #000000; border-radius: 0; background: transparent; color: var(--text); font: inherit; font-weight: 600; text-align: center; padding: 0; }
+@media (max-width: 640px) {
+  /* Baris dengan pengatur jumlah: nama layanan di baris sendiri, lalu jumlah, harga, dan Hapus di bawahnya. */
+  .cart-item:has(.qty-stepper) .cart-item-info { flex: 1 1 100%; }
+  .cart-item:has(.qty-stepper) .cart-item-price { margin-left: auto; }
+}
