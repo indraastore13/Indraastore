@@ -12,9 +12,10 @@ const L = require(`${__hooks}/lib.js`);
 const CODE_RE = /^[A-Z0-9_-]{3,24}$/;
 const MAX_MS = 4102444800000; // tahun 2100: batas kewajaran untuk tanggal mulai/berakhir
 
-// Layanan yang boleh dipesan lebih dari 1x dalam satu baris. HARUS sama dengan frontend/src/modules/services/data/qty.ts.
+// Semua layanan boleh dipesan lebih dari 1x dalam satu baris, kecuali kategori di NO_QTY_CATEGORIES (saat ini kosong).
+// HARUS sama dengan frontend/src/modules/services/data/qty.ts.
 const QTY_MAX = 99;
-const QTY_CATEGORIES = { raid: true, bossraid: true, material: true, currency: true, mastery: true };
+const NO_QTY_CATEGORIES = {};
 
 function normalizeCode(v) {
   return String(v === undefined || v === null ? "" : v).trim().toUpperCase().replace(/\s+/g, "");
@@ -42,10 +43,13 @@ function priceLines(items, st) {
     seen[id] = true;
     const qty = parseQty(items[i] && items[i].qty);
     if (qty === 0) return { error: "Jumlah tidak valid." };
-    if (qty > 1 && !QTY_CATEGORIES[svc.category]) return { error: svc.name + " hanya bisa dipesan 1x." };
+    if (qty > 1 && NO_QTY_CATEGORIES[svc.category]) return { error: svc.name + " hanya bisa dipesan 1x." };
     if (qty > QTY_MAX) return { error: "Jumlah maksimal " + QTY_MAX + " per layanan." };
     if (svc.category === "fruit" && st.fruitStock[id] !== undefined && st.fruitStock[id] <= 0) {
       return { error: "Stok " + svc.name + " sedang habis." };
+    }
+    if (svc.category === "fruit" && st.fruitStock[id] !== undefined && qty > st.fruitStock[id]) {
+      return { error: "Stok " + svc.name + " tinggal " + st.fruitStock[id] + "." };
     }
     const unit = st.prices[id] !== undefined ? st.prices[id] : svc.price;
     lines.push({ svc: svc, qty: qty, unit: unit, price: unit * qty });
