@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '@/core/context';
 import ServiceCard from './components/ServiceCard';
-import { SUB_CATS } from './data/categories';
+import { SUB_CATS, subLabel } from './data/categories';
 
 export default function ServicesPage({ onAdd }: { onAdd: (id: number) => void }) {
   const { services, settings } = useApp();
@@ -11,13 +11,23 @@ export default function ServicesPage({ onAdd }: { onAdd: (id: number) => void })
   const [searchOpen, setSearchOpen] = useState(false);
   const open = settings.storeOpen;
 
+  // Chip: kategori bawaan yang punya layanan, ditambah kategori baru buatan admin. Kategori kosong tidak ditampilkan.
+  const chips = useMemo(() => {
+    const present = new Set(services.filter(s => (main === 'fruit') === (s.category === 'fruit')).map(s => s.sub));
+    const known = SUB_CATS[main].filter(c => c.key === 'all' || present.has(c.key));
+    const knownKeys = new Set(SUB_CATS[main].map(c => c.key));
+    const extra = [...present].filter(k => !knownKeys.has(k)).sort().map(k => ({ key: k, label: subLabel(k) }));
+    return [...known, ...extra];
+  }, [services, main]);
+  const activeSub = chips.some(c => c.key === sub) ? sub : 'all';
+
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     return services.filter(s =>
       (main === 'fruit' ? s.category === 'fruit' : s.category !== 'fruit') &&
-      (sub === 'all' || s.sub === sub) &&
+      (activeSub === 'all' || s.sub === activeSub) &&
       (!q || [s.name, s.badge, s.tag].some(t => (t || '').toLowerCase().includes(q))));
-  }, [services, main, sub, query]);
+  }, [services, main, activeSub, query]);
 
   return (
     <div className="orders-page">
@@ -40,7 +50,7 @@ export default function ServicesPage({ onAdd }: { onAdd: (id: number) => void })
         </div>
       </div>
       <div className="svc-chips">
-        {SUB_CATS[main].map(c => <button key={c.key} className={`svc-chip ${sub === c.key ? 'active' : ''}`} onClick={() => setSub(c.key)}>{c.label}</button>)}
+        {chips.map(c => <button key={c.key} className={`svc-chip ${activeSub === c.key ? 'active' : ''}`} onClick={() => setSub(c.key)}>{c.label}</button>)}
       </div>
       <div className="svc-cards-grid">
         {list.length === 0 && <div className="empty-state"><p>{query ? `Tidak ada layanan cocok dengan "${query}"` : 'Tidak ada layanan di kategori ini'}</p></div>}

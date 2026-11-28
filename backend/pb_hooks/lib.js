@@ -5,9 +5,8 @@ const SAFE_NAME = /^[A-Za-z0-9 ._-]{2,32}$/;
 const EMAIL_RE = /^[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
 const STATUSES = ["pending", "process", "done", "cancel"];
 
-const catalog = require(`${__hooks}/catalog.js`);
-const catalogById = {};
-catalog.forEach((s) => { catalogById[String(s.id)] = s; });
+// Daftar layanan ada di tabel `services` (dikelola admin). Jangan menyimpan hasilnya di variabel modul:
+// modul ini di-cache per runtime, jadi data bisa basi. Selalu baca lewat serviceOf() pada saat dipakai.
 
 function str(v, max) {
   return String(v === undefined || v === null ? "" : v).trim().slice(0, max);
@@ -172,6 +171,27 @@ function settingsRecord(app) {
   }
 }
 
+// Bentuk layanan untuk klien dan untuk perhitungan pesanan. `id` = nomor layanan (kolom sid), bukan id record.
+function serviceOut(r) {
+  return {
+    id: r.getInt("sid"),
+    name: r.getString("name"),
+    price: r.getInt("price"),
+    category: r.getString("category"),
+    sub: r.getString("sub"),
+    tag: r.getString("tag"),
+    badge: r.getString("badge"),
+    active: r.getBool("active"),
+  };
+}
+
+// Mengembalikan layanan bernomor `id` atau null. `app` boleh $app atau tx (di dalam transaksi).
+function serviceOf(app, id) {
+  const n = Number(id);
+  if (!isFinite(n) || Math.floor(n) !== n || n < 1) return null;
+  try { return serviceOut(app.findFirstRecordByFilter("services", "sid = {:s}", { s: n })); } catch (_) { return null; }
+}
+
 function jsonField(rec, name) {
   try { return JSON.parse(rec.getString(name) || "{}") || {}; } catch (_) { return {}; }
 }
@@ -314,7 +334,7 @@ const RESERVE_MS = 15 * 60 * 1000;
 const MAX_ACTIVE_RESERVATIONS = 2;
 
 module.exports = {
-  SAFE_NAME, EMAIL_RE, STATUSES, catalog, catalogById,
+  SAFE_NAME, EMAIL_RE, STATUSES, serviceOut, serviceOf,
   str, body, noStore, err,
   currentUser, isAdmin, sessionOut,
   createdMs, todayWib,

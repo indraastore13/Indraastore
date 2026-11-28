@@ -26,7 +26,7 @@ export default function StorePanel() {
   return (
     <>
       <div className="admin-section-title">Toko</div>
-      <div className="admin-section-sub">Status toko, harga, dan stok</div>
+      <div className="admin-section-sub">Status toko dan stok buah. Daftar dan harga layanan ada di menu Layanan.</div>
       <div className="store-control">
         <div className="store-status-big">
           <div className={`store-dot ${settings.storeOpen ? 'open' : ''}`} />
@@ -35,12 +35,6 @@ export default function StorePanel() {
         </div>
         <button className={`toggle-btn ${settings.storeOpen ? 'toggle-close' : 'toggle-open'}`} onClick={toggle}>{settings.storeOpen ? 'Tutup toko' : 'Buka toko'}</button>
       </div>
-      <div className="admin-h2">Harga layanan joki</div>
-      <div className="table-wrapper"><table className="admin-table">
-        <thead><tr><th>Layanan</th><th>Kategori</th><th>Harga (Rp)</th><th>Simpan</th></tr></thead>
-        <tbody>{services.filter(s => s.category !== 'fruit').map(s => (
-          <tr key={s.id}><td>{s.name}</td><td>{s.category}</td><td>{num(price, setPrice, s.id, s.price, 110)}</td><td><button className="action-btn action-process" onClick={() => save(s.id, false)}>Simpan</button></td></tr>))}</tbody>
-      </table></div>
       <div className="admin-h2">Stok dan harga buah</div>
       <div className="admin-section-sub">Stok 0 berarti habis</div>
       <div className="table-wrapper"><table className="admin-table">

@@ -30,3 +30,7 @@ export const SUB_CATS: Record<'joki' | 'fruit', SubCat[]> = {
     { key:'rare',      label:'Rare' },
   ],
 };
+
+// Nama tampil untuk kategori: yang bawaan memakai labelnya, yang baru (buatan admin) diubah dari kuncinya ("game pass" -> "Game Pass").
+export const subLabel = (key: string): string =>
+  [...SUB_CATS.joki, ...SUB_CATS.fruit].find(c => c.key === key)?.label ?? key.replace(/\b\w/g, m => m.toUpperCase());

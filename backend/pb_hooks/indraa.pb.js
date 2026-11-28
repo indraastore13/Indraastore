@@ -148,13 +148,19 @@ routerAdd("PATCH", "/ib/settings", (e) => {
     if (b.prices && typeof b.prices === "object") {
       Object.keys(b.prices).forEach((k) => {
         const n = Number(b.prices[k]);
-        if (L.catalogById[k] && isFinite(n) && n >= 0 && n <= 1000000000) cur.prices[k] = Math.round(n);
+        // Sumber harga adalah tabel `services`; settings.prices hanya cermin untuk klien lama (APK versi lama).
+        if (L.serviceOf(tx, k) && isFinite(n) && n >= 0 && n <= 1000000000) {
+          const sr = tx.findFirstRecordByFilter("services", "sid = {:s}", { s: Number(k) });
+          sr.set("price", Math.round(n));
+          tx.save(sr);
+          cur.prices[k] = Math.round(n);
+        }
       });
     }
     if (b.fruitStock && typeof b.fruitStock === "object") {
       Object.keys(b.fruitStock).forEach((k) => {
         const n = Number(b.fruitStock[k]);
-        const svc = L.catalogById[k];
+        const svc = L.serviceOf(tx, k);
         if (svc && svc.category === "fruit" && isFinite(n) && n >= 0 && n <= 100000) cur.fruitStock[k] = Math.round(n);
       });
     }
@@ -223,7 +229,7 @@ routerAdd("POST", "/ib/orders", (e) => {
 
   // Harga & nama layanan SELALU dihitung server (katalog + override admin); nilai dari klien diabaikan.
   const P = require(`${__hooks}/promo.js`);
-  const priced = P.priceLines(items, st);
+  const priced = P.priceLines(items, st, $app);
   if (priced.error) return L.err(e, 400, priced.error);
   const lines = priced.lines;
   const promoCode = P.normalizeCode(b.promo);

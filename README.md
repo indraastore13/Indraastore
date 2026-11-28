@@ -105,12 +105,15 @@ Route: `POST /ib/promo/check` (pembeli), `GET/POST /ib/promos`, `PATCH/DELETE /i
 `frontend/src/shared/components/IntroSplash.tsx` (+ `.css`): slide otomatis dengan teks muncul huruf demi huruf, tombol Lewati, otomatis dilewati
 bagi pengguna dengan pengaturan "kurangi gerakan". Isi slide dan durasi ada di bagian atas file. `ONCE_PER_SESSION = true` agar hanya tampil sekali per tab.
 
-## Daftar layanan / harga dasar berubah
-Edit `frontend/src/modules/services/data/services.ts`, lalu dari folder `backend`:
-```bash
-node scripts/gen-catalog.mjs ../frontend/src/modules/services/data/services.ts
-```
-Commit `backend/pb_hooks/catalog.js`, lalu perbarui VM seperti di atas.
+## Daftar layanan / harga
+Daftar layanan ada di tabel `services` (server) dan dikelola dari **panel admin, menu Layanan**: tambah, ubah nama/harga/kategori,
+sembunyikan, atau hapus, tanpa deploy. Stok buah dan buka/tutup toko tetap di menu Toko.
+- Migrasi `1760000013_services.js` mengisi tabel itu SEKALI dari `backend/pb_hooks/catalog.js` (harga override lama ikut terbawa).
+  Setelah itu `services.ts` dan `catalog.js` tidak memengaruhi server yang sudah berjalan. `services.ts` hanya cadangan tampilan
+  sebelum data dari server tiba.
+- Untuk mengganti data awal pada database BARU: edit `services.ts`, lalu dari folder `backend`
+  `node scripts/gen-catalog.mjs ../frontend/src/modules/services/data/services.ts`.
+- Layanan yang disembunyikan tidak tampil dan tidak bisa dipesan; layanan yang dihapus tidak mengubah pesanan lama.
 
 ## Catatan migrasi
 `backend/pb_migrations/` berisi `1760000000_indraa_init.js` (skema final), `1760000001_uploads_uid.js`, `1760000002_email_verification.js` (kode verifikasi), `1760000003_account_offers.js` (pengajuan jual akun), dan `1760000004_mail_promo.js` (antrean email, kode promo, field promo di pesanan). Di server ada migrasi lama

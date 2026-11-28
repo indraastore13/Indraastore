@@ -163,7 +163,7 @@ Daftar dan login, tambah layanan ke keranjang lalu checkout, lihat Pesanan Saya,
 
 ## Perawatan
 
-- Mengubah daftar layanan atau harga dasar di `services.ts`: dari folder `indraa-pocketbase` jalankan `node scripts/gen-catalog.mjs ../indraa-store/src/modules/services/data/services.ts`, salin `pb_hooks/catalog.js` ke `/opt/pocketbase-joki/pb_hooks/` di VM, lalu `sudo systemctl restart pocketbase-joki`. Harga yang diubah lewat panel admin toko tidak perlu langkah ini.
+- Daftar layanan dan harga: kelola dari panel admin, menu **Layanan** (tambah, ubah, sembunyikan, hapus). Tidak perlu mengedit `services.ts` atau deploy.
 - Token login berlaku 7 hari. Logout hanya membuang token di browser; untuk memaksa semua perangkat keluar, ganti password akun itu.
 - Mengubah alamat frontend: `sudo systemctl edit pocketbase-joki`, ubah `--origins`, lalu restart service.
 

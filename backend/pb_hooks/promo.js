@@ -30,17 +30,18 @@ function parseQty(v) {
   return isFinite(v) && Math.floor(v) === v && v >= 1 ? v : 0;
 }
 
-// items = [{serviceId, qty}], st = settingsOut(). Mengembalikan { lines: [{svc, qty, unit, price}] } atau { error }.
-// Harga TIDAK pernah diambil dari klien: price = harga satuan (katalog + override admin) x jumlah, dihitung di sini.
-function priceLines(items, st) {
+// items = [{serviceId, qty}], st = settingsOut(), app = $app. Mengembalikan { lines: [{svc, qty, unit, price}] } atau { error }.
+// Harga TIDAK pernah diambil dari klien: price = harga satuan layanan di tabel `services` x jumlah, dihitung di sini.
+function priceLines(items, st, app) {
   const lines = [];
   const seen = {};
   for (let i = 0; i < items.length; i++) {
-    const id = String(Number(items[i] && items[i].serviceId));
-    const svc = L.catalogById[id];
+    const svc = L.serviceOf(app, items[i] && items[i].serviceId);
     if (!svc) return { error: "Layanan tidak dikenal." };
+    const id = String(svc.id);
     if (seen[id]) continue;
     seen[id] = true;
+    if (!svc.active) return { error: svc.name + " sedang tidak tersedia." };
     const qty = parseQty(items[i] && items[i].qty);
     if (qty === 0) return { error: "Jumlah tidak valid." };
     if (qty > 1 && NO_QTY_CATEGORIES[svc.category]) return { error: svc.name + " hanya bisa dipesan 1x." };
@@ -51,7 +52,7 @@ function priceLines(items, st) {
     if (svc.category === "fruit" && st.fruitStock[id] !== undefined && qty > st.fruitStock[id]) {
       return { error: "Stok " + svc.name + " tinggal " + st.fruitStock[id] + "." };
     }
-    const unit = st.prices[id] !== undefined ? st.prices[id] : svc.price;
+    const unit = svc.price;
     lines.push({ svc: svc, qty: qty, unit: unit, price: unit * qty });
   }
   return { lines: lines };

@@ -1,5 +1,5 @@
 import { fmtShort } from '@/core/lib/format';
-import { SERVICES } from '@/modules/services/data/services';
+import { useApp } from '@/core/context';
 import Icon, { type IconName } from '@/shared/components/Icons';
 import NavLink from '@/shared/components/NavLink';
 import type { Page } from '@/core/types';
@@ -12,12 +12,12 @@ const CARDS: { icon: IconName; name: string; cats?: string[]; page: Page }[] = [
   { icon: 'user', name: 'Akun', page: 'accounts' },
 ];
 
-const minPrice = (cats: string[]) => {
-  const p = SERVICES.filter(s => cats.includes(s.category)).map(s => s.price);
-  return p.length ? Math.min(...p) : 0;
-};
-
 export default function Highlights() {
+  const { services } = useApp();
+  const minPrice = (cats: string[]) => {
+    const p = services.filter(s => cats.includes(s.category)).map(s => s.price);
+    return p.length ? Math.min(...p) : 0;
+  };
   return (
     <div className="section">
       <h2 className="section-title">Layanan populer</h2>

@@ -14,7 +14,7 @@ routerAdd("POST", "/ib/promo/check", (e) => {
   const items = Array.isArray(b.items) ? b.items : [];
   if (items.length < 1 || items.length > 30) return L.err(e, 400, "Keranjang kosong atau terlalu banyak item.");
 
-  const priced = P.priceLines(items, L.settingsOut(L.settingsRecord($app)));
+  const priced = P.priceLines(items, L.settingsOut(L.settingsRecord($app)), $app);
   if (priced.error) return L.err(e, 400, priced.error);
   const subtotal = P.subtotalOf(priced.lines);
 
