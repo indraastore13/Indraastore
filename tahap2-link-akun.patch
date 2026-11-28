@@ -1,0 +1,228 @@
+diff -ruN a/frontend/src/app/App.tsx b/frontend/src/app/App.tsx
+--- a/frontend/src/app/App.tsx	2026-11-26 08:31:25.334461683 +0000
++++ b/frontend/src/app/App.tsx	2026-11-26 08:31:25.342508069 +0000
+@@ -1,8 +1,8 @@
+-import { useCallback, useEffect, useState } from 'react';
++import { useCallback, useEffect, useRef, useState } from 'react';
+ import { AppCtx } from '@/core/context';
+ import { installReveal } from '@/core/lib/reveal';
+ import { clearReturnTo, rememberReturnTo } from '@/core/lib/returnTo';
+-import { PATHS, pageFromPath } from '@/core/lib/routes';
++import { PATHS, accountIdFromPath, accountPath, pageFromPath } from '@/core/lib/routes';
+ import { initPush, isNative, registerPush } from '@/core/native/push';
+ import { applySeo } from '@/core/lib/seo';
+ import type { Page } from '@/core/types';
+@@ -23,15 +23,34 @@
+ export default function App() {
+   // Alamat (/layanan, /akun, ...) mengikuti halaman: dibaca saat dibuka, diperbarui saat pindah, dan tombol Kembali browser berfungsi.
+   const [page, setPageState] = useState<Page>(() => pageFromPath(window.location.pathname));
++  // Detail akun punya alamat sendiri (/akun/<id>) tetapi tetap tampil sebagai dialog di atas daftar akun.
++  const [accountId, setAccountId] = useState<string | null>(() => accountIdFromPath(window.location.pathname));
++  // true bila entri /akun/<id> di riwayat dibuat oleh aplikasi (klik kartu), bukan dari link langsung: menutup detail = mundur satu langkah.
++  const accountPushed = useRef(false);
+   const setPage = useCallback((p: Page) => {
+     // Menuju halaman Masuk: ingat halaman asal agar setelah login pengguna kembali ke sana, bukan ke Beranda.
+     if (p === 'auth') { const from = pageFromPath(window.location.pathname); if (from !== 'auth') rememberReturnTo(from); }
+     else clearReturnTo();
+     setPageState(p);
++    setAccountId(null);
++    accountPushed.current = false;
+     if (window.location.pathname !== PATHS[p]) window.history.pushState(null, '', PATHS[p]);
+   }, []);
++  const openAccount = useCallback((id: string) => {
++    const path = accountPath(id);
++    if (window.location.pathname !== path) { window.history.pushState(null, '', path); accountPushed.current = true; }
++    setPageState('accounts');
++    setAccountId(id);
++  }, []);
++  const closeAccount = useCallback((replace = false) => {
++    setAccountId(null);
++    if (!accountIdFromPath(window.location.pathname)) return;
++    if (!replace && accountPushed.current) window.history.back(); // popstate memperbarui halaman
++    else window.history.replaceState(null, '', PATHS.accounts);
++    accountPushed.current = false;
++  }, []);
+   useEffect(() => {
+-    const onPop = () => setPageState(pageFromPath(window.location.pathname));
++    const onPop = () => { setPageState(pageFromPath(window.location.pathname)); setAccountId(accountIdFromPath(window.location.pathname)); };
+     window.addEventListener('popstate', onPop);
+     return () => window.removeEventListener('popstate', onPop);
+   }, []);
+@@ -73,7 +92,7 @@
+   useEffect(() => { applySeo(view); }, [view]);
+ 
+   return (
+-    <AppCtx.Provider value={{ user, isAdmin, settings, services, navigate: setPage, notify, reloadSettings }}>
++    <AppCtx.Provider value={{ user, isAdmin, settings, services, navigate: setPage, notify, reloadSettings, accountId, openAccount, closeAccount }}>
+       <IntroSplash />
+       <Notification {...notice} />
+       <ConfirmHost />
+diff -ruN a/frontend/src/core/context.tsx b/frontend/src/core/context.tsx
+--- a/frontend/src/core/context.tsx	2026-11-26 08:31:25.335146175 +0000
++++ b/frontend/src/core/context.tsx	2026-11-26 08:31:25.342687022 +0000
+@@ -12,6 +12,11 @@
+   navigate: (p: Page) => void;
+   notify: (msg: string, type?: NoticeType) => void;
+   reloadSettings: () => Promise<void>;
++  /** id akun yang sedang dibuka lewat alamat /akun/<id>, atau null. */
++  accountId: string | null;
++  openAccount: (id: string) => void;
++  /** replace = true: ganti alamat tanpa menambah/mengurangi riwayat browser (dipakai saat pindah ke WhatsApp). */
++  closeAccount: (replace?: boolean) => void;
+ }
+ export const AppCtx = createContext<Ctx>(null as unknown as Ctx);
+ export const useApp = () => useContext(AppCtx);
+diff -ruN a/frontend/src/core/lib/routes.ts b/frontend/src/core/lib/routes.ts
+--- a/frontend/src/core/lib/routes.ts	2026-11-26 08:31:25.335537895 +0000
++++ b/frontend/src/core/lib/routes.ts	2026-11-26 08:31:25.342793233 +0000
+@@ -9,7 +9,13 @@
+ 
+ const BY_PATH = new Map<string, Page>(Object.entries(PATHS).map(([page, path]) => [path, page as Page]));
+ 
++// Alamat satu akun: /akun/<id>. Halamannya tetap daftar akun; detail akun dibuka sebagai dialog di atasnya.
++const ACCOUNT_PATH = /^\/akun\/([A-Za-z0-9_-]{1,64})\/?$/;
++export const accountIdFromPath = (pathname: string): string | null => ACCOUNT_PATH.exec(pathname)?.[1] ?? null;
++export const accountPath = (id: string): string => `${PATHS.accounts}/${id}`;
++
+ export const pageFromPath = (pathname: string): Page => {
++  if (ACCOUNT_PATH.test(pathname)) return 'accounts';
+   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+   return BY_PATH.get(clean.toLowerCase()) ?? 'home';
+ };
+diff -ruN a/frontend/src/core/lib/share.ts b/frontend/src/core/lib/share.ts
+--- a/frontend/src/core/lib/share.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/frontend/src/core/lib/share.ts	2026-11-26 08:31:25.342812775 +0000
+@@ -0,0 +1,33 @@
++import { SITE_URL } from '@/core/config';
++import { accountPath } from '@/core/lib/routes';
++
++// Alamat publik satu akun. Memakai SITE_URL (bukan location.origin) supaya link yang dibagikan dari aplikasi Android
++// tetap alamat website, bukan alamat internal aplikasi.
++export const accountShareUrl = (id: string): string => SITE_URL + accountPath(id);
++
++// Menyalin teks ke clipboard. Mencoba API modern dulu, lalu cara lama untuk browser/WebView yang menolaknya.
++export async function copyText(text: string): Promise<boolean> {
++  try { await navigator.clipboard.writeText(text); return true; } catch { /* lanjut ke cara lama */ }
++  try {
++    const ta = document.createElement('textarea');
++    ta.value = text;
++    ta.setAttribute('readonly', '');
++    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
++    document.body.appendChild(ta);
++    ta.select();
++    const ok = document.execCommand('copy');
++    ta.remove();
++    return ok;
++  } catch { return false; }
++}
++
++export type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed';
++
++// Membuka lembar bagikan bawaan perangkat bila ada (HP). Bila tidak ada, link disalin ke clipboard.
++export async function shareLink(data: { title: string; text: string; url: string }): Promise<ShareResult> {
++  if (typeof navigator.share === 'function') {
++    try { await navigator.share(data); return 'shared'; }
++    catch (e) { if ((e as DOMException).name === 'AbortError') return 'cancelled'; /* gagal selain dibatalkan: coba salin */ }
++  }
++  return (await copyText(data.url)) ? 'copied' : 'failed';
++}
+diff -ruN a/frontend/src/modules/accounts/AccountsPage.tsx b/frontend/src/modules/accounts/AccountsPage.tsx
+--- a/frontend/src/modules/accounts/AccountsPage.tsx	2026-11-26 08:31:25.335892828 +0000
++++ b/frontend/src/modules/accounts/AccountsPage.tsx	2026-11-26 08:31:25.342916445 +0000
+@@ -1,8 +1,9 @@
+-import { useMemo, useState } from 'react';
++import { useEffect, useMemo, useState } from 'react';
+ import { useApp } from '@/core/context';
+ import { usePoll } from '@/core/hooks/usePoll';
+ import { byNewest, csv, fmt } from '@/core/lib/format';
+ import { waDisplay, waUrl } from '@/core/lib/contact';
++import { accountShareUrl, shareLink } from '@/core/lib/share';
+ import Modal from '@/shared/components/Modal';
+ import SkeletonCards from '@/shared/components/Skeleton';
+ import { accountsApi } from './api';
+@@ -23,18 +24,26 @@
+ ];
+ 
+ export default function AccountsPage() {
+-  const { user, navigate, notify } = useApp();
++  const { user, navigate, notify, accountId, openAccount, closeAccount } = useApp();
+   const { data, error, loaded, reload } = usePoll(accountsApi.list, [] as Account[], []);
+   const loadFailed = loaded && !!error && data.length === 0; // gagal memuat dan belum ada data lama untuk ditampilkan
+   const [q, setQ] = useState('');
+   const [sort, setSort] = useState<(typeof SORTS)[number][0]>('newest');
+-  const [sel, setSel] = useState<Account | null>(null);
++  const sel = accountId ? data.find(a => a.id === accountId) ?? null : null; // akun yang dibuka lewat alamat /akun/<id>
+   const [price, setPrice] = useState<RangeKey>('all');
+   const [lvl, setLvl] = useState<RangeKey>('all');
+   const [onlyAvail, setOnlyAvail] = useState(false);
+   const filtersOn = price !== 'all' || lvl !== 'all' || onlyAvail;
+   const resetFilters = () => { setPrice('all'); setLvl('all'); setOnlyAvail(false); };
+ 
++  // Link ke akun yang sudah tidak ada (terjual lalu dihapus, atau alamat salah): beri tahu, lalu kembali ke daftar.
++  useEffect(() => {
++    if (accountId && loaded && !loadFailed && !data.some(a => a.id === accountId)) {
++      notify('Akun tidak ditemukan. Mungkin sudah terjual dan dihapus dari daftar.', 'error');
++      closeAccount(true);
++    }
++  }, [accountId, loaded, loadFailed, data, notify, closeAccount]);
++
+   const list = useMemo(() => {
+     const s = q.toLowerCase();
+     const inPrice = PRICE_FILTERS.find(x => x[0] === price)![2];
+@@ -54,7 +63,13 @@
+       catch { notify('Akun ini baru saja direservasi atau terjual. Silakan pilih akun lain.', 'error'); void reload(); return; }
+     }
+     window.location.href = waUrl(`Halo Indraa Store, saya tertarik membeli akun:\n\n${a.nama}\nLevel: ${a.level}\nHarga: ${fmt(a.harga)}\n\nApakah masih tersedia?`);
+-    setSel(null); void reload();
++    closeAccount(true); void reload();
++  };
++
++  const share = async (a: Account) => {
++    const r = await shareLink({ title: `${a.nama} | Indraa Store`, text: `${a.nama}, Level ${a.level || '—'}, ${fmt(a.harga)}`, url: accountShareUrl(a.id) });
++    if (r === 'copied') notify('Link akun disalin.');
++    else if (r === 'failed') notify('Gagal membagikan link. Salin alamat dari kolom alamat browser.', 'error');
+   };
+ 
+   const st = sel ? effectiveAccStatus(sel) : 'tersedia';
+@@ -95,7 +110,7 @@
+           const img = csv(a.foto)[0];
+           const tags = [...csv(a.gamepass).slice(0, 2), ...csv(a.permanent).slice(0, 2)].slice(0, 4);
+           return (
+-            <div className="acc-card" key={a.id} onClick={() => setSel(a)}>
++            <div className="acc-card" key={a.id} onClick={() => openAccount(a.id)}>
+               <div className="acc-card-img-wrap">
+                 {img ? <img className="acc-card-img" src={img} alt={a.nama} loading="lazy" onError={e => (e.currentTarget.style.display = 'none')} />
+                      : <div className="acc-card-img-placeholder">Tanpa Foto</div>}
+@@ -106,13 +121,13 @@
+                 <div className="acc-card-level">Level {a.level || '—'}</div>
+                 {tags.length > 0 && <div className="acc-card-tags">{tags.map(t => <span key={t} className="acc-tag">{t}</span>)}</div>}
+                 <div className="acc-card-price">{fmt(a.harga)}</div>
+-                <button className="acc-card-btn" disabled={d === 'terjual'} onClick={e => { e.stopPropagation(); setSel(a); }}>{d === 'terjual' ? 'Terjual' : 'Lihat Detail'}</button>
++                <button className="acc-card-btn" disabled={d === 'terjual'} onClick={e => { e.stopPropagation(); openAccount(a.id); }}>{d === 'terjual' ? 'Terjual' : 'Lihat Detail'}</button>
+               </div>
+             </div>
+           );
+         })}
+       </div>
+-      <Modal open={!!sel} onClose={() => setSel(null)} className="acc-detail-box" label={sel ? `Detail akun ${sel.nama}` : 'Detail akun'}>
++      <Modal open={!!sel} onClose={() => closeAccount()} className="acc-detail-box" label={sel ? `Detail akun ${sel.nama}` : 'Detail akun'}>
+         {sel && (
+           <>
+             {csv(sel.foto).length > 0 && <div className="acc-detail-gallery">{csv(sel.foto).map(f => <img key={f} src={f} alt="foto akun" onError={e => (e.currentTarget.style.display = 'none')} />)}</div>}
+@@ -121,6 +136,7 @@
+             </div>
+             <div className="acc-detail-name">{sel.nama}</div>
+             <div className="acc-detail-price">{fmt(sel.harga)}</div>
++            <button className="btn-link" style={{ marginBottom: '0.75rem' }} onClick={() => void share(sel)}>Bagikan link akun ini</button>
+             <DetailSection label="Level" value={`Level ${sel.level || '—'}`} cls="green-chip" />
+             <DetailSection label="Gamepass" value={sel.gamepass} cls="gold-chip" />
+             <DetailSection label="Buah Permanent" value={sel.permanent} cls="green-chip" />
+@@ -130,7 +146,7 @@
+             {sel.keterangan && <div className="acc-detail-section"><div className="acc-detail-label">Keterangan</div><div className="acc-detail-ket" style={{ whiteSpace: 'pre-line' }}>{sel.keterangan}</div></div>}
+             <div className="safe-note">Setelah menekan tombol beli, akun ditahan atas nama Anda selama 15 menit. Lanjutkan hanya lewat WhatsApp resmi toko ({waDisplay()}) dan jangan bagikan kode 6 digit yang dikirim ke email Anda.</div>
+             <div className="modal-btns">
+-              <button className="modal-btn modal-cancel" onClick={() => setSel(null)}>Tutup</button>
++              <button className="modal-btn modal-cancel" onClick={() => closeAccount()}>Tutup</button>
+               {st !== 'terjual' && <button className="modal-btn modal-confirm" disabled={byOthers} onClick={() => buy(sel)}>{byOthers ? 'Sedang Direservasi' : 'Hubungi untuk Beli'}</button>}
+             </div>
+           </>

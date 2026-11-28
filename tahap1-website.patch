@@ -1,0 +1,536 @@
+diff -ruN a/frontend/README.md b/frontend/README.md
+--- a/frontend/README.md	2026-11-25 23:28:38.381525724 +0000
++++ b/frontend/README.md	2026-11-25 23:28:38.387051817 +0000
+@@ -17,7 +17,7 @@
+         context.tsx  types.ts
+         api/                      http.ts (klien fetch), upload.ts (unggah gambar)
+         hooks/usePoll.ts          pemuatan ulang data berkala
+-        lib/                      format.ts, contact.ts, antiInspect.ts
++        lib/                      format.ts, contact.ts, returnTo.ts, scrollLock.ts
+       shared/components/          Modal, Navbar, Notification
+       modules/                    satu folder per modul/menu
+         auth/        AuthPage, api, types, validation
+diff -ruN a/frontend/src/app/App.tsx b/frontend/src/app/App.tsx
+--- a/frontend/src/app/App.tsx	2026-11-25 23:28:38.314107059 +0000
++++ b/frontend/src/app/App.tsx	2026-11-25 23:28:38.324649446 +0000
+@@ -1,7 +1,7 @@
+ import { useCallback, useEffect, useState } from 'react';
+ import { AppCtx } from '@/core/context';
+-import { installAntiInspect } from '@/core/lib/antiInspect';
+ import { installReveal } from '@/core/lib/reveal';
++import { clearReturnTo, rememberReturnTo } from '@/core/lib/returnTo';
+ import { PATHS, pageFromPath } from '@/core/lib/routes';
+ import { initPush, isNative, registerPush } from '@/core/native/push';
+ import { applySeo } from '@/core/lib/seo';
+@@ -24,6 +24,9 @@
+   // Alamat (/layanan, /akun, ...) mengikuti halaman: dibaca saat dibuka, diperbarui saat pindah, dan tombol Kembali browser berfungsi.
+   const [page, setPageState] = useState<Page>(() => pageFromPath(window.location.pathname));
+   const setPage = useCallback((p: Page) => {
++    // Menuju halaman Masuk: ingat halaman asal agar setelah login pengguna kembali ke sana, bukan ke Beranda.
++    if (p === 'auth') { const from = pageFromPath(window.location.pathname); if (from !== 'auth') rememberReturnTo(from); }
++    else clearReturnTo();
+     setPageState(p);
+     if (window.location.pathname !== PATHS[p]) window.history.pushState(null, '', PATHS[p]);
+   }, []);
+@@ -58,12 +61,13 @@
+     void registerPush().then(ok => { if (!ok) notify('Izinkan notifikasi di pengaturan HP agar info pesanan masuk.', 'error'); });
+   }, [user?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
+ 
+-  useEffect(() => installAntiInspect(), []);
+   useEffect(() => installReveal(), []);
+   useEffect(() => { window.scrollTo({ top: 0 }); }, [page]);
+ 
+-  const needsUser = (page === 'cart' || page === 'orders' || page === 'profile') && !user;
+-  const view: Page = page === 'admin' && !isAdmin ? 'home' : needsUser ? 'auth' : page;
++  const needsUser = (page === 'cart' || page === 'orders' || page === 'profile' || page === 'admin') && !user;
++  const view: Page = needsUser ? 'auth' : page === 'admin' && !isAdmin ? 'home' : page;
++  // Halaman pribadi dibuka langsung saat belum login (mis. /keranjang): ingat tujuannya untuk setelah login.
++  useEffect(() => { if (ready && needsUser) rememberReturnTo(page); }, [ready, needsUser, page]);
+   const checkingSession = !ready && (page === 'cart' || page === 'orders' || page === 'profile' || page === 'admin');
+ 
+   useEffect(() => { applySeo(view); }, [view]);
+@@ -79,7 +83,7 @@
+         onLogin={login} onRegister={register} onVerify={verifyEmail} onResend={resendCode} onForgot={forgotPassword} onReset={resetPassword} onUpdateProfile={updateProfile} onChangePassword={changePassword} onLogout={logout} onBackHome={() => setPage('home')} onOpenTesti={setTesti} onPhoto={setPhoto} />}
+       </div>
+       <TestiDetail t={testi} onClose={() => setTesti(null)} onPhoto={setPhoto} />
+-      <Modal open={!!photo} onClose={() => setPhoto(null)} className="modal-photo">
++      <Modal open={!!photo} onClose={() => setPhoto(null)} className="modal-photo" label="Foto testimoni">
+         {photo && <img src={photo.foto} alt={`Foto dari ${photo.nama}`} />}
+       </Modal>
+     </AppCtx.Provider>
+diff -ruN a/frontend/src/app/hooks/useAuth.ts b/frontend/src/app/hooks/useAuth.ts
+--- a/frontend/src/app/hooks/useAuth.ts	2026-11-25 23:28:38.314138244 +0000
++++ b/frontend/src/app/hooks/useAuth.ts	2026-11-25 23:28:38.324783963 +0000
+@@ -1,6 +1,7 @@
+ import { useEffect, useState } from 'react';
+ import { ApiError, getToken } from '@/core/api/http';
+ import type { NoticeType, Page } from '@/core/types';
++import { takeReturnTo } from '@/core/lib/returnTo';
+ import { unregisterPush } from '@/core/native/push';
+ import { authApi } from '@/modules/auth/api';
+ import { clearPending, savePending } from '@/modules/auth/pending';
+@@ -23,7 +24,7 @@
+ 
+   const login = async (email: string, password: string): Promise<LoginResult> => {
+     if (!email || !password) { notify('Email dan password wajib diisi.', 'error'); return 'error'; }
+-    try { const u = await authApi.login(email, password); clearPending(); setUser(u); navigate('home'); notify(`Selamat datang, ${u.username}.`); return 'ok'; }
++    try { const u = await authApi.login(email, password); clearPending(); setUser(u); navigate(takeReturnTo() ?? 'home'); notify(`Selamat datang, ${u.username}.`); return 'ok'; }
+     catch (e) {
+       fail('Gagal masuk: ', e);
+       return e instanceof ApiError && e.data.needsVerify === true ? 'unverified' : 'error';
+@@ -47,7 +48,7 @@
+     if (!/^\d{6}$/.test(code)) { notify('Masukkan kode 6 digit dari email.', 'error'); return false; }
+     try {
+       const u = await authApi.verifyEmail(email, code, ticket);
+-      clearPending(); setUser(u); navigate('home'); notify(`Email terverifikasi. Selamat datang, ${u.username}.`);
++      clearPending(); setUser(u); navigate(takeReturnTo() ?? 'home'); notify(`Email terverifikasi. Selamat datang, ${u.username}.`);
+       return true;
+     } catch (e) { fail('', e); return false; }
+   };
+diff -ruN a/frontend/src/core/lib/antiInspect.ts b/frontend/src/core/lib/antiInspect.ts
+--- a/frontend/src/core/lib/antiInspect.ts	2026-11-25 23:28:38.314344870 +0000
++++ b/frontend/src/core/lib/antiInspect.ts	1970-01-01 00:00:00.000000000 +0000
+@@ -1,19 +0,0 @@
+-// Pencegahan inspeksi sederhana (hanya desktop web, dimatikan dengan ?debug=1 atau di aplikasi native).
+-export function installAntiInspect(): () => void {
+-  const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+-  if (cap?.isNativePlatform?.()) return () => undefined;
+-  if (new URLSearchParams(location.search).get('debug') === '1' || window.innerWidth < 768) return () => undefined;
+-
+-  const THRESHOLD = 160;
+-  const timer = window.setInterval(() => {
+-    if (window.outerWidth - window.innerWidth > THRESHOLD || window.outerHeight - window.innerHeight > THRESHOLD) location.reload();
+-  }, 1000);
+-  const onMenu = (e: Event) => e.preventDefault();
+-  const onKey = (e: KeyboardEvent) => {
+-    const k = e.key.toUpperCase();
+-    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(k)) || (e.ctrlKey && k === 'U')) e.preventDefault();
+-  };
+-  document.addEventListener('contextmenu', onMenu);
+-  document.addEventListener('keydown', onKey);
+-  return () => { window.clearInterval(timer); document.removeEventListener('contextmenu', onMenu); document.removeEventListener('keydown', onKey); };
+-}
+diff -ruN a/frontend/src/core/lib/returnTo.ts b/frontend/src/core/lib/returnTo.ts
+--- a/frontend/src/core/lib/returnTo.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/frontend/src/core/lib/returnTo.ts	2026-11-25 23:28:38.325040030 +0000
+@@ -0,0 +1,29 @@
++import type { Page } from '@/core/types';
++import { PATHS } from '@/core/lib/routes';
++
++// Mengingat halaman yang sedang dituju saat pengguna dialihkan ke halaman Masuk, supaya setelah login
++// pengguna kembali ke sana (bukan selalu ke Beranda). Disimpan di sessionStorage dan kedaluwarsa dalam 30 menit.
++const KEY = 'indraa-return-to';
++const MAX_AGE_MS = 30 * 60 * 1000;
++
++export function rememberReturnTo(page: Page): void {
++  if (page === 'auth') return;
++  try { sessionStorage.setItem(KEY, JSON.stringify({ page, at: Date.now() })); } catch { /* penyimpanan tidak tersedia: abaikan */ }
++}
++
++export function clearReturnTo(): void {
++  try { sessionStorage.removeItem(KEY); } catch { /* abaikan */ }
++}
++
++// Mengambil sekaligus menghapus tujuan yang tersimpan. null bila tidak ada, sudah kedaluwarsa, atau tidak valid.
++export function takeReturnTo(): Page | null {
++  try {
++    const raw = sessionStorage.getItem(KEY);
++    sessionStorage.removeItem(KEY);
++    if (!raw) return null;
++    const v = JSON.parse(raw) as { page?: string; at?: number };
++    if (typeof v.page !== 'string' || typeof v.at !== 'number' || Date.now() - v.at > MAX_AGE_MS) return null;
++    if (v.page === 'auth' || !Object.prototype.hasOwnProperty.call(PATHS, v.page)) return null;
++    return v.page as Page;
++  } catch { return null; }
++}
+diff -ruN a/frontend/src/core/lib/scrollLock.ts b/frontend/src/core/lib/scrollLock.ts
+--- a/frontend/src/core/lib/scrollLock.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/frontend/src/core/lib/scrollLock.ts	2026-11-25 23:28:38.325047914 +0000
+@@ -0,0 +1,11 @@
++// Kunci scroll halaman dengan penghitung, supaya beberapa dialog yang terbuka bersamaan
++// (mis. Modal lalu ConfirmDialog di atasnya) tidak saling membuka kunci terlalu cepat.
++let count = 0;
++
++export function lockScroll(): void {
++  if (count++ === 0) document.body.classList.add('scroll-locked');
++}
++
++export function unlockScroll(): void {
++  if (count > 0 && --count === 0) document.body.classList.remove('scroll-locked');
++}
+diff -ruN a/frontend/src/modules/accounts/AccountsPage.tsx b/frontend/src/modules/accounts/AccountsPage.tsx
+--- a/frontend/src/modules/accounts/AccountsPage.tsx	2026-11-25 23:28:38.314650507 +0000
++++ b/frontend/src/modules/accounts/AccountsPage.tsx	2026-11-25 23:28:38.325118497 +0000
+@@ -24,7 +24,8 @@
+ 
+ export default function AccountsPage() {
+   const { user, navigate, notify } = useApp();
+-  const { data, loaded, reload } = usePoll(accountsApi.list, [] as Account[], []);
++  const { data, error, loaded, reload } = usePoll(accountsApi.list, [] as Account[], []);
++  const loadFailed = loaded && !!error && data.length === 0; // gagal memuat dan belum ada data lama untuk ditampilkan
+   const [q, setQ] = useState('');
+   const [sort, setSort] = useState<(typeof SORTS)[number][0]>('newest');
+   const [sel, setSel] = useState<Account | null>(null);
+@@ -82,7 +83,13 @@
+       </div>
+       <div className="acc-cards-grid">
+         {!loaded && <SkeletonCards kind="acc" count={6} />}
+-        {loaded && list.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>{q || filtersOn ? 'Akun tidak ditemukan.' : 'Belum ada akun yang dijual saat ini.'}</p></div>}
++        {loadFailed && (
++          <div className="empty-state" style={{ gridColumn: '1/-1' }} role="alert">
++            <p>Gagal memuat daftar akun. Periksa koneksi internet Anda lalu coba lagi.</p>
++            <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => void reload()}>Coba lagi</button>
++          </div>
++        )}
++        {loaded && !loadFailed && list.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>{q || filtersOn ? 'Akun tidak ditemukan.' : 'Belum ada akun yang dijual saat ini.'}</p></div>}
+         {list.map(a => {
+           const d = effectiveAccStatus(a);
+           const img = csv(a.foto)[0];
+@@ -105,7 +112,7 @@
+           );
+         })}
+       </div>
+-      <Modal open={!!sel} onClose={() => setSel(null)} className="acc-detail-box">
++      <Modal open={!!sel} onClose={() => setSel(null)} className="acc-detail-box" label={sel ? `Detail akun ${sel.nama}` : 'Detail akun'}>
+         {sel && (
+           <>
+             {csv(sel.foto).length > 0 && <div className="acc-detail-gallery">{csv(sel.foto).map(f => <img key={f} src={f} alt="foto akun" onError={e => (e.currentTarget.style.display = 'none')} />)}</div>}
+diff -ruN a/frontend/src/modules/admin/panels/OrdersPanel.tsx b/frontend/src/modules/admin/panels/OrdersPanel.tsx
+--- a/frontend/src/modules/admin/panels/OrdersPanel.tsx	2026-11-25 23:28:38.314818779 +0000
++++ b/frontend/src/modules/admin/panels/OrdersPanel.tsx	2026-11-25 23:28:38.325235882 +0000
+@@ -61,7 +61,7 @@
+                 <button className="action-btn action-del" onClick={() => del(o)}>Hapus</button>
+               </td></tr>))}</tbody></>}
+       </table></div>
+-      <Modal open={!!shown} onClose={() => setShown(null)}>
++      <Modal open={!!shown} onClose={() => setShown(null)} label="Data akun pesanan">
+         <div className="modal-title">Data akun ({shown?.orders.join(', ')})</div>
+         {shown && <>
+           {row('Username', shown.username)}
+diff -ruN a/frontend/src/modules/cart/CartPage.tsx b/frontend/src/modules/cart/CartPage.tsx
+--- a/frontend/src/modules/cart/CartPage.tsx	2026-11-25 23:28:38.315461146 +0000
++++ b/frontend/src/modules/cart/CartPage.tsx	2026-11-25 23:28:38.325411292 +0000
+@@ -125,7 +125,7 @@
+           <button className="btn-primary" style={{ width: '100%', padding: '1rem' }} onClick={open}>Pesan</button>
+         </>
+       )}
+-      <Modal open={confirm} onClose={() => !busy && setConfirm(false)}>
++      <Modal open={confirm} onClose={() => !busy && setConfirm(false)} label="Konfirmasi pesanan">
+         <div className="modal-title">Konfirmasi Pesanan</div>
+         {items.map(c => <div className="cart-summary-row" key={c.id}><span>{c.name}</span><span>{fmt(c.price)}</span></div>)}
+         {promo && <div className="cart-summary-row promo-row-saved"><span>Promo {promo.code}</span><span>−{fmt(promo.discount)}</span></div>}
+diff -ruN a/frontend/src/modules/home/components/Highlights.tsx b/frontend/src/modules/home/components/Highlights.tsx
+--- a/frontend/src/modules/home/components/Highlights.tsx	2026-11-25 23:28:38.315604117 +0000
++++ b/frontend/src/modules/home/components/Highlights.tsx	2026-11-25 23:28:38.325518202 +0000
+@@ -1,7 +1,7 @@
+-import { useApp } from '@/core/context';
+ import { fmtShort } from '@/core/lib/format';
+ import { SERVICES } from '@/modules/services/data/services';
+ import Icon, { type IconName } from '@/shared/components/Icons';
++import NavLink from '@/shared/components/NavLink';
+ import type { Page } from '@/core/types';
+ 
+ // Pintasan ke kelompok layanan. Harga "Mulai ..." dihitung dari katalog yang sama dengan halaman Layanan.
+@@ -18,7 +18,6 @@
+ };
+ 
+ export default function Highlights() {
+-  const { navigate } = useApp();
+   return (
+     <div className="section">
+       <h2 className="section-title">Layanan populer</h2>
+@@ -26,18 +25,18 @@
+         {CARDS.map(c => {
+           const min = c.cats ? minPrice(c.cats) : 0;
+           return (
+-            <button className="feat-card" key={c.name} onClick={() => navigate(c.page)}>
++            <NavLink page={c.page} className="feat-card" key={c.name}>
+               <span className="ic-tile sm"><Icon name={c.icon} size={22} /></span>
+               <span>
+                 <span className="feat-name">{c.name}</span>
+                 <span className="feat-sub">{min > 0 ? `Mulai ${fmtShort(min)}` : 'Lihat akun'}</span>
+               </span>
+               <span className="feat-arrow"><Icon name="arrow" size={18} /></span>
+-            </button>
++            </NavLink>
+           );
+         })}
+       </div>
+-      <div className="trust-more"><button className="btn-link" onClick={() => navigate('services')}>Lihat semua layanan</button></div>
++      <div className="trust-more"><NavLink page="services" className="btn-link">Lihat semua layanan</NavLink></div>
+     </div>
+   );
+ }
+diff -ruN a/frontend/src/modules/home/components/HomeFooter.tsx b/frontend/src/modules/home/components/HomeFooter.tsx
+--- a/frontend/src/modules/home/components/HomeFooter.tsx	2026-11-25 23:28:38.315614940 +0000
++++ b/frontend/src/modules/home/components/HomeFooter.tsx	2026-11-25 23:28:38.325525900 +0000
+@@ -1,17 +1,16 @@
+ import { SUPPORT_EMAIL } from '@/core/config';
+-import { useApp } from '@/core/context';
+ import Icon from '@/shared/components/Icons';
++import NavLink from '@/shared/components/NavLink';
+ 
+ export default function HomeFooter() {
+-  const { navigate } = useApp();
+   return (
+     <div className="footer">
+       <a className="footer-mail" href={`mailto:${SUPPORT_EMAIL}`}><Icon name="mail" size={16} />{SUPPORT_EMAIL}</a>
+       <div className="footer-links">
+-        <button className="btn-link" onClick={() => navigate('help')}>Bantuan</button>
+-        <button className="btn-link" onClick={() => navigate('sell')}>Jual Akun</button>
+-        <button className="btn-link" onClick={() => navigate('testimoni')}>Testimoni</button>
+-        <button className="btn-link" onClick={() => navigate('legal')}>Syarat dan Privasi</button>
++        <NavLink page="help" className="btn-link">Bantuan</NavLink>
++        <NavLink page="sell" className="btn-link">Jual Akun</NavLink>
++        <NavLink page="testimoni" className="btn-link">Testimoni</NavLink>
++        <NavLink page="legal" className="btn-link">Syarat dan Privasi</NavLink>
+       </div>
+       © {new Date().getFullYear()} Indraa Store
+     </div>
+diff -ruN a/frontend/src/modules/orders/OrdersPage.tsx b/frontend/src/modules/orders/OrdersPage.tsx
+--- a/frontend/src/modules/orders/OrdersPage.tsx	2026-11-25 23:28:38.315827670 +0000
++++ b/frontend/src/modules/orders/OrdersPage.tsx	2026-11-25 23:28:38.325720219 +0000
+@@ -76,7 +76,7 @@
+             <OrderStepper status={o.status} />
+           </div>
+         ))}
+-      <Modal open={!!credOrder} onClose={closeCreds}>
++      <Modal open={!!credOrder} onClose={closeCreds} label="Perbarui data akun">
+         <div className="modal-title">Perbarui data akun</div>
+         <p className="creds-note">Berlaku untuk semua pesanan dari checkout {credOrder?.code || ''}. Isi ulang semua kolom; data lama akan diganti.</p>
+         <CredsForm value={creds} onChange={setCreds} disabled={busy} />
+diff -ruN a/frontend/src/modules/testimoni/TestimoniPage.tsx b/frontend/src/modules/testimoni/TestimoniPage.tsx
+--- a/frontend/src/modules/testimoni/TestimoniPage.tsx	2026-11-25 23:28:38.316203002 +0000
++++ b/frontend/src/modules/testimoni/TestimoniPage.tsx	2026-11-25 23:28:38.325997935 +0000
+@@ -16,7 +16,8 @@
+ 
+ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
+   const { user, navigate, notify } = useApp();
+-  const { data, loaded, reload } = usePoll(() => testimoniApi.list(), [] as T[], []);
++  const { data, error, loaded, reload } = usePoll(() => testimoniApi.list(), [] as T[], []);
++  const loadFailed = loaded && !!error && data.length === 0; // gagal memuat dan belum ada data lama untuk ditampilkan
+   const [formOpen, setFormOpen] = useState(false);
+   const [f, setF] = useState(blank);
+   const [file, setFile] = useState<File | null>(null);
+@@ -77,11 +78,17 @@
+       </div>
+       <div className="testi-grid">
+         {!loaded && <SkeletonCards kind="testi" count={6} />}
+-        {loaded && data.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>Belum ada testimoni.</p></div>}
++        {loadFailed && (
++          <div className="empty-state" style={{ gridColumn: '1/-1' }} role="alert">
++            <p>Gagal memuat testimoni. Periksa koneksi internet Anda lalu coba lagi.</p>
++            <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => void reload()}>Coba lagi</button>
++          </div>
++        )}
++        {loaded && !loadFailed && data.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>Belum ada testimoni.</p></div>}
+         {byNewest(data).map(t => <TestiCard key={t.id} t={t} onOpen={onOpen} onPhoto={onPhoto} />)}
+       </div>
+ 
+-      <Modal open={formOpen} onClose={closeForm} className="testi-form-box">
++      <Modal open={formOpen} onClose={closeForm} className="testi-form-box" label="Tulis testimoni">
+         <div className="modal-title">Buat Testimoni</div>
+         <div className="form-group"><label className="form-label">Layanan</label>
+           <input className="form-input" maxLength={200} value={f.layanan} onChange={e => setF({ ...f, layanan: e.target.value })} placeholder="Contoh: Joki level" /></div>
+diff -ruN a/frontend/src/modules/testimoni/components/TestiDetail.tsx b/frontend/src/modules/testimoni/components/TestiDetail.tsx
+--- a/frontend/src/modules/testimoni/components/TestiDetail.tsx	2026-11-25 23:28:38.316194540 +0000
++++ b/frontend/src/modules/testimoni/components/TestiDetail.tsx	2026-11-25 23:28:38.325989730 +0000
+@@ -4,7 +4,7 @@
+ 
+ export default function TestiDetail({ t, onClose, onPhoto }: { t: T | null; onClose: () => void; onPhoto: (t: T) => void }) {
+   return (
+-    <Modal open={!!t} onClose={onClose} className="testi-detail-box">
++    <Modal open={!!t} onClose={onClose} className="testi-detail-box" label="Detail testimoni">
+       {t && (
+         <>
+           {t.foto && <img className="testi-detail-photo" src={t.foto} alt={`Foto dari ${t.nama}`} onClick={() => onPhoto(t)} onError={e => (e.currentTarget.style.display = 'none')} />}
+diff -ruN a/frontend/src/shared/components/ConfirmDialog.tsx b/frontend/src/shared/components/ConfirmDialog.tsx
+--- a/frontend/src/shared/components/ConfirmDialog.tsx	2026-11-25 23:28:38.316378323 +0000
++++ b/frontend/src/shared/components/ConfirmDialog.tsx	2026-11-25 23:28:38.326146572 +0000
+@@ -1,4 +1,5 @@
+ import { useCallback, useEffect, useRef, useState } from 'react';
++import { lockScroll, unlockScroll } from '@/core/lib/scrollLock';
+ 
+ export interface ConfirmOptions {
+   title?: string;
+@@ -48,7 +49,7 @@
+ 
+   useEffect(() => {
+     if (!p) return;
+-    document.body.classList.add('scroll-locked');
++    lockScroll();
+     (p.danger ? cancelRef : okRef).current?.focus();
+     const onKey = (e: KeyboardEvent) => {
+       if (e.key === 'Escape') { e.preventDefault(); finish(false); return; }
+@@ -61,7 +62,7 @@
+       else if (act !== a && act !== b) { e.preventDefault(); a.focus(); }
+     };
+     document.addEventListener('keydown', onKey);
+-    return () => { document.removeEventListener('keydown', onKey); document.body.classList.remove('scroll-locked'); opener.current?.focus(); };
++    return () => { document.removeEventListener('keydown', onKey); unlockScroll(); opener.current?.focus(); };
+   }, [p, finish]);
+ 
+   if (!p) return null;
+diff -ruN a/frontend/src/shared/components/Modal.tsx b/frontend/src/shared/components/Modal.tsx
+--- a/frontend/src/shared/components/Modal.tsx	2026-11-25 23:28:38.316347697 +0000
++++ b/frontend/src/shared/components/Modal.tsx	2026-11-25 23:28:38.326116565 +0000
+@@ -1,9 +1,52 @@
+-import type { ReactNode } from 'react';
++import { useEffect, useRef, type ReactNode } from 'react';
++import { lockScroll, unlockScroll } from '@/core/lib/scrollLock';
++
++const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
++
++// Dialog yang sedang terbuka, berurutan sesuai waktu dibuka. Esc dan Tab hanya ditangani dialog paling atas.
++const stack: symbol[] = [];
++
++interface Props { open: boolean; onClose: () => void; children: ReactNode; className?: string; label?: string }
++
++export default function Modal({ open, onClose, children, className = '', label }: Props) {
++  const boxRef = useRef<HTMLDivElement>(null);
++  const closeRef = useRef(onClose);
++  closeRef.current = onClose;
++
++  useEffect(() => {
++    if (!open) return;
++    const id = Symbol('modal');
++    stack.push(id);
++    const opener = document.activeElement as HTMLElement | null;
++    lockScroll();
++    boxRef.current?.focus(); // fokus ke kotak dialog (bukan input pertama) supaya keyboard HP tidak langsung muncul
++
++    const onKey = (e: KeyboardEvent) => {
++      if (stack[stack.length - 1] !== id) return;
++      if (document.querySelector('.cfm-overlay')) return; // dialog konfirmasi sedang terbuka: dia yang menangani Esc dan Tab
++      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); return; }
++      if (e.key !== 'Tab') return;
++      const box = boxRef.current;
++      if (!box) return;
++      const items = Array.from(box.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(el => el.offsetParent !== null);
++      if (items.length === 0) { e.preventDefault(); box.focus(); return; }
++      const first = items[0], last = items[items.length - 1], act = document.activeElement;
++      if (!box.contains(act) || (e.shiftKey && (act === first || act === box))) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
++      else if (!e.shiftKey && act === last) { e.preventDefault(); first.focus(); }
++    };
++    document.addEventListener('keydown', onKey);
++    return () => {
++      document.removeEventListener('keydown', onKey);
++      const i = stack.indexOf(id);
++      if (i >= 0) stack.splice(i, 1);
++      unlockScroll();
++      if (opener && document.contains(opener)) opener.focus(); // kembalikan fokus ke tombol pembuka
++    };
++  }, [open]);
+ 
+-export default function Modal({ open, onClose, children, className = '' }: { open: boolean; onClose: () => void; children: ReactNode; className?: string }) {
+   return (
+-    <div className={`modal-overlay ${open ? 'active' : ''}`} onClick={onClose}>
+-      <div className={`modal-box ${className}`} onClick={e => e.stopPropagation()}>{children}</div>
++    <div className={`modal-overlay ${open ? 'active' : ''}`} onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
++      <div ref={boxRef} className={`modal-box ${className}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>
+     </div>
+   );
+ }
+diff -ruN a/frontend/src/shared/components/NavLink.tsx b/frontend/src/shared/components/NavLink.tsx
+--- a/frontend/src/shared/components/NavLink.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/frontend/src/shared/components/NavLink.tsx	2026-11-25 23:28:38.326153924 +0000
+@@ -0,0 +1,17 @@
++import type { MouseEvent, ReactNode } from 'react';
++import { useApp } from '@/core/context';
++import { PATHS } from '@/core/lib/routes';
++import type { Page } from '@/core/types';
++
++// Tautan ke halaman internal: berupa <a href> sungguhan, jadi bisa dibuka di tab baru (klik tengah / Ctrl+klik),
++// disalin alamatnya, dan diikuti mesin pencari. Klik biasa tetap berpindah halaman tanpa muat ulang.
++export default function NavLink({ page, className, onNavigate, children }: { page: Page; className?: string; onNavigate?: () => void; children: ReactNode }) {
++  const { navigate } = useApp();
++  const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
++    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // biarkan browser yang menangani
++    e.preventDefault();
++    onNavigate?.();
++    navigate(page);
++  };
++  return <a href={PATHS[page]} className={className} onClick={onClick}>{children}</a>;
++}
+diff -ruN a/frontend/src/shared/components/Navbar.tsx b/frontend/src/shared/components/Navbar.tsx
+--- a/frontend/src/shared/components/Navbar.tsx	2026-11-25 23:28:38.316355486 +0000
++++ b/frontend/src/shared/components/Navbar.tsx	2026-11-25 23:28:38.326124001 +0000
+@@ -1,6 +1,7 @@
+ import { useEffect, useRef, useState } from 'react';
+ import { useApp } from '@/core/context';
+ import type { Page } from '@/core/types';
++import NavLink from './NavLink';
+ 
+ export default function Navbar({ cartCount, onLogout }: { cartCount: number; onLogout: () => void }) {
+   const { user, isAdmin, settings, navigate } = useApp();
+@@ -23,28 +24,29 @@
+   }, [acc]);
+   const go = (p: Page) => { setOpen(false); setAcc(false); navigate(p); };
+   const accLabel = isAdmin ? 'Admin' : (user?.username?.trim() || 'Profil');
+-  const btn = (p: Page, label: string) => <button className="nav-btn" onClick={() => go(p)}>{label}</button>;
++  const closeMenus = () => { setOpen(false); setAcc(false); };
++  const link = (p: Page, label: string) => <NavLink page={p} className="nav-btn" onNavigate={closeMenus}>{label}</NavLink>;
+ 
+   return (
+     <nav className={open ? 'drawer-active' : ''}>
+-      <div className="nav-logo" onClick={() => go('home')}>
++      <NavLink page="home" className="nav-logo" onNavigate={closeMenus}>
+         <img src="/logo-icon.png" alt="" />
+         <span className="nav-name">Indraa Store</span>
+         <span className={`store-badge ${settings.storeOpen ? 'store-open' : 'store-closed'}`}>{settings.storeOpen ? 'Buka' : 'Tutup'}</span>
+-      </div>
++      </NavLink>
+       <button className={`nav-hamburger ${open ? 'active' : ''}`} aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+         {open ? 'Tutup' : 'Menu'}
+       </button>
+       <div className={`nav-links ${open ? 'open' : ''}`}>
+-        {btn('home', 'Beranda')}
+-        {btn('services', 'Layanan')}
+-        {btn('accounts', 'Akun')}
+-        {btn('testimoni', 'Testimoni')}
+-        {user && btn('orders', 'Pesanan')}
++        {link('home', 'Beranda')}
++        {link('services', 'Layanan')}
++        {link('accounts', 'Akun')}
++        {link('testimoni', 'Testimoni')}
++        {user && link('orders', 'Pesanan')}
+         {user && (
+-          <button className="nav-btn cart-badge" onClick={() => go('cart')}>
++          <NavLink page="cart" className="nav-btn cart-badge" onNavigate={closeMenus}>
+             Keranjang <span key={bump} className={`cart-count${bump ? ' cart-bump' : ''}`}>{cartCount}</span>
+-          </button>
++          </NavLink>
+         )}
+         {user ? (
+           <div className="nav-account" ref={accRef}>
+@@ -55,10 +57,10 @@
+               {isAdmin && <button className="nav-menu-item" role="menuitem" onClick={() => go('admin')}>Panel Admin</button>}
+               <button className="nav-menu-item" role="menuitem" onClick={() => go('profile')}>Profil</button>
+               <div className="nav-menu-sep" />
+-              <button className="nav-menu-item danger" role="menuitem" onClick={() => { setOpen(false); setAcc(false); onLogout(); }}>Keluar</button>
++              <button className="nav-menu-item danger" role="menuitem" onClick={() => { closeMenus(); onLogout(); }}>Keluar</button>
+             </div>
+           </div>
+-        ) : <button className="nav-btn primary" onClick={() => go('auth')}>Masuk</button>}
++        ) : <NavLink page="auth" className="nav-btn primary" onNavigate={closeMenus}>Masuk</NavLink>}
+       </div>
+     </nav>
+   );
+diff -ruN a/frontend/src/styles/global.css b/frontend/src/styles/global.css
+--- a/frontend/src/styles/global.css	2026-11-25 23:28:38.316393884 +0000
++++ b/frontend/src/styles/global.css	2026-11-25 23:28:38.326168068 +0000
+@@ -2403,3 +2403,14 @@
+ @keyframes cfm-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+ @media (max-width: 480px) { .cfm-box { padding: 1.25rem; } }
+ @media (prefers-reduced-motion: reduce) { .cfm-overlay, .cfm-box { animation: none; } }
++
++
++/* --- Tautan navigasi (<a href>) memakai tampilan yang sama dengan tombol sebelumnya --- */
++:where(a.nav-btn) { display: inline-block; text-decoration: none; }
++a.nav-logo, a.feat-card { text-decoration: none; }
++.footer a.btn-link { color: var(--text3); text-decoration: underline; }
++.footer a.btn-link:hover { color: var(--cyan); }
++
++/* --- Dialog: kunci scroll berlaku di semua ukuran layar; kotak dialog boleh menerima fokus tanpa garis tepi --- */
++body.scroll-locked { overflow: hidden; }
++.modal-box:focus { outline: none; }

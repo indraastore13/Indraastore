@@ -22,9 +22,9 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
 
   const fail = (prefix: string, e: unknown) => notify(prefix + (e as Error).message, 'error');
 
-  const login = async (email: string, password: string): Promise<LoginResult> => {
+  const login = async (email: string, password: string, captcha?: string): Promise<LoginResult> => {
     if (!email || !password) { notify('Email dan password wajib diisi.', 'error'); return 'error'; }
-    try { const u = await authApi.login(email, password); clearPending(); setUser(u); navigate(takeReturnTo() ?? 'home'); notify(`Selamat datang, ${u.username}.`); return 'ok'; }
+    try { const u = await authApi.login(email, password, captcha); clearPending(); setUser(u); navigate(takeReturnTo() ?? 'home'); notify(`Selamat datang, ${u.username}.`); return 'ok'; }
     catch (e) {
       fail('Gagal masuk: ', e);
       return e instanceof ApiError && e.data.needsVerify === true ? 'unverified' : 'error';
@@ -62,9 +62,9 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
     }
   };
 
-  const forgotPassword = async (email: string): Promise<number | null> => {
+  const forgotPassword = async (email: string, captcha?: string): Promise<number | null> => {
     if (!email) { notify('Email wajib diisi.', 'error'); return null; }
-    try { const r = await authApi.forgotPassword(email); notify('Jika email terdaftar, kode reset password sudah dikirim.'); return r.wait; }
+    try { const r = await authApi.forgotPassword(email, captcha); notify('Jika email terdaftar, kode reset password sudah dikirim.'); return r.wait; }
     catch (e) { fail('', e); return null; }
   };
 

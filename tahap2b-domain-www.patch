@@ -1,0 +1,110 @@
+diff -ruN a/README.md b/README.md
+--- a/README.md	2026-11-26 09:51:01.511306419 +0000
++++ b/README.md	2026-11-26 09:51:01.512339167 +0000
+@@ -6,7 +6,7 @@
+ docs/       panduan awal
+ ```
+ 
+-Alamat: website `https://indraastore.my.id`, API `https://api.indraastore.my.id` (Cloudflare Tunnel ke VM).
++Alamat: website `https://www.indraastore.my.id`, API `https://api.indraastore.my.id` (Cloudflare Tunnel ke VM).
+ 
+ ## Aplikasi Android + notifikasi push
+ Lihat `docs/ANDROID-DAN-PUSH.md` (APK lewat Capacitor, push pesanan masuk lewat FCM).
+@@ -74,7 +74,7 @@
+ **SEO**: tiap halaman punya alamat sendiri (`/layanan`, `/akun`, `/testimoni`, `/bantuan`, `/jual-akun`; lihat `core/lib/routes.ts`) dengan judul, deskripsi, canonical, dan Open Graph sendiri (`core/lib/seo.ts`).
+ Halaman pribadi (masuk, keranjang, pesanan, profil, admin) diberi `noindex`. Ada `robots.txt`, `sitemap.xml`, data terstruktur (WebSite, Organization, FAQPage di halaman Bantuan).
+ Cloudflare Pages otomatis menyajikan `index.html` untuk alamat seperti `/layanan` selama tidak ada file `404.html` di folder `frontend/public`. Jangan menambahkan `404.html`.
+-Setelah deploy, daftarkan `https://indraastore.my.id/sitemap.xml` di Google Search Console. Catatan: isi halaman dirender oleh JavaScript, jadi indeks Google lebih lambat daripada situs statis. Hasilnya cukup untuk
++Setelah deploy, daftarkan `https://www.indraastore.my.id/sitemap.xml` di Google Search Console. Catatan: isi halaman dirender oleh JavaScript, jadi indeks Google lebih lambat daripada situs statis. Hasilnya cukup untuk
+ kata kunci merek dan halaman utama, tetapi tidak menyamai situs yang di-render di server.
+ 
+ ## Email notifikasi
+@@ -86,7 +86,7 @@
+ Email tidak dikirim langsung. Setiap email masuk ke koleksi `mail_queue`, lalu cron `indraa-mail-queue` mengirim maksimal 15 email per menit
+ dan mencoba ulang sampai 3 kali bila SMTP gagal. Email yang sudah terkirim dihapus dari antrean; yang gagal terus dibuang setelah 2 hari.
+ Syaratnya sama dengan kode verifikasi: SMTP di PocketBase dashboard > Settings > Mail settings harus aktif.
+-Opsional: set env `SITE_URL` (default `https://indraastore.my.id`) bila alamat website berubah; dipakai untuk tombol di dalam email.
++Opsional: set env `SITE_URL` (default `https://www.indraastore.my.id`) bila alamat website berubah; dipakai untuk tombol di dalam email.
+ Memeriksa antrean: dashboard PocketBase > koleksi `mail_queue` (kolom `lastError` berisi alasan bila gagal).
+ 
+ ## Kode promo
+diff -ruN a/backend/pb_hooks/mailer.js b/backend/pb_hooks/mailer.js
+--- a/backend/pb_hooks/mailer.js	2026-11-26 09:51:01.515961647 +0000
++++ b/backend/pb_hooks/mailer.js	2026-11-26 09:51:01.516923468 +0000
+@@ -6,7 +6,7 @@
+ 
+ const MAX_ATTEMPTS = 3;
+ const MAX_QUEUE = 500;
+-const SITE_DEFAULT = "https://indraastore.my.id";
++const SITE_DEFAULT = "https://www.indraastore.my.id";
+ 
+ function esc(s) {
+   return String(s === undefined || s === null ? "" : s)
+diff -ruN a/frontend/index.html b/frontend/index.html
+--- a/frontend/index.html	2026-11-26 09:51:01.521735563 +0000
++++ b/frontend/index.html	2026-11-26 09:51:01.522980398 +0000
+@@ -8,19 +8,19 @@
+   <title>Indraa Store | Joki dan Jual Beli Akun Blox Fruits</title>
+   <meta name="description" content="Layanan joki Blox Fruits, jual beli buah, dan akun Blox Fruits dengan harga jelas. Pesan lewat website, konfirmasi lewat WhatsApp, status pesanan bisa dipantau.">
+   <meta name="robots" content="index, follow">
+-  <link rel="canonical" href="https://indraastore.my.id/">
++  <link rel="canonical" href="https://www.indraastore.my.id/">
+   <meta property="og:type" content="website">
+   <meta property="og:locale" content="id_ID">
+   <meta property="og:site_name" content="Indraa Store">
+   <meta property="og:title" content="Indraa Store | Joki dan Jual Beli Akun Blox Fruits">
+   <meta property="og:description" content="Layanan joki Blox Fruits, jual beli buah, dan akun Blox Fruits dengan harga jelas. Pesan lewat website, konfirmasi lewat WhatsApp.">
+-  <meta property="og:url" content="https://indraastore.my.id/">
+-  <meta property="og:image" content="https://indraastore.my.id/logo.png">
++  <meta property="og:url" content="https://www.indraastore.my.id/">
++  <meta property="og:image" content="https://www.indraastore.my.id/logo.png">
+   <meta name="twitter:card" content="summary">
+   <meta name="twitter:title" content="Indraa Store | Joki dan Jual Beli Akun Blox Fruits">
+   <meta name="twitter:description" content="Layanan joki Blox Fruits, jual beli buah, dan akun Blox Fruits dengan harga jelas.">
+-  <meta name="twitter:image" content="https://indraastore.my.id/logo.png">
+-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://indraastore.my.id/#website","url":"https://indraastore.my.id/","name":"Indraa Store","inLanguage":"id-ID"},{"@type":"Organization","@id":"https://indraastore.my.id/#org","name":"Indraa Store","url":"https://indraastore.my.id/","logo":"https://indraastore.my.id/logo.png","contactPoint":{"@type":"ContactPoint","contactType":"customer support","telephone":"+62895321940805","availableLanguage":"Indonesian"}}]}</script>
++  <meta name="twitter:image" content="https://www.indraastore.my.id/logo.png">
++  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.indraastore.my.id/#website","url":"https://www.indraastore.my.id/","name":"Indraa Store","inLanguage":"id-ID"},{"@type":"Organization","@id":"https://www.indraastore.my.id/#org","name":"Indraa Store","url":"https://www.indraastore.my.id/","logo":"https://www.indraastore.my.id/logo.png","contactPoint":{"@type":"ContactPoint","contactType":"customer support","telephone":"+62895321940805","availableLanguage":"Indonesian"}}]}</script>
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+diff -ruN a/frontend/public/robots.txt b/frontend/public/robots.txt
+--- a/frontend/public/robots.txt	2026-11-26 09:51:01.527962019 +0000
++++ b/frontend/public/robots.txt	2026-11-26 09:51:01.529202762 +0000
+@@ -6,4 +6,4 @@
+ Disallow: /pesanan
+ Disallow: /profil
+ 
+-Sitemap: https://indraastore.my.id/sitemap.xml
++Sitemap: https://www.indraastore.my.id/sitemap.xml
+diff -ruN a/frontend/public/sitemap.xml b/frontend/public/sitemap.xml
+--- a/frontend/public/sitemap.xml	2026-11-26 09:51:01.533840642 +0000
++++ b/frontend/public/sitemap.xml	2026-11-26 09:51:01.535059385 +0000
+@@ -1,10 +1,10 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+-  <url><loc>https://indraastore.my.id/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+-  <url><loc>https://indraastore.my.id/layanan</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+-  <url><loc>https://indraastore.my.id/akun</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
+-  <url><loc>https://indraastore.my.id/jual-akun</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+-  <url><loc>https://indraastore.my.id/testimoni</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+-  <url><loc>https://indraastore.my.id/bantuan</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+-  <url><loc>https://indraastore.my.id/syarat</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
++  <url><loc>https://www.indraastore.my.id/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
++  <url><loc>https://www.indraastore.my.id/layanan</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
++  <url><loc>https://www.indraastore.my.id/akun</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
++  <url><loc>https://www.indraastore.my.id/jual-akun</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
++  <url><loc>https://www.indraastore.my.id/testimoni</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
++  <url><loc>https://www.indraastore.my.id/bantuan</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
++  <url><loc>https://www.indraastore.my.id/syarat</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+ </urlset>
+diff -ruN a/frontend/src/core/config.ts b/frontend/src/core/config.ts
+--- a/frontend/src/core/config.ts	2026-11-26 09:51:01.540067722 +0000
++++ b/frontend/src/core/config.ts	2026-11-26 09:51:01.541278036 +0000
+@@ -17,5 +17,5 @@
+ export const SUPPORT_WA = '62895321940805';
+ 
+ // Alamat publik website (dipakai untuk SEO: canonical, sitemap, data terstruktur). Tanpa garis miring di akhir.
+-export const SITE_URL = 'https://indraastore.my.id';
++export const SITE_URL = 'https://www.indraastore.my.id';
+ export const SITE_NAME = 'Indraa Store';

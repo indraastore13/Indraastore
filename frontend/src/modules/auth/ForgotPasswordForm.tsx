@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import CodeInput from './CodeInput';
 import { useCountdown } from './useCountdown';
+import { TurnstileBox, turnstileWaiting, useTurnstile } from '@/shared/components/Turnstile';
 
 interface Props {
   initialEmail: string;
-  onRequest: (email: string) => Promise<number | null>;
+  onRequest: (email: string, captcha?: string) => Promise<number | null>;
   onReset: (email: string, code: string, password: string) => Promise<boolean>;
   onDone: (email: string) => void;  // password sudah diganti -> kembali ke Masuk
   onBack: () => void;
@@ -18,12 +19,16 @@ export default function ForgotPasswordForm({ initialEmail, onRequest, onReset, o
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [left, startCountdown] = useCountdown(0);
+  const captcha = useTurnstile();
 
   const run = async (fn: () => Promise<void>) => { setBusy(true); try { await fn(); } finally { setBusy(false); } };
 
+  // Setiap permintaan kode (termasuk "Kirim ulang") memakai token CAPTCHA baru, lalu token itu diganti.
   const request = () => run(async () => {
-    const wait = await onRequest(email.trim());
-    if (wait !== null) { startCountdown(wait); setStep('code'); }
+    try {
+      const wait = await onRequest(email.trim(), captcha.token ?? undefined);
+      if (wait !== null) { startCountdown(wait); setStep('code'); }
+    } finally { captcha.reset(); }
   });
   const reset = () => run(async () => {
     if (await onReset(email.trim(), code, password)) onDone(email.trim());
@@ -38,7 +43,10 @@ export default function ForgotPasswordForm({ initialEmail, onRequest, onReset, o
           <label className="form-label">Email</label>
           <input className="form-input" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="email@contoh.com" autoComplete="email" />
         </div>
-        <button className="form-submit" disabled={busy || !email.trim()} onClick={request}>{busy ? 'Memproses...' : 'Kirim kode'}</button>
+        <TurnstileBox ctl={captcha} />
+        <button className="form-submit" disabled={busy || !email.trim() || turnstileWaiting(captcha)} onClick={request}>
+          {busy ? 'Memproses...' : turnstileWaiting(captcha) && !captcha.failed ? 'Memeriksa keamanan...' : 'Kirim kode'}
+        </button>
         <div className="auth-step-actions"><button className="btn-link" disabled={busy} onClick={onBack}>← Kembali ke Masuk</button></div>
       </div>
     );
@@ -57,8 +65,9 @@ export default function ForgotPasswordForm({ initialEmail, onRequest, onReset, o
         <input className="form-input" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Minimal 8 karakter" autoComplete="new-password" />
       </div>
       <button className="form-submit" disabled={busy || code.length !== 6 || password.length < 8} onClick={reset}>{busy ? 'Memproses...' : 'Ganti password'}</button>
+      <TurnstileBox ctl={captcha} />
       <div className="auth-step-actions">
-        <button className="btn-link" disabled={busy || left > 0} onClick={request}>{left > 0 ? `Kirim ulang kode (${left} dtk)` : 'Kirim ulang kode'}</button>
+        <button className="btn-link" disabled={busy || left > 0 || turnstileWaiting(captcha)} onClick={request}>{left > 0 ? `Kirim ulang kode (${left} dtk)` : 'Kirim ulang kode'}</button>
         <button className="btn-link" disabled={busy} onClick={() => { setStep('email'); setCode(''); }}>Ganti email</button>
       </div>
     </div>

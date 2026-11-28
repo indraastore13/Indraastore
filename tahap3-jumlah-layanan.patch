@@ -1,0 +1,679 @@
+diff -ruN a/backend/pb_hooks/indraa.pb.js b/backend/pb_hooks/indraa.pb.js
+--- a/backend/pb_hooks/indraa.pb.js	2026-11-27 01:57:52.020928957 +0000
++++ b/backend/pb_hooks/indraa.pb.js	2026-11-27 01:57:52.033099488 +0000
+@@ -260,6 +260,7 @@
+         rec.set("user", u.getString("username"));
+         rec.set("uid", u.id);
+         rec.set("serviceId", ln.svc.id);
++        rec.set("qty", ln.qty);
+         rec.set("service", ln.svc.name);
+         rec.set("price", ln.price - discounts[i]);
+         rec.set("discount", discounts[i]);
+diff -ruN a/backend/pb_hooks/lib.js b/backend/pb_hooks/lib.js
+--- a/backend/pb_hooks/lib.js	2026-11-27 01:57:52.021023675 +0000
++++ b/backend/pb_hooks/lib.js	2026-11-27 01:57:52.033135590 +0000
+@@ -93,6 +93,7 @@
+     serviceId: r.getInt("serviceId"),
+     service: r.getString("service"),
+     price: r.getInt("price"),
++    qty: r.getInt("qty") || 1, // pesanan lama belum punya qty = 1
+     status: r.getString("status"),
+     date: r.getString("date"),
+     ingame: r.getString("ingame"),
+diff -ruN a/backend/pb_hooks/mailer.js b/backend/pb_hooks/mailer.js
+--- a/backend/pb_hooks/mailer.js	2026-11-27 01:57:52.021428261 +0000
++++ b/backend/pb_hooks/mailer.js	2026-11-27 01:57:52.034278602 +0000
+@@ -17,6 +17,9 @@
+   return String(s === undefined || s === null ? "" : s).replace(/[\r\n\t]+/g, " ").trim().slice(0, max || 200);
+ }
+ 
++// Nama layanan beserta jumlahnya bila lebih dari satu, mis. "Normal Raid 1X x3".
++function svcLabel(o) { return svcLabel(o) + (o.qty > 1 ? " x" + o.qty : ""); }
++
+ function rupiah(n) {
+   return "Rp " + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+ }
+@@ -94,7 +97,7 @@
+   const total = orders.reduce((s, o) => s + o.price, 0);
+   const discount = orders.reduce((s, o) => s + (o.discount || 0), 0);
+   const promo = orders.length && orders[0].promoCode ? orders[0].promoCode : "";
+-  const rows = orders.map((o) => [esc(o.service) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(o.code) + "</span>", esc(rupiah(o.price))]);
++  const rows = orders.map((o) => [esc(svcLabel(o)) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(o.code) + "</span>", esc(rupiah(o.price))]);
+   if (discount > 0) rows.push(['<span style="color:#1d7a46">Hemat' + (promo ? " (" + esc(promo) + ")" : "") + "</span>", '<span style="color:#1d7a46">-' + esc(rupiah(discount)) + "</span>"]);
+   rows.push(["<strong>Total</strong>", "<strong>" + esc(rupiah(total)) + "</strong>"]);
+   const html = layout(
+@@ -104,7 +107,7 @@
+     "Lihat pesanan", "/pesanan"
+   );
+   const text = "Pesanan diterima - Indraa Store\n\nHalo " + oneLine(username, 64) + ", pesanan Anda menunggu konfirmasi admin.\n\n" +
+-    orders.map((o) => "- " + o.service + " (" + o.code + "): " + rupiah(o.price)).join("\n") +
++    orders.map((o) => "- " + svcLabel(o) + " (" + o.code + "): " + rupiah(o.price)).join("\n") +
+     (discount > 0 ? "\nHemat" + (promo ? " (" + promo + ")" : "") + ": -" + rupiah(discount) : "") +
+     "\nTotal: " + rupiah(total) + "\n\nPantau status: " + siteUrl() + "/pesanan";
+   return { subject: "Pesanan diterima: " + codes, html: html, text: text };
+@@ -123,10 +126,10 @@
+   const html = layout(
+     c.title,
+     P("Halo " + esc(username) + ", " + esc(c.lead)),
+-    linesTable([[esc(order.service) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(order.code) + "</span>", esc(rupiah(order.price))]]) + extra,
++    linesTable([[esc(svcLabel(order)) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(order.code) + "</span>", esc(rupiah(order.price))]]) + extra,
+     status === "done" ? "Tulis testimoni" : "Lihat pesanan", status === "done" ? "/testimoni" : "/pesanan"
+   );
+-  const text = c.title + " - Indraa Store\n\nHalo " + oneLine(username, 64) + ", " + c.lead + "\n\n" + order.service + " (" + order.code + "): " + rupiah(order.price) + "\n\n" + siteUrl() + "/pesanan";
++  const text = c.title + " - Indraa Store\n\nHalo " + oneLine(username, 64) + ", " + c.lead + "\n\n" + svcLabel(order) + " (" + order.code + "): " + rupiah(order.price) + "\n\n" + siteUrl() + "/pesanan";
+   return { subject: c.title + ": " + order.code, html: html, text: text };
+ }
+ 
+@@ -177,7 +180,7 @@
+   const total = orders.reduce((s, o) => s + (Number(o.price) || 0), 0);
+   const discount = orders.reduce((s, o) => s + (Number(o.discount) || 0), 0);
+   const codes = orders.map((o) => o.code).join(", ");
+-  const rows = orders.map((o) => [esc(o.service) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(o.code) + "</span>", esc(rupiah(o.price))]);
++  const rows = orders.map((o) => [esc(svcLabel(o)) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(o.code) + "</span>", esc(rupiah(o.price))]);
+   if (discount > 0) rows.push(["Hemat" + (orders[0].promoCode ? " (" + esc(orders[0].promoCode) + ")" : ""), "-" + esc(rupiah(discount))]);
+   rows.push(["<strong>Total</strong>", "<strong>" + esc(rupiah(total)) + "</strong>"]);
+   const note = oneLine(orders[0].note, 300);
+@@ -188,7 +191,7 @@
+   if (note) info.push(["Catatan", esc(note)]);
+   info.push(["Data akun joki", hasCreds ? "Sudah diisi (dibuka lewat panel admin)" : "Tidak diperlukan"]);
+   const html = layout("Ada pesanan baru", P("Pesanan baru menunggu konfirmasi."), linesTable(rows) + linesTable(info), "Buka panel admin", "/admin");
+-  const text = "Ada pesanan baru - Indraa Store\n\n" + orders.map((o) => "- " + o.service + " (" + o.code + "): " + rupiah(o.price)).join("\n") +
++  const text = "Ada pesanan baru - Indraa Store\n\n" + orders.map((o) => "- " + svcLabel(o) + " (" + o.code + "): " + rupiah(o.price)).join("\n") +
+     "\nTotal: " + rupiah(total) + "\nPembeli: " + oneLine(buyer.username, 64) + (buyer.email ? " (" + oneLine(buyer.email, 120) + ")" : "") +
+     "\nUsername Roblox: " + oneLine(orders[0].ingame, 40) + "\nData akun joki: " + (hasCreds ? "sudah diisi" : "tidak diperlukan") + "\n\nPanel admin: " + siteUrl() + "/admin";
+   return { subject: "Pesanan baru " + codes + " · " + rupiah(total), html: html, text: text };
+@@ -196,8 +199,8 @@
+ 
+ function buildAdminCancel(buyer, order) {
+   const html = layout("Pesanan dibatalkan pembeli", P(esc(oneLine(buyer.username, 64)) + " membatalkan pesanannya."),
+-    linesTable([[esc(order.service) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(order.code) + "</span>", esc(rupiah(order.price))]]), "Buka panel admin", "/admin");
+-  const text = "Pesanan dibatalkan pembeli - Indraa Store\n\n" + oneLine(buyer.username, 64) + " membatalkan " + order.service + " (" + order.code + "): " + rupiah(order.price) + "\n\nPanel admin: " + siteUrl() + "/admin";
++    linesTable([[esc(svcLabel(order)) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(order.code) + "</span>", esc(rupiah(order.price))]]), "Buka panel admin", "/admin");
++  const text = "Pesanan dibatalkan pembeli - Indraa Store\n\n" + oneLine(buyer.username, 64) + " membatalkan " + svcLabel(order) + " (" + order.code + "): " + rupiah(order.price) + "\n\nPanel admin: " + siteUrl() + "/admin";
+   return { subject: "Pesanan dibatalkan: " + order.code, html: html, text: text };
+ }
+ 
+diff -ruN a/backend/pb_hooks/promo.js b/backend/pb_hooks/promo.js
+--- a/backend/pb_hooks/promo.js	2026-11-27 01:57:52.021325881 +0000
++++ b/backend/pb_hooks/promo.js	2026-11-27 01:57:52.033630382 +0000
+@@ -12,12 +12,25 @@
+ const CODE_RE = /^[A-Z0-9_-]{3,24}$/;
+ const MAX_MS = 4102444800000; // tahun 2100: batas kewajaran untuk tanggal mulai/berakhir
+ 
++// Layanan yang boleh dipesan lebih dari 1x dalam satu baris. HARUS sama dengan frontend/src/modules/services/data/qty.ts.
++const QTY_MAX = 99;
++const QTY_CATEGORIES = { raid: true, bossraid: true, material: true, currency: true, mastery: true };
++
+ function normalizeCode(v) {
+   return String(v === undefined || v === null ? "" : v).trim().toUpperCase().replace(/\s+/g, "");
+ }
+ 
+ // ---------- harga keranjang ----------
+-// items = [{serviceId}], st = settingsOut(). Mengembalikan { lines: [{svc, price}] } atau { error }.
++// Jumlah per layanan. Tidak dikirim = 1. Hanya menerima angka bulat >= 1 (atau teks berisi 1-3 digit); selain itu 0 = tidak valid.
++function parseQty(v) {
++  if (v === undefined || v === null || v === "") return 1;
++  if (typeof v === "string") return /^[0-9]{1,3}$/.test(v) && Number(v) >= 1 ? Number(v) : 0;
++  if (typeof v !== "number") return 0;
++  return isFinite(v) && Math.floor(v) === v && v >= 1 ? v : 0;
++}
++
++// items = [{serviceId, qty}], st = settingsOut(). Mengembalikan { lines: [{svc, qty, unit, price}] } atau { error }.
++// Harga TIDAK pernah diambil dari klien: price = harga satuan (katalog + override admin) x jumlah, dihitung di sini.
+ function priceLines(items, st) {
+   const lines = [];
+   const seen = {};
+@@ -27,10 +40,15 @@
+     if (!svc) return { error: "Layanan tidak dikenal." };
+     if (seen[id]) continue;
+     seen[id] = true;
++    const qty = parseQty(items[i] && items[i].qty);
++    if (qty === 0) return { error: "Jumlah tidak valid." };
++    if (qty > 1 && !QTY_CATEGORIES[svc.category]) return { error: svc.name + " hanya bisa dipesan 1x." };
++    if (qty > QTY_MAX) return { error: "Jumlah maksimal " + QTY_MAX + " per layanan." };
+     if (svc.category === "fruit" && st.fruitStock[id] !== undefined && st.fruitStock[id] <= 0) {
+       return { error: "Stok " + svc.name + " sedang habis." };
+     }
+-    lines.push({ svc: svc, price: st.prices[id] !== undefined ? st.prices[id] : svc.price });
++    const unit = st.prices[id] !== undefined ? st.prices[id] : svc.price;
++    lines.push({ svc: svc, qty: qty, unit: unit, price: unit * qty });
+   }
+   return { lines: lines };
+ }
+diff -ruN a/backend/pb_hooks/push.js b/backend/pb_hooks/push.js
+--- a/backend/pb_hooks/push.js	2026-11-27 01:57:52.021480121 +0000
++++ b/backend/pb_hooks/push.js	2026-11-27 01:57:52.033836749 +0000
+@@ -13,6 +13,9 @@
+ function ready() { return secret().length >= 32; }
+ 
+ function one(s, max) { return String(s === undefined || s === null ? "" : s).replace(/\s+/g, " ").trim().slice(0, max); }
++// Nama layanan beserta jumlahnya bila lebih dari satu, mis. "Normal Raid 1X x3".
++function svcLabel(o) { return o.service + (o.qty > 1 ? " x" + o.qty : ""); }
++
+ function rupiah(n) { return "Rp " + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+ 
+ function tokensOf(app, uids) {
+@@ -70,18 +73,18 @@
+   const first = orders[0];
+   const title = orders.length === 1 ? "Pesanan baru · " + first.code : orders.length + " pesanan baru";
+   const body = orders.length === 1
+-    ? one(buyerName, 32) + ": " + one(first.service, 80) + " · " + rupiah(total)
++    ? one(buyerName, 32) + ": " + one(svcLabel(first), 80) + " · " + rupiah(total)
+     : one(buyerName, 32) + " · " + orders.length + " layanan · " + rupiah(total);
+   toAdmins(app, title, body, { type: "order_new", route: "/admin", code: first.code });
+ }
+ 
+ function orderCancelledByBuyer(app, buyerName, order) {
+-  toAdmins(app, "Pesanan dibatalkan · " + order.code, one(buyerName, 32) + " membatalkan " + one(order.service, 80), { type: "order_cancel", route: "/admin", code: order.code });
++  toAdmins(app, "Pesanan dibatalkan · " + order.code, one(buyerName, 32) + " membatalkan " + one(svcLabel(order), 80), { type: "order_cancel", route: "/admin", code: order.code });
+ }
+ 
+ const STATUS_TITLE = { process: "Pesanan sedang diproses", done: "Pesanan selesai", cancel: "Pesanan dibatalkan", pending: "Pesanan menunggu" };
+ function orderStatus(app, uid, order, status) {
+-  toUser(app, uid, STATUS_TITLE[status] || "Status pesanan berubah", one(order.service, 80) + " (" + order.code + ")", { type: "order_status", route: "/pesanan", code: order.code, status: status });
++  toUser(app, uid, STATUS_TITLE[status] || "Status pesanan berubah", one(svcLabel(order), 80) + " (" + order.code + ")", { type: "order_status", route: "/pesanan", code: order.code, status: status });
+ }
+ 
+ function offerCreated(app, buyerName, offer) {
+diff -ruN a/backend/pb_migrations/1760000011_order_qty.js b/backend/pb_migrations/1760000011_order_qty.js
+--- a/backend/pb_migrations/1760000011_order_qty.js	1970-01-01 00:00:00.000000000 +0000
++++ b/backend/pb_migrations/1760000011_order_qty.js	2026-11-27 01:57:52.034931873 +0000
+@@ -0,0 +1,18 @@
++/// <reference path="../pb_data/types.d.ts" />
++// Jumlah per baris pesanan (field `qty`). Pesanan lama tidak punya nilai ini dan dianggap 1.
++// `price` di pesanan tetap berarti total yang dibayar untuk baris itu (harga satuan x jumlah, setelah promo).
++// Batas jumlah dijaga di pb_hooks/promo.js (bukan di field) supaya pesanan lama yang kosong tetap bisa disimpan ulang.
++// Aman dijalankan ulang: bagian yang sudah ada dilewati.
++migrate((app) => {
++  const orders = app.findCollectionByNameOrId("orders");
++  if (!orders.fields.getByName("qty")) {
++    orders.fields.add(new NumberField({ name: "qty", onlyInt: true }));
++    app.save(orders);
++  }
++}, (app) => {
++  try {
++    const orders = app.findCollectionByNameOrId("orders");
++    const f = orders.fields.getByName("qty");
++    if (f) { orders.fields.removeById(f.id); app.save(orders); }
++  } catch (_) { /* abaikan */ }
++});
+diff -ruN a/frontend/src/app/App.tsx b/frontend/src/app/App.tsx
+--- a/frontend/src/app/App.tsx	2026-11-27 01:57:52.024220269 +0000
++++ b/frontend/src/app/App.tsx	2026-11-27 01:57:52.036172889 +0000
+@@ -64,12 +64,12 @@
+   const checkout = useCheckout({ items: cart.items, settings, notify, navigate: setPage, clear: cart.clear });
+ 
+   // "Pesan lagi" di riwayat pesanan: masukkan layanan yang sama ke keranjang (harga terbaru), lalu buka keranjang.
+-  const reorder = (serviceId: number) => {
++  const reorder = (serviceId: number, qty = 1) => {
+     const svc = services.find(s => s.id === serviceId);
+     if (!svc) { notify('Layanan ini sudah tidak tersedia.', 'error'); return; }
+     if (svc.badge === 'Stok Habis') { notify('Stok sedang habis.', 'error'); return; }
+     if (!settings.storeOpen) { notify('Toko sedang tutup.', 'error'); return; }
+-    cart.add(serviceId);
++    cart.add(serviceId, qty);
+     setPage('cart');
+   };
+ 
+@@ -98,7 +98,7 @@
+       <ConfirmHost />
+       {view !== 'auth' && view !== 'admin' && <Navbar cartCount={cart.count} onLogout={logout} />}
+       <div key={view} className="page-fade">
+-      {!checkingSession && <PageRouter view={view} cartItems={cart.items} onAddToCart={cart.add} onRemoveFromCart={cart.remove} onCheckout={checkout} onReorder={reorder}
++      {!checkingSession && <PageRouter view={view} cartItems={cart.items} onAddToCart={cart.add} onRemoveFromCart={cart.remove} onSetCartQty={cart.setQty} onCheckout={checkout} onReorder={reorder}
+         onLogin={login} onRegister={register} onVerify={verifyEmail} onResend={resendCode} onForgot={forgotPassword} onReset={resetPassword} onUpdateProfile={updateProfile} onChangePassword={changePassword} onLogout={logout} onBackHome={() => setPage('home')} onOpenTesti={setTesti} onPhoto={setPhoto} />}
+       </div>
+       <TestiDetail t={testi} onClose={() => setTesti(null)} onPhoto={setPhoto} />
+diff -ruN a/frontend/src/app/PageRouter.tsx b/frontend/src/app/PageRouter.tsx
+--- a/frontend/src/app/PageRouter.tsx	2026-11-27 01:57:52.024524607 +0000
++++ b/frontend/src/app/PageRouter.tsx	2026-11-27 01:57:52.036284073 +0000
+@@ -2,12 +2,12 @@
+ import type { LoginResult } from '@/app/hooks/useAuth';
+ import type { PendingVerification, RegisterInput } from '@/modules/auth/types';
+ import type { Testimoni } from '@/modules/testimoni/types';
+-import type { Service } from '@/modules/services/types';
+ import type { Creds } from '@/modules/orders/types';
+ import AccountsPage from '@/modules/accounts/AccountsPage';
+ import AdminPage from '@/modules/admin/AdminPage';
+ import AuthPage from '@/modules/auth/AuthPage';
+ import CartPage from '@/modules/cart/CartPage';
++import type { CartItem } from '@/modules/cart/useCart';
+ import HelpPage from '@/modules/help/HelpPage';
+ import HomePage from '@/modules/home/HomePage';
+ import LegalPage from '@/modules/legal/LegalPage';
+@@ -19,10 +19,11 @@
+ 
+ interface Props {
+   view: Page;
+-  cartItems: Service[];
++  cartItems: CartItem[];
+   onAddToCart: (id: number) => void;
+-  onReorder: (serviceId: number) => void;
++  onReorder: (serviceId: number, qty: number) => void;
+   onRemoveFromCart: (id: number) => void;
++  onSetCartQty: (id: number, qty: number) => void;
+   onCheckout: (ingame: string, note: string, promo?: string, creds?: Creds) => Promise<void>;
+   onLogin: (email: string, password: string) => Promise<LoginResult>;
+   onRegister: (p: RegisterInput) => Promise<PendingVerification | null>;
+@@ -49,7 +50,7 @@
+     case 'profile': return <ProfilePage onUpdateProfile={p.onUpdateProfile} onChangePassword={p.onChangePassword} />;
+     case 'testimoni': return <TestimoniPage onOpen={p.onOpenTesti} onPhoto={p.onPhoto} />;
+     case 'orders': return <OrdersPage onReorder={p.onReorder} />;
+-    case 'cart': return <CartPage items={p.cartItems} onRemove={p.onRemoveFromCart} onCheckout={p.onCheckout} />;
++    case 'cart': return <CartPage items={p.cartItems} onRemove={p.onRemoveFromCart} onSetQty={p.onSetCartQty} onCheckout={p.onCheckout} />;
+     case 'auth': return <AuthPage onLogin={p.onLogin} onRegister={p.onRegister} onVerify={p.onVerify} onResend={p.onResend} onForgot={p.onForgot} onReset={p.onReset} onBack={p.onBackHome} />;
+     case 'admin': return <AdminPage onLogout={p.onLogout} />;
+   }
+diff -ruN a/frontend/src/modules/admin/panels/DashboardPanel.tsx b/frontend/src/modules/admin/panels/DashboardPanel.tsx
+--- a/frontend/src/modules/admin/panels/DashboardPanel.tsx	2026-11-27 01:57:52.026369109 +0000
++++ b/frontend/src/modules/admin/panels/DashboardPanel.tsx	2026-11-27 01:57:52.037038031 +0000
+@@ -2,6 +2,7 @@
+ import { byNewest, fmt, fmtShort } from '@/core/lib/format';
+ import { StatusBadge } from '@/modules/orders/components/StatusBadge';
+ import type { Order, Status } from '@/modules/orders/types';
++import { orderLabel } from '@/modules/orders/label';
+ import { Empty, mono } from './shared';
+ 
+ // 7 tanggal terakhir (WIB), dari yang terlama ke hari ini, format YYYY-MM-DD seperti kolom `date` pesanan.
+@@ -58,7 +59,7 @@
+       <div className="admin-h2">Pesanan terbaru</div>
+       <div className="table-wrapper"><table className="admin-table">
+         {recent.length === 0 ? <Empty cols={5} text="Belum ada pesanan" /> : <><thead><tr><th>ID</th><th>User</th><th>Layanan</th><th>Harga</th><th>Status</th></tr></thead>
+-          <tbody>{recent.map(o => <tr key={o.id}><td style={mono}>{o.code || o.id}</td><td>{o.user}</td><td>{o.service}</td><td>{fmt(o.price)}</td><td><StatusBadge s={o.status} /></td></tr>)}</tbody></>}
++          <tbody>{recent.map(o => <tr key={o.id}><td style={mono}>{o.code || o.id}</td><td>{o.user}</td><td>{orderLabel(o)}</td><td>{fmt(o.price)}</td><td><StatusBadge s={o.status} /></td></tr>)}</tbody></>}
+       </table></div>
+     </>
+   );
+diff -ruN a/frontend/src/modules/admin/panels/OrdersPanel.tsx b/frontend/src/modules/admin/panels/OrdersPanel.tsx
+--- a/frontend/src/modules/admin/panels/OrdersPanel.tsx	2026-11-27 01:57:52.026462884 +0000
++++ b/frontend/src/modules/admin/panels/OrdersPanel.tsx	2026-11-27 01:57:52.037077355 +0000
+@@ -7,6 +7,7 @@
+ import { StatusBadge } from '@/modules/orders/components/StatusBadge';
+ import { statusMap } from '@/modules/orders/constants';
+ import type { AdminCreds, Order, Status } from '@/modules/orders/types';
++import { orderLabel } from '@/modules/orders/label';
+ import { Empty, mono } from './shared';
+ import { confirmDialog } from '@/shared/components/ConfirmDialog';
+ 
+@@ -20,7 +21,7 @@
+   const list = byNewest(orders).filter(o => (filter === 'all' || o.status === filter) &&
+     (!needle || [o.code, o.user, o.service, o.ingame, o.promoCode].some(t => (t || '').toLowerCase().includes(needle))));
+   const exportCsv = () => downloadCsv(`pesanan-${new Date().toISOString().slice(0, 10)}.csv`,
+-    [['Kode', 'User', 'Layanan', 'In-Game', 'Harga', 'Kode Promo', 'Potongan', 'Tanggal', 'Status', 'Catatan'], ...list.map(o => [o.code || o.id, o.user, o.service, o.ingame, o.price, o.promoCode, o.discount, o.date, statusMap[o.status], o.note])]);
++    [['Kode', 'User', 'Layanan', 'Jumlah', 'In-Game', 'Harga', 'Kode Promo', 'Potongan', 'Tanggal', 'Status', 'Catatan'], ...list.map(o => [o.code || o.id, o.user, o.service, o.qty, o.ingame, o.price, o.promoCode, o.discount, o.date, statusMap[o.status], o.note])]);
+   const setStatus = async (o: Order, s: Status) => {
+     try { await ordersApi.setStatus(o.id, s); notify('Status pesanan diperbarui.'); reload(); } catch { notify('Gagal memperbarui status pesanan.', 'error'); }
+   };
+@@ -52,7 +53,7 @@
+       <div className="table-wrapper"><table className="admin-table">
+         {list.length === 0 ? <Empty cols={8} text="Tidak ada pesanan" /> : <><thead><tr><th>ID</th><th>User</th><th>Layanan</th><th>In-Game</th><th>Harga</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead>
+           <tbody>{list.map(o => (
+-            <tr key={o.id}><td style={mono}>{o.code || o.id}</td><td>{o.user}</td><td>{o.service}</td><td>{o.ingame}</td><td>{fmt(o.price)}{o.discount > 0 && <div className="order-promo">{o.promoCode} −{fmt(o.discount)}</div>}</td><td>{o.date}</td><td><StatusBadge s={o.status} /></td>
++            <tr key={o.id}><td style={mono}>{o.code || o.id}</td><td>{o.user}</td><td>{orderLabel(o)}</td><td>{o.ingame}</td><td>{fmt(o.price)}{o.discount > 0 && <div className="order-promo">{o.promoCode} −{fmt(o.discount)}</div>}</td><td>{o.date}</td><td><StatusBadge s={o.status} /></td>
+               <td>
+                 {o.status === 'pending' && <button className="action-btn action-process" onClick={() => setStatus(o, 'process')}>Proses</button>}
+                 {o.status === 'process' && <button className="action-btn action-done" onClick={() => setStatus(o, 'done')}>Selesai</button>}
+diff -ruN a/frontend/src/modules/cart/CartPage.tsx b/frontend/src/modules/cart/CartPage.tsx
+--- a/frontend/src/modules/cart/CartPage.tsx	2026-11-27 01:57:52.027268128 +0000
++++ b/frontend/src/modules/cart/CartPage.tsx	2026-11-27 01:57:52.037431206 +0000
+@@ -4,14 +4,17 @@
+ import Modal from '@/shared/components/Modal';
+ import { promoApi } from '@/modules/promo/api';
+ import type { PromoCheck } from '@/modules/promo/types';
+-import type { Service } from '@/modules/services/types';
++import { allowsQty } from '@/modules/services/data/qty';
++import QtyStepper from './QtyStepper';
++import type { CartItem } from './useCart';
+ import CredsForm from '@/modules/orders/components/CredsForm';
+ import { cleanCreds, credsError, emptyCreds } from '@/modules/orders/creds';
+ import type { Creds } from '@/modules/orders/types';
+ 
+-interface Props { items: Service[]; onRemove: (id: number) => void; onCheckout: (ingame: string, note: string, promo?: string, creds?: Creds) => Promise<void>; }
++interface Props { items: CartItem[]; onRemove: (id: number) => void;
++  onSetQty: (id: number, qty: number) => void; onCheckout: (ingame: string, note: string, promo?: string, creds?: Creds) => Promise<void>; }
+ 
+-export default function CartPage({ items, onRemove, onCheckout }: Props) {
++export default function CartPage({ items, onRemove, onSetQty, onCheckout }: Props) {
+   const { navigate, notify, user } = useApp();
+   const [ingame, setIngame] = useState(user?.ingame || '');
+   const [note, setNote] = useState('');
+@@ -21,13 +24,13 @@
+   const needsCreds = items.some(c => c.category !== 'fruit');
+   const [confirm, setConfirm] = useState(false);
+   const [busy, setBusy] = useState(false);
+-  const subtotal = items.reduce((s, c) => s + c.price, 0);
++  const subtotal = items.reduce((s, c) => s + c.price * c.qty, 0);
+   const [promoInput, setPromoInput] = useState('');
+   const [promo, setPromo] = useState<PromoCheck | null>(null);
+   const [promoMsg, setPromoMsg] = useState('');
+   const [promoBusy, setPromoBusy] = useState(false);
+   // Potongan dihitung server untuk isi keranjang tertentu; bila isi keranjang berubah, kode perlu diterapkan lagi.
+-  const cartKey = items.map(c => c.id).join(',');
++  const cartKey = items.map(c => `${c.id}x${c.qty}`).join(',');
+   const lastKey = useRef(cartKey);
+   useEffect(() => {
+     if (lastKey.current === cartKey) return;
+@@ -42,7 +45,7 @@
+     if (!code) { setPromoMsg('Masukkan kode promo.'); return; }
+     setPromoBusy(true); setPromoMsg('');
+     try {
+-      const r = await promoApi.check(code, items.map(c => ({ serviceId: c.id })));
++      const r = await promoApi.check(code, items.map(c => ({ serviceId: c.id, qty: c.qty })));
+       setPromo(r); setPromoInput(r.code);
+     } catch (e) { setPromo(null); setPromoMsg((e as Error).message || 'Kode promo tidak dapat dipakai.'); }
+     finally { setPromoBusy(false); }
+@@ -75,8 +78,9 @@
+         <>
+           {items.map(c => (
+             <div className="cart-item" key={c.id}>
+-              <div className="cart-item-info"><div className="cart-item-name">{c.name}</div><div className="cart-item-desc">{c.badge || c.tag || c.category}</div></div>
+-              <div className="cart-item-price">{fmt(c.price)}</div>
++              <div className="cart-item-info"><div className="cart-item-name">{c.name}</div><div className="cart-item-desc">{c.badge || c.tag || c.category}{c.qty > 1 ? ` · ${fmt(c.price)} × ${c.qty}` : ''}</div></div>
++              {allowsQty(c.category) && <QtyStepper value={c.qty} label={`Jumlah ${c.name}`} onChange={n => onSetQty(c.id, n)} />}
++              <div className="cart-item-price">{fmt(c.price * c.qty)}</div>
+               <button className="remove-btn" onClick={() => onRemove(c.id)}>Hapus</button>
+             </div>
+           ))}
+@@ -127,7 +131,7 @@
+       )}
+       <Modal open={confirm} onClose={() => !busy && setConfirm(false)} label="Konfirmasi pesanan">
+         <div className="modal-title">Konfirmasi Pesanan</div>
+-        {items.map(c => <div className="cart-summary-row" key={c.id}><span>{c.name}</span><span>{fmt(c.price)}</span></div>)}
++        {items.map(c => <div className="cart-summary-row" key={c.id}><span>{c.name}{c.qty > 1 ? ` ×${c.qty}` : ''}</span><span>{fmt(c.price * c.qty)}</span></div>)}
+         {promo && <div className="cart-summary-row promo-row-saved"><span>Promo {promo.code}</span><span>−{fmt(promo.discount)}</span></div>}
+         <div className="cart-summary-row total"><span>Total</span><span>{fmt(total)}</span></div>
+         <div className="modal-btns">
+diff -ruN a/frontend/src/modules/cart/QtyStepper.tsx b/frontend/src/modules/cart/QtyStepper.tsx
+--- a/frontend/src/modules/cart/QtyStepper.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/frontend/src/modules/cart/QtyStepper.tsx	2026-11-27 01:57:52.037522367 +0000
+@@ -0,0 +1,30 @@
++import { useEffect, useState } from 'react';
++import { QTY_MAX } from '@/modules/services/data/qty';
++
++// Pengatur jumlah: tombol − / + dan kolom angka yang bisa diketik langsung (disimpan saat kolom ditinggalkan atau Enter).
++export default function QtyStepper({ value, onChange, label }: { value: number; onChange: (n: number) => void; label: string }) {
++  const [text, setText] = useState(String(value));
++  useEffect(() => setText(String(value)), [value]);
++  const commit = () => {
++    const n = parseInt(text, 10);
++    const next = Number.isFinite(n) ? Math.min(QTY_MAX, Math.max(1, n)) : value;
++    setText(String(next));
++    if (next !== value) onChange(next);
++  };
++  return (
++    <div className="qty-stepper" role="group" aria-label={label}>
++      <button type="button" aria-label="Kurangi jumlah" disabled={value <= 1} onClick={() => onChange(value - 1)}>−</button>
++      <input
++        inputMode="numeric"
++        pattern="[0-9]*"
++        maxLength={3}
++        value={text}
++        aria-label="Jumlah"
++        onChange={e => setText(e.target.value.replace(/\D/g, ''))}
++        onBlur={commit}
++        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
++      />
++      <button type="button" aria-label="Tambah jumlah" disabled={value >= QTY_MAX} onClick={() => onChange(value + 1)}>+</button>
++    </div>
++  );
++}
+diff -ruN a/frontend/src/modules/cart/orderEmail.ts b/frontend/src/modules/cart/orderEmail.ts
+--- a/frontend/src/modules/cart/orderEmail.ts	2026-11-27 01:57:52.027341733 +0000
++++ b/frontend/src/modules/cart/orderEmail.ts	2026-11-27 01:57:52.037452970 +0000
+@@ -1,12 +1,13 @@
+ import { mailUrl } from '@/core/lib/contact';
+ import { fmt } from '@/core/lib/format';
++import { orderLabel } from '@/modules/orders/label';
+ import type { Order } from '@/modules/orders/types';
+ 
+ // Isi email konfirmasi TIDAK memuat password atau backup code; hanya penanda bahwa data akun sudah diisi di website.
+ export function orderEmailUrl(orders: Order[], ingame: string, note: string, credsSent = false): string {
+   const total = orders.reduce((s, o) => s + o.price, 0);
+   const lines = ['Halo Indraa Store, saya ingin konfirmasi pesanan berikut:', ''];
+-  orders.forEach(o => lines.push(`- ${o.service} — ${fmt(o.price)} (ID: ${o.code || o.id})`));
++  orders.forEach(o => lines.push(`- ${orderLabel(o)} — ${fmt(o.price)} (ID: ${o.code || o.id})`));
+   const saved = orders.reduce((s, o) => s + (o.discount || 0), 0);
+   if (saved > 0) lines.push('', `Kode promo: ${orders[0].promoCode} (hemat ${fmt(saved)})`);
+   lines.push('', `Total: ${fmt(total)}`, `Username Roblox: ${ingame}`);
+diff -ruN a/frontend/src/modules/cart/orderWa.ts b/frontend/src/modules/cart/orderWa.ts
+--- a/frontend/src/modules/cart/orderWa.ts	2026-11-27 01:57:52.027464553 +0000
++++ b/frontend/src/modules/cart/orderWa.ts	2026-11-27 01:57:52.037505344 +0000
+@@ -1,12 +1,13 @@
+ import { waUrl } from '@/core/lib/contact';
+ import { fmt } from '@/core/lib/format';
++import { orderLabel } from '@/modules/orders/label';
+ import type { Order } from '@/modules/orders/types';
+ 
+ // Pesan WhatsApp konfirmasi TIDAK memuat password atau backup code; hanya penanda bahwa data akun sudah diisi di website.
+ export function orderWaUrl(orders: Order[], ingame: string, note: string, credsSent = false): string {
+   const total = orders.reduce((s, o) => s + o.price, 0);
+   const lines = ['Halo Indraa Store, saya ingin konfirmasi pesanan berikut:', ''];
+-  orders.forEach(o => lines.push(`- ${o.service} — ${fmt(o.price)} (ID: ${o.code || o.id})`));
++  orders.forEach(o => lines.push(`- ${orderLabel(o)} — ${fmt(o.price)} (ID: ${o.code || o.id})`));
+   const saved = orders.reduce((s, o) => s + (o.discount || 0), 0);
+   if (saved > 0) lines.push('', `Kode promo: ${orders[0].promoCode} (hemat ${fmt(saved)})`);
+   lines.push('', `Total: ${fmt(total)}`, `Username Roblox: ${ingame}`);
+diff -ruN a/frontend/src/modules/cart/useCart.ts b/frontend/src/modules/cart/useCart.ts
+--- a/frontend/src/modules/cart/useCart.ts	2026-11-27 01:57:52.027379929 +0000
++++ b/frontend/src/modules/cart/useCart.ts	2026-11-27 01:57:52.037469753 +0000
+@@ -1,36 +1,74 @@
+ import { useCallback, useEffect, useState } from 'react';
+ import type { NoticeType, Page } from '@/core/types';
+ import type { User } from '@/modules/auth/types';
++import { QTY_MAX, allowsQty } from '@/modules/services/data/qty';
+ import type { Service } from '@/modules/services/types';
+ import type { Settings } from '@/modules/store/types';
+ 
+ interface Args { user: User | null; services: Service[]; settings: Settings; notify: (m: string, t?: NoticeType) => void; navigate: (p: Page) => void; }
+ 
++/** Satu baris di keranjang: layanan beserta jumlahnya. Harga di sini hanya untuk tampilan; server menghitung ulang saat pesanan dibuat. */
++export type CartItem = Service & { qty: number };
++interface Line { id: number; qty: number }
++
++// Layanan yang tidak boleh lebih dari 1x selalu bernilai 1; sisanya dibatasi 1..QTY_MAX.
++const clampQty = (svc: Service, q: number): number => (allowsQty(svc.category) ? Math.min(QTY_MAX, Math.max(1, Math.floor(q) || 1)) : 1);
++
++// Keranjang lama menyimpan daftar id saja ([3, 7]); format baru [{id, qty}]. Keduanya dibaca.
++function readLines(raw: unknown): Line[] {
++  if (!Array.isArray(raw)) return [];
++  const out: Line[] = [];
++  raw.forEach(v => {
++    const id = typeof v === 'number' ? v : Number((v as Line | null)?.id);
++    const qty = typeof v === 'number' ? 1 : Number((v as Line | null)?.qty) || 1;
++    if (Number.isFinite(id) && id > 0 && !out.some(l => l.id === id)) out.push({ id, qty });
++  });
++  return out;
++}
++
+ // Keranjang disimpan per pengguna di localStorage.
+ export function useCart({ user, services, settings, notify, navigate }: Args) {
+-  const [ids, setIds] = useState<number[]>([]);
++  const [lines, setLines] = useState<Line[]>([]);
+   const key = user ? `indraastore_cart_${user.uid}` : null;
+ 
+   useEffect(() => {
+-    if (!key) { setIds([]); return; }
+-    try { const raw = JSON.parse(localStorage.getItem(key) || '[]') as number[]; setIds(Array.isArray(raw) ? raw : []); } catch { setIds([]); }
++    if (!key) { setLines([]); return; }
++    try { setLines(readLines(JSON.parse(localStorage.getItem(key) || '[]'))); } catch { setLines([]); }
+   }, [key]);
+-  useEffect(() => { if (key) localStorage.setItem(key, JSON.stringify(ids)); }, [key, ids]);
++  useEffect(() => { if (key) localStorage.setItem(key, JSON.stringify(lines)); }, [key, lines]);
+ 
+-  const items = ids.map(id => services.find(s => s.id === id)).filter((s): s is Service => !!s && s.badge !== 'Stok Habis');
++  const items: CartItem[] = [];
++  lines.forEach(l => {
++    const svc = services.find(s => s.id === l.id);
++    if (svc && svc.badge !== 'Stok Habis') items.push({ ...svc, qty: clampQty(svc, l.qty) });
++  });
+ 
+-  const add = useCallback((id: number) => {
++  const add = useCallback((id: number, qty = 1) => {
+     const svc = services.find(s => s.id === id);
+     if (!svc) return;
+     if (!user) { notify('Silakan masuk terlebih dahulu untuk memesan.', 'error'); navigate('auth'); return; }
+     if (!settings.storeOpen) { notify('Toko sedang tutup.', 'error'); return; }
+     if (svc.badge === 'Stok Habis') { notify('Stok sedang habis.', 'error'); return; }
+-    if (ids.includes(id)) { notify('Layanan sudah ada di keranjang.'); return; }
+-    setIds([...ids, id]);
++    const existing = lines.find(l => l.id === id);
++    if (existing) {
++      if (!allowsQty(svc.category)) { notify('Layanan sudah ada di keranjang.'); return; }
++      const next = clampQty(svc, existing.qty + qty);
++      if (next === existing.qty) { notify(`Jumlah maksimal ${QTY_MAX} per layanan.`, 'error'); return; }
++      setLines(lines.map(l => (l.id === id ? { ...l, qty: next } : l)));
++      notify(`${svc.name}: jumlah di keranjang menjadi ${next}.`);
++      return;
++    }
++    setLines([...lines, { id, qty: clampQty(svc, qty) }]);
+     notify(`${svc.name} ditambahkan ke keranjang.`);
+-  }, [services, user, settings.storeOpen, ids, notify, navigate]);
++  }, [services, user, settings.storeOpen, lines, notify, navigate]);
++
++  const setQty = useCallback((id: number, qty: number) => {
++    const svc = services.find(s => s.id === id);
++    if (!svc) return;
++    setLines(cur => cur.map(l => (l.id === id ? { ...l, qty: clampQty(svc, qty) } : l)));
++  }, [services]);
+ 
+-  const remove = useCallback((id: number) => setIds(cur => cur.filter(i => i !== id)), []);
+-  const clear = useCallback(() => setIds([]), []);
+-  return { items, count: items.length, add, remove, clear };
++  const remove = useCallback((id: number) => setLines(cur => cur.filter(l => l.id !== id)), []);
++  const clear = useCallback(() => setLines([]), []);
++  return { items, count: items.length, add, setQty, remove, clear };
+ }
+diff -ruN a/frontend/src/modules/cart/useCheckout.ts b/frontend/src/modules/cart/useCheckout.ts
+--- a/frontend/src/modules/cart/useCheckout.ts	2026-11-27 01:57:52.027422706 +0000
++++ b/frontend/src/modules/cart/useCheckout.ts	2026-11-27 01:57:52.037486352 +0000
+@@ -1,19 +1,19 @@
+ import { useCallback } from 'react';
+ import type { NoticeType, Page } from '@/core/types';
+ import { ordersApi } from '@/modules/orders/api';
+-import type { Service } from '@/modules/services/types';
++import type { CartItem } from './useCart';
+ import type { Settings } from '@/modules/store/types';
+ import type { Creds } from '@/modules/orders/types';
+ import { orderWaUrl } from './orderWa';
+ 
+-interface Args { items: Service[]; settings: Settings; notify: (m: string, t?: NoticeType) => void; navigate: (p: Page) => void; clear: () => void; }
++interface Args { items: CartItem[]; settings: Settings; notify: (m: string, t?: NoticeType) => void; navigate: (p: Page) => void; clear: () => void; }
+ 
+ export function useCheckout({ items, settings, notify, navigate, clear }: Args) {
+   return useCallback(async (ingame: string, note: string, promo?: string, creds?: Creds) => {
+     if (!settings.storeOpen) { notify('Toko sedang tutup, checkout tidak dapat dilakukan.', 'error'); return; }
+     if (!items.length) { notify('Keranjang masih kosong.', 'error'); return; }
+     try {
+-      const created = await ordersApi.create(items.map(c => ({ serviceId: c.id, service: c.name, price: c.price })), ingame, note, promo, creds);
++      const created = await ordersApi.create(items.map(c => ({ serviceId: c.id, qty: c.qty })), ingame, note, promo, creds);
+       const url = orderWaUrl(created, ingame, note, !!creds);
+       clear(); notify('Pesanan dibuat. Lanjutkan konfirmasi lewat WhatsApp (aplikasi WhatsApp akan terbuka).');
+       window.location.href = url; // membuka WhatsApp; tombol WhatsApp admin di halaman Pesanan jadi cadangan
+diff -ruN a/frontend/src/modules/orders/OrdersPage.tsx b/frontend/src/modules/orders/OrdersPage.tsx
+--- a/frontend/src/modules/orders/OrdersPage.tsx	2026-11-27 01:57:52.029075600 +0000
++++ b/frontend/src/modules/orders/OrdersPage.tsx	2026-11-27 01:57:52.038151307 +0000
+@@ -12,10 +12,11 @@
+ import { OrderStepper } from './components/OrderStepper';
+ import { StatusBadge } from './components/StatusBadge';
+ import { statusMap } from './constants';
++import { orderLabel } from './label';
+ import type { Creds, Order, Status } from './types';
+ import { confirmDialog } from '@/shared/components/ConfirmDialog';
+ 
+-export default function OrdersPage({ onReorder }: { onReorder: (serviceId: number) => void }) {
++export default function OrdersPage({ onReorder }: { onReorder: (serviceId: number, qty: number) => void }) {
+   const { user, navigate, notify, services } = useApp();
+   const canReorder = (o: Order) => o.serviceId > 0 && services.some(s => s.id === o.serviceId && s.badge !== 'Stok Habis');
+   const review = (o: Order) => { setReviewDraft(o.service); navigate('testimoni'); };
+@@ -60,7 +61,7 @@
+         ) : list.map(o => (
+           <div className="order-card" key={o.id}>
+             <div className="order-info">
+-              <div className="order-name">{o.service}</div>
++              <div className="order-name">{orderLabel(o)}</div>
+               <div className="order-id">{o.code || o.id}</div>
+               <div className="order-date">{o.date} · {o.ingame}</div>
+             </div>
+@@ -68,10 +69,10 @@
+               <div className="order-price">{fmt(o.price)}{o.discount > 0 && <div className="order-promo">Hemat {fmt(o.discount)} · {o.promoCode}</div>}</div>
+               <StatusBadge s={o.status} />
+               {o.status === 'done' && <button className="action-btn action-btn-pri" style={{ marginTop: '0.4rem' }} onClick={() => review(o)}>Beri ulasan</button>}
+-              {o.status === 'done' && <button className="action-btn" style={{ marginTop: '0.4rem' }} disabled={!canReorder(o)} title={canReorder(o) ? '' : 'Layanan ini sedang tidak tersedia'} onClick={() => onReorder(o.serviceId)}>Pesan lagi</button>}
++              {o.status === 'done' && <button className="action-btn" style={{ marginTop: '0.4rem' }} disabled={!canReorder(o)} title={canReorder(o) ? '' : 'Layanan ini sedang tidak tersedia'} onClick={() => onReorder(o.serviceId, o.qty)}>Pesan lagi</button>}
+               {o.status === 'pending' && <button className="action-btn action-cancel" style={{ marginTop: '0.4rem' }} onClick={() => cancel(o)}>Batalkan</button>}
+               {o.hasCreds && (o.status === 'pending' || o.status === 'process') && <button className="action-btn" style={{ marginTop: '0.4rem' }} onClick={() => setCredOrder(o)}>Perbarui data akun</button>}
+-              {o.status !== 'cancel' && o.status !== 'done' && <a className="order-help" target="_blank" rel="noreferrer" href={waUrl(`Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${o.service}).`)}>WhatsApp admin</a>}
++              {o.status !== 'cancel' && o.status !== 'done' && <a className="order-help" target="_blank" rel="noreferrer" href={waUrl(`Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${orderLabel(o)}).`)}>WhatsApp admin</a>}
+             </div>
+             <OrderStepper status={o.status} />
+           </div>
+diff -ruN a/frontend/src/modules/orders/label.ts b/frontend/src/modules/orders/label.ts
+--- a/frontend/src/modules/orders/label.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/frontend/src/modules/orders/label.ts	2026-11-27 01:57:52.040541064 +0000
+@@ -0,0 +1,4 @@
++import type { Order } from './types';
++
++// Nama layanan beserta jumlahnya bila lebih dari satu, mis. "Normal Raid 1X ×3".
++export const orderLabel = (o: Pick<Order, 'service' | 'qty'>): string => (o.qty > 1 ? `${o.service} ×${o.qty}` : o.service);
+diff -ruN a/frontend/src/modules/orders/types.ts b/frontend/src/modules/orders/types.ts
+--- a/frontend/src/modules/orders/types.ts	2026-11-27 01:57:52.029125122 +0000
++++ b/frontend/src/modules/orders/types.ts	2026-11-27 01:57:52.040471098 +0000
+@@ -1,8 +1,8 @@
+ export type Status = 'pending' | 'process' | 'done' | 'cancel';
+ export interface Order {
+-  id: string; code: string; user: string; uid: string; serviceId: number; service: string; price: number;
++  id: string; code: string; user: string; uid: string; serviceId: number; service: string; qty: number; price: number;
+   status: Status; date: string; ingame: string; note: string; createdAtMs: number;
+-  // price = harga yang dibayar (sudah dipotong promo); discount = potongan promo (0 bila tanpa promo)
++  // qty = jumlah layanan di baris ini (pesanan lama = 1); price = total yang dibayar untuk seluruh jumlah (harga satuan × qty, sudah dipotong promo); discount = potongan promo (0 bila tanpa promo)
+   discount: number; promoCode: string;
+   // checkoutId = pengelompok pesanan dari satu kali checkout; hasCreds = data akses akun masih tersimpan (pesanan berjalan)
+   checkoutId: string; hasCreds?: boolean;
+@@ -10,4 +10,5 @@
+ // Data akses akun Roblox untuk layanan joki. Dienkripsi di server, dihapus otomatis saat pesanan selesai/batal.
+ export interface Creds { username: string; password: string; codes: [string, string]; }
+ export interface AdminCreds { checkoutId: string; orders: string[]; username: string; password: string; codes: string[]; }
+-export interface OrderItemInput { serviceId: number; service: string; price: number; }
++// Klien hanya mengirim id dan jumlah. Nama dan harga selalu dihitung server dari katalog.
++export interface OrderItemInput { serviceId: number; qty: number; }
+diff -ruN a/frontend/src/modules/promo/api.ts b/frontend/src/modules/promo/api.ts
+--- a/frontend/src/modules/promo/api.ts	2026-11-27 01:57:52.029284969 +0000
++++ b/frontend/src/modules/promo/api.ts	2026-11-27 01:57:52.040633810 +0000
+@@ -3,7 +3,7 @@
+ 
+ export const promoApi = {
+   // Pembeli: pratinjau potongan. Potongan sebenarnya dihitung ulang server saat pesanan dibuat.
+-  check: (code: string, items: { serviceId: number }[]) => request<PromoCheck>('/promo/check', send('POST', { code, items })),
++  check: (code: string, items: { serviceId: number; qty: number }[]) => request<PromoCheck>('/promo/check', send('POST', { code, items })),
+   // Publik: promo yang dicentang "Tampilkan di beranda" (null bila tidak ada).
+   featured: () => request<{ promo: FeaturedPromo | null }>('/promo/featured'),
+   // Admin
+diff -ruN a/frontend/src/modules/services/data/qty.ts b/frontend/src/modules/services/data/qty.ts
+--- a/frontend/src/modules/services/data/qty.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/frontend/src/modules/services/data/qty.ts	2026-11-27 01:57:52.040836648 +0000
+@@ -0,0 +1,6 @@
++// Layanan yang boleh dipesan lebih dari 1x dalam satu baris pesanan.
++// HARUS sama dengan QTY_MAX dan QTY_CATEGORIES di backend/pb_hooks/promo.js: server yang menentukan, ini hanya untuk tampilan.
++export const QTY_MAX = 99;
++const QTY_CATEGORIES: readonly string[] = ['raid', 'bossraid', 'material', 'currency', 'mastery'];
++
++export const allowsQty = (category: string): boolean => QTY_CATEGORIES.includes(category);
+diff -ruN a/frontend/src/styles/global.css b/frontend/src/styles/global.css
+--- a/frontend/src/styles/global.css	2026-11-27 01:57:52.031449518 +0000
++++ b/frontend/src/styles/global.css	2026-11-27 01:57:52.041736740 +0000
+@@ -2414,3 +2414,15 @@
+ /* --- Dialog: kunci scroll berlaku di semua ukuran layar; kotak dialog boleh menerima fokus tanpa garis tepi --- */
+ body.scroll-locked { overflow: hidden; }
+ .modal-box:focus { outline: none; }
++
++/* --- Jumlah per layanan di keranjang --- */
++.qty-stepper { display: inline-flex; align-items: center; border: 1px solid #000000; border-radius: 10px; overflow: hidden; background: var(--bg); }
++.qty-stepper button { width: 2.25rem; height: 2.25rem; border: 0; background: transparent; color: var(--text); font-size: 1.15rem; line-height: 1; cursor: pointer; }
++.qty-stepper button:hover:not(:disabled) { background: var(--bg3); }
++.qty-stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
++.qty-stepper input { width: 2.75rem; height: 2.25rem; border: 0; border-left: 1px solid #000000; border-right: 1px solid #000000; border-radius: 0; background: transparent; color: var(--text); font: inherit; font-weight: 600; text-align: center; padding: 0; }
++@media (max-width: 640px) {
++  /* Baris dengan pengatur jumlah: nama layanan di baris sendiri, lalu jumlah, harga, dan Hapus di bawahnya. */
++  .cart-item:has(.qty-stepper) .cart-item-info { flex: 1 1 100%; }
++  .cart-item:has(.qty-stepper) .cart-item-price { margin-left: auto; }
++}

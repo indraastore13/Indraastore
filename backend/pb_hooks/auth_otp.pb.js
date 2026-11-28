@@ -66,6 +66,9 @@ routerAdd("POST", "/ib/auth/forgot", (e) => {
   const b = L.body(e);
   const email = L.str(b.email, 200).toLowerCase();
   if (!L.EMAIL_RE.test(email)) return L.err(e, 400, "Format email tidak valid.");
+  // Tanpa CAPTCHA, endpoint ini bisa dipakai membanjiri kotak masuk orang lain dengan kode reset.
+  const cap = require(`${__hooks}/captcha.js`).check(b.captcha);
+  if (!cap.ok) return e.json(cap.status, { error: cap.error, captcha: true });
   L.noStore(e);
   const same = { ok: true, wait: Math.round(O.RESEND_COOLDOWN_MS / 1000) };
 

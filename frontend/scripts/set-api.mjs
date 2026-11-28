@@ -9,11 +9,13 @@ if (!/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(origin)) {
   console.error('Pakai: node scripts/set-api.mjs https://api-toko.domainanda.com\n(harus https, tanpa garis miring dan tanpa /ib di akhir)');
   process.exit(1);
 }
+// Turnstile (CAPTCHA) butuh script, frame, dan koneksi ke Cloudflare; ikut dijaga saat alamat API diganti.
+const CF = 'https://challenges.cloudflare.com';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const edits = [
   ['src/core/config.ts', /const API_ORIGIN = '[^']*';/, `const API_ORIGIN = '${origin}';`],
-  ['index.html', /connect-src 'self'[^;]*;/, `connect-src 'self' ${origin};`],
-  ['vercel.json', /connect-src 'self'[^;]*;/, `connect-src 'self' ${origin};`],
+  ['index.html', /connect-src 'self'[^;]*; frame-src [^;]*;/, `connect-src 'self' ${origin} ${CF}; frame-src ${CF};`],
+  ['vercel.json', /connect-src 'self'[^;]*; frame-src [^;]*;/, `connect-src 'self' ${origin} ${CF}; frame-src ${CF};`],
 ];
 for (const [file, re, to] of edits) {
   const p = join(root, file);

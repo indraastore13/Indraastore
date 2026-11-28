@@ -11,12 +11,12 @@ async function startSession(s: Session): Promise<User> {
 }
 
 export const authApi = {
-  login: async (email: string, password: string) => startSession(await request<Session>('/auth/login', send('POST', { email, password }))),
+  login: async (email: string, password: string, captcha?: string) => startSession(await request<Session>('/auth/login', send('POST', { email, password, captcha }))),
   // Daftar TIDAK langsung masuk: server mengirim kode ke email, sesi baru diberikan setelah kode dimasukkan (verifyEmail).
   register: (p: RegisterInput) => request<PendingVerification>('/auth/register', send('POST', p)),
   verifyEmail: async (email: string, code: string, ticket: string) => startSession(await request<Session>('/auth/verify-email', send('POST', { email, code, ticket }))),
   resendCode: (email: string, ticket: string) => request<{ ok: true; wait: number }>('/auth/resend-code', send('POST', { email, ticket })),
-  forgotPassword: (email: string) => request<{ ok: true; wait: number }>('/auth/forgot', send('POST', { email })),
+  forgotPassword: (email: string, captcha?: string) => request<{ ok: true; wait: number }>('/auth/forgot', send('POST', { email, captcha })),
   resetPassword: (email: string, code: string, password: string) => request<{ ok: true }>('/auth/reset', send('POST', { email, code, password })),
   updateProfile: (p: { username: string; ingame: string }) => request<User>('/auth/profile', send('PATCH', p)),
   // Ganti password: server mencabut sesi lain dan memberi token baru untuk perangkat ini.

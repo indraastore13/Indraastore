@@ -25,11 +25,11 @@ interface Props {
   onRemoveFromCart: (id: number) => void;
   onSetCartQty: (id: number, qty: number) => void;
   onCheckout: (ingame: string, note: string, promo?: string, creds?: Creds) => Promise<void>;
-  onLogin: (email: string, password: string) => Promise<LoginResult>;
+  onLogin: (email: string, password: string, captcha?: string) => Promise<LoginResult>;
   onRegister: (p: RegisterInput) => Promise<PendingVerification | null>;
   onVerify: (email: string, code: string, ticket: string) => Promise<boolean>;
   onResend: (email: string, ticket: string) => Promise<number | null>;
-  onForgot: (email: string) => Promise<number | null>;
+  onForgot: (email: string, captcha?: string) => Promise<number | null>;
   onReset: (email: string, code: string, password: string) => Promise<boolean>;
   onUpdateProfile: (username: string, ingame: string) => Promise<boolean>;
   onChangePassword: (oldPassword: string, newPassword: string) => Promise<boolean>;

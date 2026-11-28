@@ -1,0 +1,31 @@
+PASANG FITUR IKLAN SLIDE (urutan penting: server dulu, baru website)
+
+File di zip ini:
+  backend\pb_migrations\1760000010_ads.js      koleksi baru "ads"
+  backend\pb_hooks\ads.js, ads.pb.js           route /ib/ads (publik) dan /ib/ads/... (admin)
+  frontend\src\modules\ads\*                   tipe, API, dan gaya slider
+  frontend\src\modules\home\components\AdSlider.tsx
+  frontend\src\modules\home\HomePage.tsx       (diubah: menambah <AdSlider />)
+  frontend\src\modules\admin\AdminPage.tsx     (diubah: menu "Iklan")
+  frontend\src\modules\admin\panels\AdsPanel.tsx
+
+1) Salin semua folder (backend dan frontend) ke root repo, timpa file yang ada.
+2) Di PowerShell, dari root repo (git add JANGAN pakai "git add ." karena folder android ikut):
+     git add backend frontend/src
+     git status          (periksa: hanya file di atas yang berubah/baru)
+     git commit -m "Iklan slide beranda"
+     git push
+3) Di VM (server PocketBase):
+     cd ~/indraa-store
+     git pull
+     sudo cp backend/pb_hooks/*.js /opt/pocketbase-joki/pb_hooks/
+     sudo cp backend/pb_migrations/*.js /opt/pocketbase-joki/pb_migrations/
+     sudo chown -R apptimely:apptimely /opt/pocketbase-joki
+     sudo systemctl restart pocketbase-joki
+     curl http://127.0.0.1:8110/ib/health
+   Cek publik: buka https://api.indraastore.my.id/ib/ads  -> harus tampil {"ads":[]}
+4) Tunggu deploy Cloudflare sukses, buka website, login admin -> menu "Iklan".
+
+Bila ada masalah: website tetap normal. Tanpa server baru, bagian iklan di beranda hanya tidak muncul,
+dan panel Iklan menampilkan "Gagal memuat iklan". Untuk membatalkan: git revert commit tadi
+(koleksi "ads" di server boleh dibiarkan, tidak mengganggu).

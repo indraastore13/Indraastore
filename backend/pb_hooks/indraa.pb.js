@@ -22,6 +22,10 @@ routerAdd("POST", "/ib/auth/register", (e) => {
   if (!L.EMAIL_RE.test(email)) return L.err(e, 400, "Format email tidak valid.");
   if (password.length < 8 || password.length > 71) return L.err(e, 400, "Password harus 8-71 karakter.");
 
+  // CAPTCHA diperiksa sebelum apa pun yang menyentuh akun atau mengirim email.
+  const cap = require(`${__hooks}/captcha.js`).check(b.captcha);
+  if (!cap.ok) return e.json(cap.status, { error: cap.error, captcha: true });
+
   // Email yang sudah terverifikasi tidak bisa didaftarkan lagi. Akun yang BELUM terverifikasi boleh
   // didaftarkan ulang (menimpa data lama), supaya orang lain tidak bisa "memblokir" email Anda
   // dengan mendaftarkannya lebih dulu. Akun admin tidak pernah ditimpa.
@@ -78,6 +82,11 @@ routerAdd("POST", "/ib/auth/login", (e) => {
   const email = L.str(b.email, 200).toLowerCase();
   const password = String(b.password || "");
   if (!email || !password) return L.err(e, 400, "Email dan password wajib diisi.");
+
+  // CAPTCHA lebih dulu: tebakan password tanpa token lolos CAPTCHA tidak sampai ke penghitung gagal-login
+  // (jadi orang lain juga tidak bisa mengunci akun Anda dengan menembak email Anda).
+  const cap = require(`${__hooks}/captcha.js`).check(b.captcha);
+  if (!cap.ok) return e.json(cap.status, { error: cap.error, captcha: true });
 
   // Email yang sedang dikunci ditolak SEBELUM password diperiksa (termasuk bila password-nya benar).
   if (LK.isLocked(email)) return L.err(e, 429, LK.MSG);
