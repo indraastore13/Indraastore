@@ -45,7 +45,7 @@ export default function ForgotPasswordForm({ initialEmail, onRequest, onReset, o
         </div>
         <TurnstileBox ctl={captcha} />
         <button className="form-submit" disabled={busy || !email.trim() || turnstileWaiting(captcha)} onClick={request}>
-          {busy ? 'Memproses...' : turnstileWaiting(captcha) && !captcha.failed ? 'Memeriksa keamanan...' : 'Kirim kode'}
+          {busy ? 'Memproses...' : turnstileWaiting(captcha) ? 'Memeriksa keamanan...' : 'Kirim kode'}
         </button>
         <div className="auth-step-actions"><button className="btn-link" disabled={busy} onClick={onBack}>← Kembali ke Masuk</button></div>
       </div>

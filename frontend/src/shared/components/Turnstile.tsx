@@ -57,11 +57,22 @@ export function useTurnstile(): TurnstileCtl {
       try { window.turnstile.reset(widgetId.current); } catch { /* widget sudah dilepas */ }
     }
   }, []);
+
+  // Jaring pengaman: bila token belum datang dalam 15 detik, anggap widget gagal. Tombol kirim dibuka lagi
+  // (server yang memutuskan: tanpa CAPTCHA aktif di server permintaan lolos, dengan CAPTCHA aktif ditolak dengan pesan jelas),
+  // jadi widget yang macet tidak pernah mengunci login.
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) return;
+    if (token) { setFailed(false); return; }
+    const t = setTimeout(() => setFailed(true), 15000);
+    return () => clearTimeout(t);
+  }, [token]);
+
   return { enabled: !!TURNSTILE_SITE_KEY, token, failed, setToken, setFailed, widgetId, reset };
 }
 
-// Tombol kirim perlu menunggu token: true selama CAPTCHA aktif tetapi belum selesai.
-export const turnstileWaiting = (ctl: TurnstileCtl) => ctl.enabled && !ctl.token;
+// Tombol kirim menunggu token: true selama CAPTCHA aktif, token belum ada, dan widget belum dinyatakan gagal.
+export const turnstileWaiting = (ctl: TurnstileCtl) => ctl.enabled && !ctl.token && !ctl.failed;
 
 export function TurnstileBox({ ctl }: { ctl: TurnstileCtl }) {
   const host = useRef<HTMLDivElement>(null);

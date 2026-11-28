@@ -83,7 +83,7 @@ export default function AuthPage({ onLogin, onRegister, onVerify, onResend, onFo
               {tab === 'register' && <p className="auth-hint">Gunakan email aktif: kami mengirim kode verifikasi ke sana.</p>}
               <TurnstileBox ctl={captcha} />
               <button className="form-submit" disabled={busy || turnstileWaiting(captcha)} onClick={() => (tab === 'login' ? submitLogin() : submitRegister())}>
-                {busy ? 'Memproses...' : turnstileWaiting(captcha) && !captcha.failed ? 'Memeriksa keamanan...' : tab === 'login' ? 'Masuk' : 'Daftar'}
+                {busy ? 'Memproses...' : turnstileWaiting(captcha) ? 'Memeriksa keamanan...' : tab === 'login' ? 'Masuk' : 'Daftar'}
               </button>
               {tab === 'login' && (
                 <div className="auth-step-actions"><button className="btn-link" onClick={() => setView('forgot')}>Lupa password?</button></div>
