@@ -6,6 +6,7 @@ import { byNewest } from '@/core/lib/format';
 import { takeReviewDraft } from '@/core/lib/handoff';
 import Modal from '@/shared/components/Modal';
 import SkeletonCards from '@/shared/components/Skeleton';
+import { confirmDialog } from '@/shared/components/ConfirmDialog';
 import { testimoniApi } from './api';
 import RatingSummary from './components/RatingSummary';
 import TestiCard from './components/TestiCard';
@@ -21,6 +22,9 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
   const [formOpen, setFormOpen] = useState(false);
   const [f, setF] = useState(blank);
   const [file, setFile] = useState<File | null>(null);
+  // Mode ubah: testimoni yang sedang diedit, dan foto lamanya (tetap dipakai bila tidak diganti atau dihapus).
+  const [editing, setEditing] = useState<T | null>(null);
+  const [oldFoto, setOldFoto] = useState('');
   const [preview, setPreview] = useState('');
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -40,9 +44,20 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
 
   const openForm = () => {
     if (!user) { notify('Masuk terlebih dahulu untuk membuat testimoni.', 'error'); navigate('auth'); return; }
+    setEditing(null); setOldFoto(''); setFile(null); setF(blank);
     setFormOpen(true);
   };
-  const closeForm = () => { if (!busy) setFormOpen(false); };
+  const openEdit = (t: T) => {
+    setEditing(t); setOldFoto(t.foto || ''); setFile(null);
+    setF({ layanan: t.layanan || '', rating: String(t.rating || '5'), pesan: t.pesan });
+    setFormOpen(true);
+  };
+  const closeForm = () => { if (!busy) { setFormOpen(false); setEditing(null); } };
+  const removeMine = async (t: T) => {
+    if (!(await confirmDialog({ title: 'Hapus testimoni', message: 'Testimoni Anda akan dihapus dan tidak bisa dikembalikan.', confirmText: 'Hapus', danger: true, cancelText: 'Kembali' }))) return;
+    try { await testimoniApi.remove(t.id); notify('Testimoni dihapus.'); void reload(); }
+    catch (e) { notify((e as Error).message || 'Gagal menghapus testimoni.', 'error'); }
+  };
 
   const pick = (files: FileList | null) => {
     const picked = files?.[0];
@@ -60,10 +75,15 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
     if (pesan.length > 500) { notify('Testimoni maksimal 500 karakter.', 'error'); return; }
     setBusy(true);
     try {
-      const foto = file ? await uploadImage(file) : '';
-      await testimoniApi.submit({ layanan, rating: f.rating, pesan, foto });
-      notify('Testimoni terkirim.');
-      setF(blank); setFile(null); setFormOpen(false); void reload();
+      const foto = file ? await uploadImage(file) : oldFoto;
+      if (editing) {
+        await testimoniApi.updateMine(editing.id, { layanan, rating: f.rating, pesan, foto });
+        notify('Testimoni diperbarui.');
+      } else {
+        await testimoniApi.submit({ layanan, rating: f.rating, pesan, foto });
+        notify('Testimoni terkirim.');
+      }
+      setF(blank); setFile(null); setOldFoto(''); setEditing(null); setFormOpen(false); void reload();
     } catch (e) { notify((e as Error).message || 'Gagal mengirim testimoni.', 'error'); }
     finally { setBusy(false); }
   };
@@ -85,11 +105,14 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
           </div>
         )}
         {loaded && !loadFailed && data.length === 0 && <div className="empty-state" style={{ gridColumn: '1/-1' }}><p>Belum ada testimoni.</p></div>}
-        {byNewest(data).map(t => <TestiCard key={t.id} t={t} onOpen={onOpen} onPhoto={onPhoto} />)}
+        {byNewest(data).map(t => {
+          const mine = !!user && !!t.uid && t.uid === user.uid;
+          return <TestiCard key={t.id} t={t} onOpen={onOpen} onPhoto={onPhoto} onEdit={mine ? openEdit : undefined} onDelete={mine ? removeMine : undefined} />;
+        })}
       </div>
 
       <Modal open={formOpen} onClose={closeForm} className="testi-form-box" label="Tulis testimoni">
-        <div className="modal-title">Buat Testimoni</div>
+        <div className="modal-title">{editing ? 'Ubah Testimoni' : 'Buat Testimoni'}</div>
         <div className="form-group"><label className="form-label">Layanan</label>
           <input className="form-input" maxLength={200} value={f.layanan} onChange={e => setF({ ...f, layanan: e.target.value })} placeholder="Contoh: Joki level" /></div>
         <div className="form-group"><label className="form-label">Rating</label>
@@ -99,10 +122,10 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
         <div className="form-group"><label className="form-label">Ulasan</label>
           <textarea className="form-input" rows={3} maxLength={500} value={f.pesan} onChange={e => setF({ ...f, pesan: e.target.value })} /></div>
         <div className="form-group"><label className="form-label">Foto (opsional)</label>
-          {preview ? (
+          {preview || oldFoto ? (
             <div className="upload-preview">
-              <img src={preview} alt="Pratinjau foto" />
-              <button type="button" className="btn-link" onClick={() => setFile(null)}>Hapus foto</button>
+              <img src={preview || oldFoto} alt="Pratinjau foto" />
+              <button type="button" className="btn-link" onClick={() => { setFile(null); setOldFoto(''); }}>Hapus foto</button>
             </div>
           ) : (
             <label className="upload-box">
@@ -112,7 +135,7 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
           )}</div>
         <div className="modal-btns">
           <button className="modal-btn modal-cancel" disabled={busy} onClick={closeForm}>Batal</button>
-          <button className="modal-btn modal-confirm" disabled={busy} onClick={submit}>{busy ? 'Mengirim...' : 'Kirim'}</button>
+          <button className="modal-btn modal-confirm" disabled={busy} onClick={submit}>{busy ? (editing ? 'Menyimpan...' : 'Mengirim...') : (editing ? 'Simpan' : 'Kirim')}</button>
         </div>
       </Modal>
     </div>

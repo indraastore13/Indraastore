@@ -6,6 +6,8 @@ export interface Order {
   discount: number; promoCode: string;
   // checkoutId = pengelompok pesanan dari satu kali checkout; hasCreds = data akses akun masih tersimpan (pesanan berjalan)
   checkoutId: string; hasCreds?: boolean;
+  // accountId terisi = pesanan pembelian akun (menu Akun, serviceId 0); kosong = pesanan layanan
+  accountId?: string;
 }
 // Data akses akun Roblox untuk layanan joki. Dienkripsi di server, dihapus otomatis saat pesanan selesai/batal.
 export interface Creds { username: string; password: string; codes: [string, string]; }

@@ -64,12 +64,13 @@ export default function OrdersPage({ onReorder }: { onReorder: (serviceId: numbe
               <div className="order-name">{orderLabel(o)}</div>
               <div className="order-id">{o.code || o.id}</div>
               <div className="order-date">{o.date} · {o.ingame}</div>
+              {o.accountId && o.status === 'pending' && <div className="order-date">Akun ditahan 15 menit sejak pesanan dibuat. Lanjutkan lewat WhatsApp admin, atau pesanan dibatalkan otomatis.</div>}
             </div>
             <div className="order-meta">
               <div className="order-price">{fmt(o.price)}{o.discount > 0 && <div className="order-promo">Hemat {fmt(o.discount)} · {o.promoCode}</div>}</div>
               <StatusBadge s={o.status} />
               {o.status === 'done' && <button className="action-btn action-btn-pri" style={{ marginTop: '0.4rem' }} onClick={() => review(o)}>Beri ulasan</button>}
-              {o.status === 'done' && <button className="action-btn" style={{ marginTop: '0.4rem' }} disabled={!canReorder(o)} title={canReorder(o) ? '' : 'Layanan ini sedang tidak tersedia'} onClick={() => onReorder(o.serviceId, o.qty)}>Pesan lagi</button>}
+              {o.status === 'done' && !o.accountId && <button className="action-btn" style={{ marginTop: '0.4rem' }} disabled={!canReorder(o)} title={canReorder(o) ? '' : 'Layanan ini sedang tidak tersedia'} onClick={() => onReorder(o.serviceId, o.qty)}>Pesan lagi</button>}
               {o.status === 'pending' && <button className="action-btn action-cancel" style={{ marginTop: '0.4rem' }} onClick={() => cancel(o)}>Batalkan</button>}
               {o.hasCreds && (o.status === 'pending' || o.status === 'process') && <button className="action-btn" style={{ marginTop: '0.4rem' }} onClick={() => setCredOrder(o)}>Perbarui data akun</button>}
               {o.status !== 'cancel' && o.status !== 'done' && <a className="order-help" target="_blank" rel="noreferrer" href={waUrl(`Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${orderLabel(o)}).`)}>WhatsApp admin</a>}

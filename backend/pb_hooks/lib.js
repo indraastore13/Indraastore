@@ -101,6 +101,7 @@ function orderOut(r) {
     discount: r.getInt("discount"),
     promoCode: r.getString("promoCode"),
     checkoutId: r.getString("checkoutId"),
+    accountId: r.getString("accountId"), // terisi = pesanan pembelian akun (menu Akun); kosong = pesanan layanan
     createdAtMs: createdMs(r),
   };
 }

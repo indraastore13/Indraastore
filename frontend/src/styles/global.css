@@ -2429,3 +2429,5 @@ body.scroll-locked { overflow: hidden; }
   .cart-item:has(.qty-stepper) .cart-item-info { flex: 1 1 100%; }
   .cart-item:has(.qty-stepper) .cart-item-price { margin-left: auto; }
 }
+/* Tombol Edit/Hapus pada testimoni milik sendiri */
+.testi-mine { display: flex; gap: 0.5rem; margin-top: 0.6rem; }

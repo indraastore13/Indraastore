@@ -397,6 +397,8 @@ routerAdd("POST", "/ib/accounts/{id}/reserve", (e) => {
 
   let state = "ok";
   let result = null;
+  let ord = null; // { rec, created }: pesanan yang menyertai reservasi ini
+  const A = require(`${__hooks}/acc_orders.js`);
   try {
     $app.runInTransaction((tx) => {
       let rec;
@@ -407,7 +409,7 @@ routerAdd("POST", "/ib/accounts/{id}/reserve", (e) => {
       const expired = status === "reserved" && !!at && now - at > L.RESERVE_MS;
       const mine = status === "reserved" && rec.getString("reservedBy") === u.id && !expired;
 
-      if (mine) { result = rec; return; } // sudah milik Anda: tidak memperpanjang waktu
+      if (mine) { result = rec; ord = A.ensureOrder(tx, rec, u); return; } // sudah milik Anda: tidak memperpanjang waktu
       if (status === "terjual" || (status === "reserved" && !expired)) { state = "taken"; return; }
 
       const active = tx.countRecords("accounts", $dbx.exp(
@@ -420,6 +422,8 @@ routerAdd("POST", "/ib/accounts/{id}/reserve", (e) => {
       rec.set("reservedBy", u.id);
       rec.set("reservedAt", now);
       tx.save(rec);
+      A.cancelOthers(tx, rec.id, u.id); // pesanan menunggu pembeli sebelumnya (reservasinya sudah habis) ikut dibatalkan
+      ord = A.ensureOrder(tx, rec, u);
       result = rec;
     });
   } catch (x) {
@@ -429,7 +433,16 @@ routerAdd("POST", "/ib/accounts/{id}/reserve", (e) => {
   if (state === "notfound") return L.err(e, 404, "Akun tidak ditemukan.");
   if (state === "taken") return L.err(e, 409, "Akun sudah direservasi atau terjual.");
   if (state === "limit") return L.err(e, 429, "Anda sudah mereservasi terlalu banyak akun. Selesaikan dulu pesanan sebelumnya.");
-  return e.json(200, L.accountOut(result, u));
+  const out = L.accountOut(result, u);
+  const oo = L.orderOut(ord.rec);
+  out.order = oo;
+  if (ord.created) {
+    // Sama seperti pesanan layanan: email ke pembeli dan admin, serta push ke admin. Gagal kirim tidak memengaruhi reservasi.
+    require(`${__hooks}/mailer.js`).notifyOrdersCreated($app, u.id, u.getString("username"), [oo]);
+    require(`${__hooks}/mailer.js`).notifyAdminOrdersCreated($app, { username: u.getString("username"), email: u.getString("email") }, [oo], false);
+    require(`${__hooks}/push.js`).orderCreated($app, u.getString("username"), [oo]);
+  }
+  return e.json(200, out);
 });
 
 // ======================= TESTIMONI =======================
@@ -486,9 +499,31 @@ routerAdd("PATCH", "/ib/testimoni/{id}", (e) => {
   const L = require(`${__hooks}/lib.js`);
   const u = L.currentUser(e);
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
-  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
   let rec;
   try { rec = $app.findRecordById("testimoni", e.request.pathValue("id")); } catch (_) { return L.err(e, 404, "Testimoni tidak ditemukan."); }
+
+  if (!L.isAdmin(u)) {
+    // Penulis boleh mengubah testimoninya sendiri (layanan, rating, ulasan, foto). Nama dan pemilik tidak bisa diubah.
+    // Testimoni buatan admin (uid kosong) tidak punya pemilik, jadi hanya admin yang bisa mengubahnya.
+    const owner = rec.getString("uid");
+    if (!owner || owner !== u.id) return L.err(e, 403, "Bukan testimoni Anda.");
+    const b = L.body(e);
+    const layanan = L.str(b.layanan, 200);
+    const pesan = L.str(b.pesan, 1000);
+    if (!layanan || !pesan) return L.err(e, 400, "Layanan dan pesan wajib diisi.");
+    let foto = rec.getString("foto");
+    if (b.foto !== undefined) {
+      foto = L.userFoto(b.foto);
+      if (foto === null) return L.err(e, 400, "Foto tidak valid. Unggah ulang gambar Anda.");
+    }
+    rec.set("layanan", layanan);
+    rec.set("rating", L.cleanRating(b.rating));
+    rec.set("pesan", pesan);
+    rec.set("foto", foto);
+    $app.save(rec);
+    return e.json(200, L.testimoniOut(rec, L.doneUids()));
+  }
+
   const p = L.testimoniFields(L.body(e), true);
   if (p.error) return L.err(e, 400, p.error);
   Object.keys(p.fields).forEach((k) => rec.set(k, p.fields[k]));
@@ -500,8 +535,12 @@ routerAdd("DELETE", "/ib/testimoni/{id}", (e) => {
   const L = require(`${__hooks}/lib.js`);
   const u = L.currentUser(e);
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
-  if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
-  try { $app.delete($app.findRecordById("testimoni", e.request.pathValue("id"))); } catch (_) { return L.err(e, 404, "Testimoni tidak ditemukan."); }
+  let rec;
+  try { rec = $app.findRecordById("testimoni", e.request.pathValue("id")); } catch (_) { return L.err(e, 404, "Testimoni tidak ditemukan."); }
+  // Admin boleh menghapus apa saja; penulis hanya testimoninya sendiri (uid kosong = buatan admin, bukan milik siapa pun).
+  const owner = rec.getString("uid");
+  if (!L.isAdmin(u) && (!owner || owner !== u.id)) return L.err(e, 403, "Bukan testimoni Anda.");
+  try { $app.delete(rec); } catch (_) { return L.err(e, 500, "Gagal menghapus testimoni."); }
   return e.json(200, { ok: true });
 });
 

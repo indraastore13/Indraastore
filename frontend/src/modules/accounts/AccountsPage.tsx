@@ -58,11 +58,14 @@ export default function AccountsPage() {
 
   const buy = async (a: Account) => {
     if (!user) { notify('Silakan masuk terlebih dahulu untuk membeli akun.', 'error'); navigate('auth'); return; }
-    if (effectiveAccStatus(a) !== 'terjual' && !(a.status === 'reserved' && a.reservedBy === user.uid)) {
-      try { await accountsApi.reserve(a.id); }
+    // Reservasi juga membuat pesanan (tampil di halaman Pesanan). Untuk akun yang sudah Anda reservasi, server
+    // mengembalikan pesanan yang sama, jadi memanggilnya lagi aman.
+    let code = '';
+    if (effectiveAccStatus(a) !== 'terjual') {
+      try { const r = await accountsApi.reserve(a.id); code = r.order?.code ?? ''; }
       catch { notify('Akun ini baru saja direservasi atau terjual. Silakan pilih akun lain.', 'error'); void reload(); return; }
     }
-    window.location.href = waUrl(`Halo Indraa Store, saya tertarik membeli akun:\n\n${a.nama}\nLevel: ${a.level}\nHarga: ${fmt(a.harga)}\n\nApakah masih tersedia?`);
+    window.location.href = waUrl(`Halo Indraa Store, saya tertarik membeli akun:\n\n${a.nama}\nLevel: ${a.level}\nHarga: ${fmt(a.harga)}${code ? `\nKode pesanan: ${code}` : ''}\n\nApakah masih tersedia?`);
     closeAccount(true); void reload();
   };
 

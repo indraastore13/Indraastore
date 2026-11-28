@@ -18,7 +18,7 @@ function oneLine(s, max) {
 }
 
 // Nama layanan beserta jumlahnya bila lebih dari satu, mis. "Normal Raid 1X x3".
-function svcLabel(o) { return svcLabel(o) + (o.qty > 1 ? " x" + o.qty : ""); }
+function svcLabel(o) { return o.service + (o.qty > 1 ? " x" + o.qty : ""); }
 
 function rupiah(n) {
   return "Rp " + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -97,22 +97,31 @@ function buildOrderCreated(username, orders) {
   const total = orders.reduce((s, o) => s + o.price, 0);
   const discount = orders.reduce((s, o) => s + (o.discount || 0), 0);
   const promo = orders.length && orders[0].promoCode ? orders[0].promoCode : "";
+  const isAcc = orders.length > 0 && orders.every((o) => !!o.accountId);
   const rows = orders.map((o) => [esc(svcLabel(o)) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(o.code) + "</span>", esc(rupiah(o.price))]);
   if (discount > 0) rows.push(['<span style="color:#1d7a46">Hemat' + (promo ? " (" + esc(promo) + ")" : "") + "</span>", '<span style="color:#1d7a46">-' + esc(rupiah(discount)) + "</span>"]);
   rows.push(["<strong>Total</strong>", "<strong>" + esc(rupiah(total)) + "</strong>"]);
   const html = layout(
     "Pesanan diterima",
-    P("Halo " + esc(username) + ", pesanan Anda sudah kami terima dan menunggu konfirmasi admin. Selesaikan konfirmasi lewat email Indraastore70@gmail.com bila belum, lalu pantau statusnya di halaman Pesanan."),
+    P(isAcc
+      ? "Halo " + esc(username) + ", akun yang Anda pilih sudah ditahan atas nama Anda selama 15 menit. Lanjutkan konfirmasi dan pembayaran lewat WhatsApp resmi toko. Bila tidak ada kelanjutan dalam 15 menit, pesanan dibatalkan otomatis dan akunnya dibuka lagi untuk pembeli lain."
+      : "Halo " + esc(username) + ", pesanan Anda sudah kami terima dan menunggu konfirmasi admin. Selesaikan konfirmasi lewat email Indraastore70@gmail.com bila belum, lalu pantau statusnya di halaman Pesanan."),
     linesTable(rows),
     "Lihat pesanan", "/pesanan"
   );
-  const text = "Pesanan diterima - Indraa Store\n\nHalo " + oneLine(username, 64) + ", pesanan Anda menunggu konfirmasi admin.\n\n" +
+  const text = "Pesanan diterima - Indraa Store\n\nHalo " + oneLine(username, 64) + (isAcc ? ", akun yang Anda pilih ditahan 15 menit. Lanjutkan lewat WhatsApp resmi toko." : ", pesanan Anda menunggu konfirmasi admin.") + "\n\n" +
     orders.map((o) => "- " + svcLabel(o) + " (" + o.code + "): " + rupiah(o.price)).join("\n") +
     (discount > 0 ? "\nHemat" + (promo ? " (" + promo + ")" : "") + ": -" + rupiah(discount) : "") +
     "\nTotal: " + rupiah(total) + "\n\nPantau status: " + siteUrl() + "/pesanan";
   return { subject: "Pesanan diterima: " + codes, html: html, text: text };
 }
 
+// Kalimat pembuka khusus pesanan pembelian akun (order.accountId terisi); selain itu memakai STATUS_COPY.
+const ACC_LEAD = {
+  process: "Pembayaran Anda sudah dikonfirmasi dan admin sedang menyiapkan akun yang Anda beli.",
+  done: "Akun yang Anda beli sudah diserahkan. Terima kasih sudah berbelanja di Indraa Store.",
+  cancel: "Pesanan akun Anda dibatalkan, bisa karena reservasi 15 menit habis atau dibatalkan admin. Bila Anda masih ingin membelinya, buka menu Akun dan pilih akunnya lagi.",
+};
 const STATUS_COPY = {
   process: { title: "Pesanan sedang diproses", lead: "Admin sudah mulai mengerjakan pesanan Anda." },
   done: { title: "Pesanan selesai", lead: "Pesanan Anda sudah selesai dikerjakan. Terima kasih sudah memilih Indraa Store." },
@@ -122,14 +131,15 @@ const STATUS_COPY = {
 function buildOrderStatus(username, order, status) {
   const c = STATUS_COPY[status];
   if (!c) return null;
+  const lead = order.accountId && ACC_LEAD[status] ? ACC_LEAD[status] : c.lead;
   const extra = status === "done" ? P("Kalau puas dengan layanannya, Anda bisa menuliskan testimoni di website. Ulasan Anda membantu pembeli lain.") : "";
   const html = layout(
     c.title,
-    P("Halo " + esc(username) + ", " + esc(c.lead)),
+    P("Halo " + esc(username) + ", " + esc(lead)),
     linesTable([[esc(svcLabel(order)) + '<br><span style="color:#8a94a3;font-size:12px">' + esc(order.code) + "</span>", esc(rupiah(order.price))]]) + extra,
     status === "done" ? "Tulis testimoni" : "Lihat pesanan", status === "done" ? "/testimoni" : "/pesanan"
   );
-  const text = c.title + " - Indraa Store\n\nHalo " + oneLine(username, 64) + ", " + c.lead + "\n\n" + svcLabel(order) + " (" + order.code + "): " + rupiah(order.price) + "\n\n" + siteUrl() + "/pesanan";
+  const text = c.title + " - Indraa Store\n\nHalo " + oneLine(username, 64) + ", " + lead + "\n\n" + svcLabel(order) + " (" + order.code + "): " + rupiah(order.price) + "\n\n" + siteUrl() + "/pesanan";
   return { subject: c.title + ": " + order.code, html: html, text: text };
 }
 
