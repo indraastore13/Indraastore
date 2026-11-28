@@ -1,0 +1,2 @@
+# Skrip shell harus tetap berakhir baris LF supaya jalan di VM Linux, walau di-commit dari Windows.
+*.sh text eol=lf

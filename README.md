@@ -3,7 +3,7 @@
 ```
 frontend/   React + TypeScript (modular). Di-build dan di-host oleh Cloudflare Pages (gratis, dari repo ini)
 backend/    PocketBase (pb_hooks + pb_migrations) untuk VM Proxmox. TIDAK ikut ke Cloudflare Pages
-docs/       panduan awal
+docs/       panduan awal, CAPTCHA, Android + push
 ```
 
 Alamat: website `https://www.indraastore.my.id`, API `https://api.indraastore.my.id` (Cloudflare Tunnel ke VM).
@@ -28,15 +28,24 @@ Setelah build pertama selesai: project > Custom domains > tambahkan `indraastore
 Setiap `git push` ke `main` membangun dan memasang ulang website otomatis.
 
 ## Perbarui backend di VM
-```bash
-cd ~/indraa-store            # clone repo ini di VM
-git pull
-sudo cp backend/pb_hooks/*.js /opt/pocketbase-joki/pb_hooks/
-sudo cp backend/pb_migrations/*.js /opt/pocketbase-joki/pb_migrations/   # wajib kali ini: 1760000009_push_devices.js (token perangkat untuk push); lihat docs/ANDROID-DAN-PUSH.md
-sudo chown -R apptimely:apptimely /opt/pocketbase-joki
-sudo systemctl restart pocketbase-joki
-curl http://127.0.0.1:8110/ib/health
+Repo ada di komputer (tidak ada clone di VM), jadi file backend dikirim lewat `scp`, lalu disalin ke folder PocketBase. Langkah lengkap dengan cadangan,
+uji, dan cara membatalkan ada di `docs/PANDUAN-awal.md` bagian *Memasang update server*. Ringkasnya:
+```powershell
+ssh apptimely@192.168.1.200 "mkdir -p ~/update"
+scp -r backend/pb_hooks backend/pb_migrations backend/scripts apptimely@192.168.1.200:~/update/
 ```
+```bash
+sudo cp ~/update/pb_migrations/*.js /opt/pocketbase-joki/pb_migrations/
+sudo cp ~/update/pb_hooks/*.js /opt/pocketbase-joki/pb_hooks/
+sudo chown -R apptimely:apptimely /opt/pocketbase-joki/pb_hooks /opt/pocketbase-joki/pb_migrations
+sudo systemctl restart pocketbase-joki
+bash ~/update/scripts/smoke-test.sh http://127.0.0.1:8110     # harus berakhir "0 gagal"
+```
+
+## Uji server (smoke test)
+`backend/scripts/smoke-test.sh ALAMAT_SERVER` memeriksa server yang sedang berjalan: health, daftar layanan, endpoint admin menolak tamu dan token ngawur,
+data koleksi tidak terbaca lewat API bawaan PocketBase, dan status CAPTCHA. Bagian utamanya aman dijalankan di server asli. Bagian akun uji
+(`SMOKE_EMAIL`, `SMOKE_PASSWORD`, `SMOKE_ORDER=1`) dijelaskan di awal file skrip dan sebaiknya hanya dipakai di salinan uji.
 
 ## Verifikasi email & lupa password (kode 6 digit dari Gmail)
 Daftar tidak langsung masuk: server mengirim kode 6 digit ke email, akun baru aktif setelah kode benar. Menu **Lupa password?** di halaman Masuk
@@ -116,6 +125,7 @@ sembunyikan, atau hapus, tanpa deploy. Stok buah dan buka/tutup toko tetap di me
 - Layanan yang disembunyikan tidak tampil dan tidak bisa dipesan; layanan yang dihapus tidak mengubah pesanan lama.
 
 ## Catatan migrasi
-`backend/pb_migrations/` berisi `1760000000_indraa_init.js` (skema final), `1760000001_uploads_uid.js`, `1760000002_email_verification.js` (kode verifikasi), `1760000003_account_offers.js` (pengajuan jual akun), dan `1760000004_mail_promo.js` (antrean email, kode promo, field promo di pesanan). Di server ada migrasi lama
-(`*_created_joki/orders/testimonials`, `*_updated_users`) yang sudah tercatat terpakai dan sengaja tidak disalin ke sini,
-karena akan bentrok dengan skema baru kalau database dibuat dari nol.
+`backend/pb_migrations/` berisi `1760000000_indraa_init.js` (skema final) dan migrasi berikutnya dengan nomor berurutan (verifikasi email, pengajuan jual akun,
+antrean email dan promo, data akses akun joki, perangkat push, iklan, jumlah per layanan, pesanan akun, tabel `services`). Migrasi baru dijalankan otomatis
+saat PocketBase dijalankan ulang. Di server ada migrasi lama (`*_created_joki/orders/testimonials`, `*_updated_users`) yang sudah tercatat terpakai dan sengaja
+tidak disalin ke sini, karena akan bentrok dengan skema baru kalau database dibuat dari nol.
