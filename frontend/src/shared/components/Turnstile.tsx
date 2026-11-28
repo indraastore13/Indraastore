@@ -7,7 +7,6 @@ import { TURNSTILE_SITE_KEY } from '@/core/config';
 // Token hanya berlaku SEKALI, jadi panggil reset() setelah setiap percobaan kirim (berhasil atau gagal).
 
 interface TurnstileApi {
-  ready?: (cb: () => void) => void;
   render: (el: HTMLElement, opts: Record<string, unknown>) => string;
   reset: (id: string) => void;
   remove: (id: string) => void;
@@ -20,14 +19,15 @@ let scriptPromise: Promise<TurnstileApi> | null = null;
 function loadScript(): Promise<TurnstileApi> {
   if (!scriptPromise) {
     scriptPromise = new Promise<TurnstileApi>((resolve, reject) => {
+      // Render eksplisit setelah skrip selesai dimuat tidak butuh turnstile.ready(); memanggilnya pada skrip
+      // async/defer justru ditolak Turnstile ("Remove async/defer ... before using turnstile.ready()").
       const done = () => {
         const api = window.turnstile;
-        if (!api) { reject(new Error('turnstile')); return; }
-        if (api.ready) api.ready(() => resolve(api)); else resolve(api);
+        if (api) resolve(api); else reject(new Error('turnstile'));
       };
       if (window.turnstile) { done(); return; }
       const s = document.createElement('script');
-      s.src = SCRIPT_SRC; s.async = true; s.defer = true;
+      s.src = SCRIPT_SRC;
       s.onload = done;
       s.onerror = () => { s.remove(); reject(new Error('turnstile')); };
       document.head.appendChild(s);
