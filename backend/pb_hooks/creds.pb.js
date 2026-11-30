@@ -46,6 +46,7 @@ routerAdd("GET", "/ib/admin/creds/{checkoutId}", (e) => {
     return L.err(e, 500, "Data akun tidak dapat dibaca (kunci enkripsi berubah?).");
   }
   $app.logger().info("data akun dibuka admin", "admin", u.id, "checkout", checkoutId);
+  require(`${__hooks}/audit.js`).log($app, u, "creds.view", checkoutId, "membuka data akses akun (isi tidak dicatat)");
   const codes = $app.findRecordsByFilter("orders", "checkoutId = {:c}", "created", 50, 0, { c: checkoutId }).map((r) => r.getString("code"));
   return e.json(200, { checkoutId: checkoutId, orders: codes, username: d.u, password: d.p, codes: d.c });
 });

@@ -41,6 +41,7 @@ routerAdd("POST", "/ib/services", (e) => {
     out = L.serviceOut(rec);
   });
   if (tooMany) return L.err(e, 400, "Jumlah layanan sudah mencapai batas.");
+  require(`${__hooks}/audit.js`).log($app, u, "service.create", out.name, "harga " + out.price + ", kategori " + out.category);
   return e.json(200, out);
 });
 
@@ -64,6 +65,7 @@ routerAdd("PATCH", "/ib/services/{id}", (e) => {
     out = L.serviceOut(rec);
   });
   if (problem) return L.err(e, problem[0], problem[1]);
+  require(`${__hooks}/audit.js`).log($app, u, "service.update", out.name, "harga " + out.price + (out.active ? "" : ", disembunyikan"));
   return e.json(200, out);
 });
 
@@ -75,13 +77,16 @@ routerAdd("DELETE", "/ib/services/{id}", (e) => {
   if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
 
   let found = true;
+  let gone = "";
   $app.runInTransaction((tx) => {
     const rec = S.findRec(tx, e.request.pathValue("id"));
     if (!rec) { found = false; return; }
     const sid = rec.getInt("sid");
+    gone = rec.getString("name");
     tx.delete(rec);
     S.forget(tx, sid); // pesanan lama tetap menyimpan nama dan harganya sendiri; hanya cermin harga dan stok yang dibersihkan
   });
   if (!found) return L.err(e, 404, "Layanan tidak ditemukan.");
+  require(`${__hooks}/audit.js`).log($app, u, "service.delete", gone, "");
   return e.json(200, { ok: true });
 });

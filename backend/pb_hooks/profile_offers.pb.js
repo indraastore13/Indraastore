@@ -153,6 +153,7 @@ routerAdd("PATCH", "/ib/offers/{id}", (e) => {
   if (state === "badprice") return L.err(e, 400, "Harga jual tidak valid.");
   // Penjual diberi tahu lewat email (antrean; gagal kirim tidak memengaruhi penilaian).
   const out = L.offerOut(result);
+  require(`${__hooks}/audit.js`).log($app, u, "offer.review", result.getString("nama") || result.id, (out.status === "approved" ? "disetujui" : "ditolak") + " (penjual " + result.getString("user") + ")");
   require(`${__hooks}/mailer.js`).notifyOfferDecision($app, result.getString("uid"), result.getString("user"), out, out.status === "approved");
   require(`${__hooks}/push.js`).offerDecision($app, result.getString("uid"), out, out.status === "approved");
   return e.json(200, out);
@@ -170,5 +171,6 @@ routerAdd("DELETE", "/ib/offers/{id}", (e) => {
     if (rec.getString("status") !== "pending") return L.err(e, 403, "Pengajuan yang sudah dinilai tidak dapat ditarik.");
   }
   $app.delete(rec);
+  if (L.isAdmin(u)) require(`${__hooks}/audit.js`).log($app, u, "offer.delete", rec.getString("nama") || rec.id, "penjual " + rec.getString("user"));
   return e.json(200, { ok: true });
 });

@@ -95,7 +95,7 @@ req GET /ib/auth/me "token.ngawur.sama.sekali"
 if [ "$CODE" = "200" ] && [ "$BODY" = "null" ]; then ok "token ngawur membalas null"; else bad "token ngawur" "HTTP $CODE, isi: ${BODY:0:160}"; fi
 
 # Endpoint yang butuh login atau admin harus menolak tamu dan token ngawur.
-for target in "GET /ib/orders" "GET /ib/orders/mine" "GET /ib/users" "GET /ib/services?all=1" "GET /ib/promos" "GET /ib/offers" "GET /ib/admin/creds-status"; do
+for target in "GET /ib/orders" "GET /ib/orders/mine" "GET /ib/users" "GET /ib/services?all=1" "GET /ib/promos" "GET /ib/offers" "GET /ib/admin/creds-status" "GET /ib/admin/logs" "PATCH /ib/users/abc/block"; do
   m="${target%% *}"; p="${target#* }"
   req "$m" "$p"
   expect_code "$m $p tanpa login ditolak" 401 403
@@ -132,7 +132,7 @@ fi
 
 # Rute bawaan PocketBase: data koleksi tidak boleh terbaca tamu. (Alamat publik lewat Nginx/tunnel boleh
 # membalas 404 karena jalur /api/collections tidak diteruskan; yang tidak boleh hanya 200.)
-for col in users orders order_creds mail_queue; do
+for col in users orders order_creds mail_queue admin_logs; do
   req GET "/api/collections/$col/records"
   if [ "$CODE" = "200" ]; then bad "koleksi $col terbaca tamu lewat API bawaan" "periksa API rules koleksi itu (harus terkunci)"; else ok "koleksi $col tidak terbaca tamu (HTTP $CODE)"; fi
 done
@@ -160,7 +160,7 @@ else
       req GET /ib/auth/me "$TOKEN"
       if [ "$CODE" = "200" ] && printf '%s' "$BODY" | grep -qi "$SMOKE_EMAIL"; then ok "/auth/me dengan token memberi data akun uji"; else bad "/auth/me dengan token" "HTTP $CODE, isi: ${BODY:0:160}"; fi
 
-      for target in "GET /ib/orders" "GET /ib/users" "GET /ib/services?all=1" "GET /ib/promos" "GET /ib/admin/creds-status"; do
+      for target in "GET /ib/orders" "GET /ib/users" "GET /ib/services?all=1" "GET /ib/promos" "GET /ib/admin/creds-status" "GET /ib/admin/logs" "PATCH /ib/users/abc/block"; do
         m="${target%% *}"; p="${target#* }"
         req "$m" "$p" "$TOKEN"
         expect_code "$m $p untuk pengguna biasa dibalas 403" 403

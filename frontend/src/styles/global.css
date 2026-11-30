@@ -2431,3 +2431,17 @@ body.scroll-locked { overflow: hidden; }
 }
 /* Tombol Edit/Hapus pada testimoni milik sendiri */
 .testi-mine { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+
+/* Dashboard: pilihan rentang tanggal, catatan di kartu statistik, grafik rapat, penomoran halaman Aktivitas */
+.range-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.range-chip { padding: 0.4rem 0.85rem; border-radius: 999px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.range-chip:hover { border-color: var(--cyan); color: var(--cyan); }
+.range-chip.active { background: var(--cyan); border-color: var(--cyan); color: #fff; }
+.range-custom { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; margin-bottom: 1rem; }
+.range-custom label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; color: var(--text2); }
+.stat-card-sub { margin-top: 0.3rem; font-size: 0.72rem; color: var(--text3); }
+.week-chart.dense { gap: 0.2rem; }
+.week-chart.dense .week-val { display: none; }
+.week-chart.dense .week-bar { width: 80%; border-radius: 4px 4px 0 0; }
+.week-chart.dense .week-day { font-size: 0.6rem; white-space: nowrap; height: 1em; }
+.log-pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }

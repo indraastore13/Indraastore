@@ -44,8 +44,8 @@ function currentUser(e) {
   if (!token) return null;
   try {
     const rec = $app.findAuthRecordByToken(token, "auth");
-    // akun yang emailnya belum diverifikasi tidak boleh punya sesi (token dari jalur mana pun ditolak)
-    if (rec && rec.collection().name === "users" && rec.verified()) return rec;
+    // akun yang emailnya belum diverifikasi, atau yang diblokir admin, tidak boleh punya sesi (token dari jalur mana pun ditolak)
+    if (rec && rec.collection().name === "users" && rec.verified() && !rec.getBool("blocked")) return rec;
   } catch (_) { /* token tidak valid / kedaluwarsa */ }
   return null;
 }
@@ -73,6 +73,8 @@ function userOut(r) {
     role: r.getString("role") === "admin" ? "admin" : "user",
     ingame: r.getString("ingame"),
     joined: r.getDateTime("created").string().substring(0, 10),
+    blocked: r.getBool("blocked"),
+    blockedNote: r.getBool("blocked") ? r.getString("blockedNote") : "",
   };
 }
 

@@ -25,6 +25,7 @@ routerAdd("POST", "/ib/auth/verify-email", (e) => {
     $app.logger().error("verifikasi email gagal disimpan", "error", String(x));
     return L.err(e, 500, "Verifikasi gagal. Coba lagi.");
   }
+  if (rec.getBool("blocked")) return e.json(403, { error: "Akun Anda diblokir. Hubungi admin toko lewat email atau WhatsApp jika ini keliru.", blocked: true });
   L.noStore(e);
   return e.json(200, L.sessionOut(rec));
 });

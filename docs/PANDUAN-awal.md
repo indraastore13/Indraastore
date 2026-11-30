@@ -193,6 +193,8 @@ Membatalkan update yang bermasalah: `sudo systemctl stop pocketbase-joki`, kemba
 - Kode pesanan `BJK-001, 002, ...` dibuat dalam satu transaksi, tanpa kode ganda.
 - Pembelian akun menahan akun 15 menit dan membuat pesanan (kode `BJK-xxx`) yang diproses admin di panel Pesanan; reservasi kedaluwarsa dibatalkan otomatis tiap menit. Maksimal 2 reservasi aktif per pengguna.
 - Pengguna biasa hanya bisa membatalkan pesanan miliknya yang masih `pending`; sisanya khusus admin.
+- Pengguna yang diblokir admin langsung kehilangan semua sesi, tidak bisa masuk atau memesan; blokir bisa dibuka lagi dari panel Pengguna.
+- Aksi admin yang berhasil (ubah status atau hapus pesanan, layanan, harga, promo, blokir, dan sebagainya) tercatat di panel **Aktivitas** selama 180 hari, tanpa isi data sensitif.
 - Pemilik testimoni bisa mengubah dan menghapus testimoninya sendiri (kecuali nama dan pemilik); testimoni buatan admin hanya bisa diubah admin.
 - Aturan API koleksi PocketBase dikunci; data hanya bisa diakses lewat route `/ib`. Satu pengecualian yang disengaja: berkas foto di koleksi `uploads` bisa dibuka publik lewat URL-nya.
 
@@ -201,7 +203,8 @@ Membatalkan update yang bermasalah: `sudo systemctl stop pocketbase-joki`, kemba
 - Daftar layanan dan harga: kelola dari panel admin, menu **Layanan** (tambah, ubah, sembunyikan, hapus). Tidak perlu mengedit `services.ts` atau deploy.
 - Masa berlaku token login mengikuti *Auth duration* koleksi `users` di panel PocketBase. Logout hanya membuang token di browser; untuk memaksa semua perangkat keluar, ganti password akun itu.
 - Mengubah alamat website: `sudo systemctl edit pocketbase-joki`, ubah `--origins`, lalu restart service. Ubah juga `SITE_URL` di `frontend/src/core/config.ts`.
-- Cek log server sesekali: `journalctl -u pocketbase-joki -n 50 --no-pager`.
+- Cek log server sesekali: `journalctl -u pocketbase-joki -n 50 --no-pager`. Panel **Aktivitas** menunjukkan siapa mengubah apa di panel admin (berguna kalau ada admin kedua).
+- Dashboard punya pilihan rentang tanggal; untuk memeriksa angka bulan tertentu, pakai *Pilih tanggal*.
 
 ## Jika ada masalah
 

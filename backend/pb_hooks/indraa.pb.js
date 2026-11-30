@@ -100,6 +100,11 @@ routerAdd("POST", "/ib/auth/login", (e) => {
   }
   LK.clear(email); // password benar: penghitung gagal dihapus
 
+  // Akun diblokir admin: tidak ada sesi. Dicek setelah password terbukti benar (tidak membocorkan email mana yang terdaftar).
+  if (rec.getBool("blocked")) {
+    return e.json(403, { error: "Akun Anda diblokir. Hubungi admin toko lewat email atau WhatsApp jika ini keliru.", blocked: true });
+  }
+
   // Password benar tetapi email belum diverifikasi: tidak ada sesi. (Status ini baru diberitahukan
   // setelah password terbukti benar, jadi tidak membocorkan email mana yang terdaftar.)
   if (!rec.verified()) {
@@ -169,6 +174,11 @@ routerAdd("PATCH", "/ib/settings", (e) => {
     tx.save(rec);
     out = L.settingsOut(rec);
   });
+  const parts = [];
+  if (typeof b.storeOpen === "boolean") parts.push("toko " + (b.storeOpen ? "dibuka" : "ditutup"));
+  if (b.prices && typeof b.prices === "object") parts.push("harga " + Object.keys(b.prices).length + " layanan");
+  if (b.fruitStock && typeof b.fruitStock === "object") parts.push("stok buah " + Object.keys(b.fruitStock).length + " item");
+  require(`${__hooks}/audit.js`).log($app, u, "settings.update", "Pengaturan toko", parts.join(", "));
   return e.json(200, out);
 });
 
@@ -327,6 +337,7 @@ routerAdd("PATCH", "/ib/orders/{id}", (e) => {
   $app.save(rec);
   // Admin mengubah status -> pembeli diberi tahu lewat email. (Pembeli membatalkan sendiri: tidak perlu email.)
   if (L.isAdmin(u) && status !== before) {
+    require(`${__hooks}/audit.js`).log($app, u, "order.status", rec.getString("code"), before + " -> " + status + " (" + rec.getString("service") + ", " + rec.getString("user") + ")");
     const o = L.orderOut(rec);
     require(`${__hooks}/mailer.js`).notifyOrderStatus($app, rec.getString("uid"), rec.getString("user"), o, status);
     require(`${__hooks}/push.js`).orderStatus($app, rec.getString("uid"), o, status);
@@ -343,7 +354,13 @@ routerAdd("DELETE", "/ib/orders/{id}", (e) => {
   const u = L.currentUser(e);
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
   if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
-  try { $app.delete($app.findRecordById("orders", e.request.pathValue("id"))); } catch (_) { return L.err(e, 404, "Pesanan tidak ditemukan."); }
+  let gone = "";
+  try {
+    const rec = $app.findRecordById("orders", e.request.pathValue("id"));
+    gone = rec.getString("code");
+    $app.delete(rec);
+  } catch (_) { return L.err(e, 404, "Pesanan tidak ditemukan."); }
+  require(`${__hooks}/audit.js`).log($app, u, "order.delete", gone, "");
   return e.json(200, { ok: true });
 });
 
@@ -367,6 +384,7 @@ routerAdd("POST", "/ib/accounts", (e) => {
   Object.keys(p.fields).forEach((k) => rec.set(k, p.fields[k]));
   if (p.fields.status !== "reserved") { rec.set("reservedBy", ""); rec.set("reservedAt", 0); }
   $app.save(rec);
+  require(`${__hooks}/audit.js`).log($app, u, "account.create", rec.getString("nama"), "harga " + rec.getInt("harga"));
   return e.json(200, L.accountOut(rec, u));
 });
 
@@ -382,6 +400,7 @@ routerAdd("PATCH", "/ib/accounts/{id}", (e) => {
   Object.keys(p.fields).forEach((k) => rec.set(k, p.fields[k]));
   if (p.fields.status !== undefined && p.fields.status !== "reserved") { rec.set("reservedBy", ""); rec.set("reservedAt", 0); }
   $app.save(rec);
+  require(`${__hooks}/audit.js`).log($app, u, "account.update", rec.getString("nama"), Object.keys(p.fields).join(", "));
   return e.json(200, L.accountOut(rec, u));
 });
 
@@ -390,7 +409,13 @@ routerAdd("DELETE", "/ib/accounts/{id}", (e) => {
   const u = L.currentUser(e);
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
   if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
-  try { $app.delete($app.findRecordById("accounts", e.request.pathValue("id"))); } catch (_) { return L.err(e, 404, "Akun tidak ditemukan."); }
+  let gone = "";
+  try {
+    const rec = $app.findRecordById("accounts", e.request.pathValue("id"));
+    gone = rec.getString("nama");
+    $app.delete(rec);
+  } catch (_) { return L.err(e, 404, "Akun tidak ditemukan."); }
+  require(`${__hooks}/audit.js`).log($app, u, "account.delete", gone, "");
   return e.json(200, { ok: true });
 });
 
@@ -498,6 +523,7 @@ routerAdd("POST", "/ib/testimoni/admin", (e) => {
   Object.keys(p.fields).forEach((k) => rec.set(k, p.fields[k]));
   rec.set("uid", "");
   $app.save(rec);
+  require(`${__hooks}/audit.js`).log($app, u, "testimoni.create", rec.getString("nama"), "");
   return e.json(200, L.testimoniOut(rec));
 });
 
@@ -534,6 +560,7 @@ routerAdd("PATCH", "/ib/testimoni/{id}", (e) => {
   if (p.error) return L.err(e, 400, p.error);
   Object.keys(p.fields).forEach((k) => rec.set(k, p.fields[k]));
   $app.save(rec);
+  require(`${__hooks}/audit.js`).log($app, u, "testimoni.update", rec.getString("nama"), Object.keys(p.fields).join(", "));
   return e.json(200, L.testimoniOut(rec));
 });
 
@@ -547,6 +574,7 @@ routerAdd("DELETE", "/ib/testimoni/{id}", (e) => {
   const owner = rec.getString("uid");
   if (!L.isAdmin(u) && (!owner || owner !== u.id)) return L.err(e, 403, "Bukan testimoni Anda.");
   try { $app.delete(rec); } catch (_) { return L.err(e, 500, "Gagal menghapus testimoni."); }
+  if (L.isAdmin(u)) require(`${__hooks}/audit.js`).log($app, u, "testimoni.delete", rec.getString("nama"), "");
   return e.json(200, { ok: true });
 });
 
@@ -571,7 +599,9 @@ routerAdd("DELETE", "/ib/users/{uid}", (e) => {
   let target;
   try { target = $app.findRecordById("users", uid); } catch (_) { return L.err(e, 404, "Pengguna tidak ditemukan."); }
   if (L.isAdmin(target)) return L.err(e, 400, "Akun admin tidak dapat dihapus dari sini.");
+  const gone = target.getString("username");
   $app.delete(target);
+  require(`${__hooks}/audit.js`).log($app, u, "user.delete", gone, "");
   return e.json(200, { ok: true });
 });
 

@@ -39,3 +39,5 @@ jobs:
           for f in backend/pb_hooks/*.js backend/pb_migrations/*.js; do
             node --check "$f"
           done
+      - name: Tes logika hook (izin, blokir pengguna, catatan aktivitas)
+        run: node backend/tests/run.js

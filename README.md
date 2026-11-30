@@ -124,6 +124,20 @@ sembunyikan, atau hapus, tanpa deploy. Stok buah dan buka/tutup toko tetap di me
   `node scripts/gen-catalog.mjs ../frontend/src/modules/services/data/services.ts`.
 - Layanan yang disembunyikan tidak tampil dan tidak bisa dipesan; layanan yang dihapus tidak mengubah pesanan lama.
 
+## Blokir pengguna, catatan aktivitas admin, dan dashboard
+- **Blokir** (panel Pengguna, tombol *Blokir* / *Buka blokir*): pengguna yang diblokir langsung keluar dari semua perangkat (token dicabut, `lib.js` `currentUser` menolaknya),
+  tidak bisa masuk (balasan 403 `blocked: true`) atau memesan. Pesanan lama tetap tersimpan. Admin tidak bisa memblokir dirinya sendiri atau admin lain.
+  Catatan alasan hanya untuk admin dan tidak pernah dikirim ke pengguna. Route: `PATCH /ib/users/{uid}/block` (`backend/pb_hooks/admin_tools.pb.js`);
+  field `blocked` dan `blockedNote` dibuat migrasi `1760000014_block_audit.js`.
+- **Aktivitas admin** (panel Aktivitas): siapa melakukan apa (ubah status atau hapus pesanan, akun, layanan, promo, iklan, testimoni, pengajuan, pengaturan toko,
+  blokir atau hapus pengguna, buka data akses akun). Hanya aksi yang berhasil dicatat, tanpa password atau isi data akses akun. Disimpan 180 hari lalu dihapus
+  otomatis (cron harian). Kode pencatat: `backend/pb_hooks/audit.js`; tiap handler admin baru sebaiknya memanggil `audit.log(...)` setelah penyimpanan sukses.
+  Route: `GET /ib/admin/logs?page=&perPage=&type=`.
+- **Dashboard**: pilihan rentang tanggal (7, 30, 90 hari, bulan ini, semua, atau tanggal sendiri). Kartu, grafik (harian, mingguan, atau bulanan menurut panjang rentang),
+  dan layanan terlaris mengikuti rentang itu; pendapatan dibandingkan dengan periode sebelumnya yang sama panjang. Dihitung di browser dari daftar pesanan (maks 2000 pesanan terbaru dari server).
+- **Tes logika**: `node backend/tests/run.js` menjalankan handler di Node dengan `$app` tiruan (izin, blokir, pencatatan). Ini tidak menggantikan `smoke-test.sh` di PocketBase sungguhan,
+  dan ikut berjalan di GitHub Actions.
+
 ## Catatan migrasi
 `backend/pb_migrations/` berisi `1760000000_indraa_init.js` (skema final) dan migrasi berikutnya dengan nomor berurutan (verifikasi email, pengajuan jual akun,
 antrean email dan promo, data akses akun joki, perangkat push, iklan, jumlah per layanan, pesanan akun, tabel `services`). Migrasi baru dijalankan otomatis

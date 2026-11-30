@@ -8,6 +8,7 @@ import type { Order } from '@/modules/orders/types';
 import AccountsPanel from './panels/AccountsPanel';
 import AdsPanel from './panels/AdsPanel';
 import DashboardPanel from './panels/DashboardPanel';
+import LogsPanel from './panels/LogsPanel';
 import OffersPanel from './panels/OffersPanel';
 import OrdersPanel from './panels/OrdersPanel';
 import PromoPanel from './panels/PromoPanel';
@@ -16,8 +17,8 @@ import StorePanel from './panels/StorePanel';
 import TestimoniPanel from './panels/TestimoniPanel';
 import UsersPanel from './panels/UsersPanel';
 
-type Panel = 'dashboard' | 'orders' | 'promo' | 'ads' | 'store' | 'layanan' | 'users' | 'akun' | 'offers' | 'testimoni';
-const PANELS: [Panel, string][] = [['dashboard', 'Dashboard'], ['orders', 'Pesanan'], ['promo', 'Promo'], ['ads', 'Iklan'], ['store', 'Toko'], ['layanan', 'Layanan'], ['users', 'Pengguna'], ['akun', 'Akun'], ['offers', 'Pengajuan'], ['testimoni', 'Testimoni']];
+type Panel = 'dashboard' | 'orders' | 'promo' | 'ads' | 'store' | 'layanan' | 'users' | 'akun' | 'offers' | 'testimoni' | 'logs';
+const PANELS: [Panel, string][] = [['dashboard', 'Dashboard'], ['orders', 'Pesanan'], ['promo', 'Promo'], ['ads', 'Iklan'], ['store', 'Toko'], ['layanan', 'Layanan'], ['users', 'Pengguna'], ['akun', 'Akun'], ['offers', 'Pengajuan'], ['testimoni', 'Testimoni'], ['logs', 'Aktivitas']];
 
 export default function AdminPage({ onLogout }: { onLogout: () => void }) {
   const { navigate } = useApp();
@@ -46,6 +47,7 @@ export default function AdminPage({ onLogout }: { onLogout: () => void }) {
         {panel === 'akun' && <AccountsPanel />}
         {panel === 'offers' && <OffersPanel offers={offers} reload={() => void reloadOffers()} />}
         {panel === 'testimoni' && <TestimoniPanel />}
+        {panel === 'logs' && <LogsPanel />}
       </div></div>
     </div>
   );

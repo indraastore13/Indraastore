@@ -59,6 +59,7 @@ routerAdd("POST", "/ib/promos", (e) => {
     $app.logger().error("simpan promo gagal", "error", String(x));
     return L.err(e, 400, "Kode promo gagal disimpan.");
   }
+  require(`${__hooks}/audit.js`).log($app, u, "promo.create", rec.getString("code"), "");
   return e.json(200, P.promoOut(rec, null));
 });
 
@@ -85,6 +86,7 @@ routerAdd("PATCH", "/ib/promos/{id}", (e) => {
     $app.logger().error("ubah promo gagal", "error", String(x));
     return L.err(e, 400, "Kode promo gagal disimpan.");
   }
+  require(`${__hooks}/audit.js`).log($app, u, "promo.update", rec.getString("code"), Object.keys(p.fields).join(", "));
   return e.json(200, P.promoOut(rec, P.statsByCode($app)[rec.getString("code")]));
 });
 
@@ -94,6 +96,12 @@ routerAdd("DELETE", "/ib/promos/{id}", (e) => {
   const u = L.currentUser(e);
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
   if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
-  try { $app.delete($app.findRecordById("promo_codes", e.request.pathValue("id"))); } catch (_) { return L.err(e, 404, "Kode promo tidak ditemukan."); }
+  let gone = "";
+  try {
+    const rec = $app.findRecordById("promo_codes", e.request.pathValue("id"));
+    gone = rec.getString("code");
+    $app.delete(rec);
+  } catch (_) { return L.err(e, 404, "Kode promo tidak ditemukan."); }
+  require(`${__hooks}/audit.js`).log($app, u, "promo.delete", gone, "");
   return e.json(200, { ok: true });
 });

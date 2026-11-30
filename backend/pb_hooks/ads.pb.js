@@ -37,6 +37,7 @@ routerAdd("POST", "/ib/ads", (e) => {
     $app.logger().error("simpan iklan gagal", "error", String(x));
     return L.err(e, 400, "Iklan gagal disimpan.");
   }
+  require(`${__hooks}/audit.js`).log($app, u, "ad.create", rec.getString("title") || rec.id, "");
   return e.json(200, A.adOut(rec));
 });
 
@@ -63,6 +64,7 @@ routerAdd("PATCH", "/ib/ads/{id}", (e) => {
     $app.logger().error("ubah iklan gagal", "error", String(x));
     return L.err(e, 400, "Iklan gagal disimpan.");
   }
+  require(`${__hooks}/audit.js`).log($app, u, "ad.update", rec.getString("title") || rec.id, Object.keys(p.fields).join(", "));
   return e.json(200, A.adOut(rec));
 });
 
@@ -71,6 +73,12 @@ routerAdd("DELETE", "/ib/ads/{id}", (e) => {
   const u = L.currentUser(e);
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
   if (!L.isAdmin(u)) return L.err(e, 403, "Hanya admin.");
-  try { $app.delete($app.findRecordById("ads", e.request.pathValue("id"))); } catch (_) { return L.err(e, 404, "Iklan tidak ditemukan."); }
+  let gone = "";
+  try {
+    const rec = $app.findRecordById("ads", e.request.pathValue("id"));
+    gone = rec.getString("title") || rec.id;
+    $app.delete(rec);
+  } catch (_) { return L.err(e, 404, "Iklan tidak ditemukan."); }
+  require(`${__hooks}/audit.js`).log($app, u, "ad.delete", gone, "");
   return e.json(200, { ok: true });
 });
