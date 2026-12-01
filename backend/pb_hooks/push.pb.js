@@ -12,6 +12,7 @@ routerAdd("POST", "/ib/push/register", (e) => {
   const MAX_DEVICES_PER_USER = 10;
   const token = L.str(L.body(e).token, 4096);
   if (token.length < 20 || token.length > 1000 || !/^[A-Za-z0-9:_.\-]+$/.test(token)) return L.err(e, 400, "Token tidak valid.");
+  if (!require(`${__hooks}/ratelimit.js`).hit($app, "push:" + u.id, 20, 60 * 60 * 1000)) return L.err(e, 429, "Terlalu sering. Coba lagi nanti.");
   try {
     let rec = null;
     try { rec = $app.findFirstRecordByData("devices", "token", token); } catch (_) { rec = null; }

@@ -18,10 +18,10 @@ class Rec {
   getDateTime(k) { return { string: () => this.d[k] }; }
   email() { return this.d.email || ''; } verified() { return !!this.d.verified; } setVerified(v) { this.d.verified = v; }
   collection() { return { name: this._col }; } refreshTokenKey() { this.tokenKeyRefreshed++; }
-  validatePassword(p) { return this.d.password === p; } newAuthToken() { return 'tok-' + this.id; }
+  validatePassword(p) { return this.d.password === p; } setPassword(p) { this.d.password = p; } newAuthToken() { return 'tok-' + this.id; }
 }
 globalThis.Record = Rec;
-const store = { users: [], admin_logs: [], orders: [] };
+const store = { users: [], admin_logs: [], orders: [], rate_limits: [] };
 const tokens = {};
 globalThis.$os = { getenv: () => '' };
 globalThis.$app = {
@@ -36,7 +36,12 @@ globalThis.$app = {
     if (sort === '-created') rows.sort((a, b) => (a.d.created < b.d.created ? 1 : -1));
     return rows.slice(offset, offset + limit);
   },
-  findFirstRecordByFilter: () => { throw new Error('nf'); },
+  findFirstRecordByFilter: (c, f, p) => {
+    const r = (store[c] || []).find((x) => p && p.k !== undefined && x.getString('key') === p.k);
+    if (!r) throw new Error('nf');
+    return r;
+  },
+  runInTransaction: (fn) => fn(globalThis.$app),
   countRecords: () => 0,
   logger: () => ({ warn() {}, error() {}, info() {} }),
   db: () => ({ newQuery: () => ({ bind() { return this; }, execute() {}, one() {} }) }),

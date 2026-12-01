@@ -132,10 +132,22 @@ fi
 
 # Rute bawaan PocketBase: data koleksi tidak boleh terbaca tamu. (Alamat publik lewat Nginx/tunnel boleh
 # membalas 404 karena jalur /api/collections tidak diteruskan; yang tidak boleh hanya 200.)
-for col in users orders order_creds mail_queue admin_logs; do
+for col in users orders order_creds mail_queue admin_logs rate_limits; do
   req GET "/api/collections/$col/records"
   if [ "$CODE" = "200" ]; then bad "koleksi $col terbaca tamu lewat API bawaan" "periksa API rules koleksi itu (harus terkunci)"; else ok "koleksi $col tidak terbaca tamu (HTTP $CODE)"; fi
 done
+
+# Alamat publik (https): panel admin PocketBase dan login superuser TIDAK boleh terjangkau dari internet.
+# (Di 127.0.0.1 panel memang terbuka, jadi pemeriksaan ini hanya jalan untuk alamat https.)
+case "$BASE" in
+  https://*)
+    req GET /_/
+    if [ "$CODE" = "200" ]; then bad "panel admin PocketBase (/_/) TERBUKA dari internet" "arahkan domain API lewat Nginx/tunnel yang hanya meneruskan /ib/ dan /api/files/ (backend/deploy/nginx-api-only.conf)"; else ok "panel admin PocketBase tidak terjangkau dari internet (HTTP $CODE)"; fi
+    req POST /api/collections/_superusers/auth-with-password "" '{"identity":"smoke-test@contoh.invalid","password":"salahsalah123"}'
+    if [ "$CODE" = "400" ] || [ "$CODE" = "200" ]; then bad "login superuser PocketBase terjangkau dari internet (HTTP $CODE)" "tebakan password superuser bisa dilakukan dari luar; batasi jalur /api/ di Nginx/tunnel"; else ok "login superuser PocketBase tidak terjangkau dari internet (HTTP $CODE)"; fi
+    ;;
+  *) skip "pemeriksaan keterbukaan panel admin hanya untuk alamat https (alamat publik)";;
+esac
 
 # ---------------------------------------------------------------- BAGIAN 2
 echo

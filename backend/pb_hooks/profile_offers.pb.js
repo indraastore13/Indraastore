@@ -14,6 +14,10 @@ routerAdd("PATCH", "/ib/auth/profile", (e) => {
   if (!L.SAFE_NAME.test(username) || !L.SAFE_NAME.test(ingame)) {
     return L.err(e, 400, "Username hanya boleh huruf, angka, spasi, . _ - (2-32 karakter).");
   }
+  // Username yang sama dengan yang sekarang tidak diperiksa ulang (akun lama tetap bisa mengubah in-game).
+  if (username !== u.getString("username") && L.reservedName(username) && !L.isAdmin(u)) {
+    return L.err(e, 400, "Username ini tidak tersedia. Pilih username lain.");
+  }
   try {
     u.set("username", username);
     u.set("ingame", ingame);
@@ -36,6 +40,8 @@ routerAdd("POST", "/ib/auth/change-password", (e) => {
   const newPassword = String(b.newPassword || "");
   if (!oldPassword || !newPassword) return L.err(e, 400, "Password lama dan baru wajib diisi.");
   if (newPassword.length < 8 || newPassword.length > 71) return L.err(e, 400, "Password baru harus 8-71 karakter.");
+  // Dibatasi supaya password lama tidak bisa ditebak dari sesi yang tercuri.
+  if (!require(`${__hooks}/ratelimit.js`).hit($app, "pw:" + u.id, 10, 15 * 60 * 1000)) return L.err(e, 429, "Terlalu banyak percobaan. Coba lagi dalam 15 menit.");
   if (!u.validatePassword(oldPassword)) return L.err(e, 400, "Password lama salah.");
   if (newPassword === oldPassword) return L.err(e, 400, "Password baru harus berbeda dari yang lama.");
   try {

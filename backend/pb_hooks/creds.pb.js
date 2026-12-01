@@ -11,6 +11,7 @@ routerAdd("PUT", "/ib/creds/{checkoutId}", (e) => {
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
   if (!C.ready()) return L.err(e, 503, "Penyimpanan data akun belum aktif. Hubungi admin.");
   const checkoutId = e.request.pathValue("checkoutId");
+  if (!require(`${__hooks}/ratelimit.js`).hit($app, "creds:" + u.id, 20, 60 * 60 * 1000)) return L.err(e, 429, "Terlalu sering memperbarui data akun. Coba lagi nanti.");
 
   // hanya pemilik, dan hanya selama ada pesanan menunggu/diproses di checkout itu
   const active = $app.countRecords("orders", $dbx.exp(

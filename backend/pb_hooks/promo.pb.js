@@ -10,6 +10,8 @@ routerAdd("POST", "/ib/promo/check", (e) => {
   L.noStore(e);
   const u = L.currentUser(e);
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  // Tanpa batas ini, pengguna mana pun bisa menebak kode promo berulang-ulang.
+  if (!require(`${__hooks}/ratelimit.js`).hit($app, "promo:" + u.id, 30, 10 * 60 * 1000)) return L.err(e, 429, "Terlalu banyak pengecekan kode promo. Coba lagi dalam beberapa menit.");
   const b = L.body(e);
   const items = Array.isArray(b.items) ? b.items : [];
   if (items.length < 1 || items.length > 30) return L.err(e, 400, "Keranjang kosong atau terlalu banyak item.");

@@ -17,8 +17,9 @@ function secret() {
 function enabled() { return secret().length > 0; }
 
 // Mengembalikan { ok: true } atau { ok: false, status, error }.
-// Bila Cloudflare tidak bisa dihubungi dari server, permintaan DILOLOSKAN (dan dicatat di log):
-// gangguan jaringan tidak boleh mengunci semua pengguna, dan penyerang tidak bisa memicu gangguan itu.
+// Bila Cloudflare tidak bisa dihubungi dari server atau membalas galat server (5xx), permintaan DILOLOSKAN (dan dicatat di log):
+// gangguan di sisi Cloudflare tidak boleh mengunci semua pengguna, dan penyerang tidak bisa memicu gangguan itu.
+// Balasan non-200 lain (mis. 4xx) bukan gangguan: permintaan DITOLAK, supaya tidak ada celah "bikin verifikasi error lalu lolos".
 function check(token) {
   const sec = secret();
   if (!sec) return { ok: true };
@@ -39,9 +40,13 @@ function check(token) {
     $app.logger().warn("captcha: siteverify tidak terjangkau, permintaan dilewatkan", "error", String(x));
     return { ok: true };
   }
-  if (res.statusCode !== 200) {
+  if (res.statusCode >= 500) {
     $app.logger().warn("captcha: siteverify membalas " + res.statusCode + ", permintaan dilewatkan");
     return { ok: true };
+  }
+  if (res.statusCode !== 200) {
+    $app.logger().error("captcha: siteverify membalas " + res.statusCode + ", permintaan ditolak. Periksa INDRAA_TURNSTILE_SECRET.");
+    return { ok: false, status: 400, error: MSG };
   }
   const j = res.json || {};
   if (j.success === true) return { ok: true };

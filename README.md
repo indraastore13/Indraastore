@@ -42,6 +42,10 @@ sudo systemctl restart pocketbase-joki
 bash ~/update/scripts/smoke-test.sh http://127.0.0.1:8110     # harus berakhir "0 gagal"
 ```
 
+## Keamanan
+Audit keamanan, perbaikan, dan daftar yang harus dicek sendiri (panel PocketBase tertutup dari internet, rahasia di `EnvironmentFile`, Firebase lama, Cloudflare, VM)
+ada di `docs/KEAMANAN.md`. Hampir semua pemeriksaan teknisnya bisa dijalankan dengan `smoke-test.sh` pada alamat https.
+
 ## Uji server (smoke test)
 `backend/scripts/smoke-test.sh ALAMAT_SERVER` memeriksa server yang sedang berjalan: health, daftar layanan, endpoint admin menolak tamu dan token ngawur,
 data koleksi tidak terbaca lewat API bawaan PocketBase, dan status CAPTCHA. Bagian utamanya aman dijalankan di server asli. Bagian akun uji

@@ -19,6 +19,7 @@ routerAdd("POST", "/ib/auth/register", (e) => {
 
   if (!username || !ingame || !email || !password) return L.err(e, 400, "Semua kolom wajib diisi.");
   if (!L.SAFE_NAME.test(username) || !L.SAFE_NAME.test(ingame)) return L.err(e, 400, "Username hanya boleh huruf, angka, spasi, . _ - (2-32 karakter).");
+  if (L.reservedName(username)) return L.err(e, 400, "Username ini tidak tersedia. Pilih username lain.");
   if (!L.EMAIL_RE.test(email)) return L.err(e, 400, "Format email tidak valid.");
   if (password.length < 8 || password.length > 71) return L.err(e, 400, "Password harus 8-71 karakter.");
 
@@ -224,6 +225,7 @@ routerAdd("POST", "/ib/orders", (e) => {
   const L = require(`${__hooks}/lib.js`);
   const u = L.currentUser(e);
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
+  if (!require(`${__hooks}/ratelimit.js`).hit($app, "order:" + u.id, 30, 60 * 60 * 1000)) return L.err(e, 429, "Terlalu banyak percobaan membuat pesanan. Coba lagi dalam beberapa menit.");
   const b = L.body(e);
 
   let ingame = L.str(b.ingame, 32);
@@ -425,6 +427,7 @@ routerAdd("POST", "/ib/accounts/{id}/reserve", (e) => {
   const u = L.currentUser(e);
   if (!u) return L.err(e, 401, "Silakan masuk terlebih dahulu.");
   const id = e.request.pathValue("id");
+  if (!require(`${__hooks}/ratelimit.js`).hit($app, "reserve:" + u.id, 30, 60 * 60 * 1000)) return L.err(e, 429, "Terlalu banyak percobaan reservasi. Coba lagi dalam beberapa menit.");
 
   let state = "ok";
   let result = null;
@@ -449,6 +452,11 @@ routerAdd("POST", "/ib/accounts/{id}/reserve", (e) => {
       ));
       if (active >= L.MAX_ACTIVE_RESERVATIONS) { state = "limit"; return; }
 
+      // Tanpa batas ini, satu pengguna bisa menahan akun incaran selamanya: reservasi, tunggu 15 menit, reservasi lagi.
+      const since = new Date(now - 6 * 60 * 60 * 1000).toISOString().replace("T", " ");
+      const tried = tx.countRecords("orders", $dbx.exp("accountId = {:a} AND uid = {:u} AND created >= {:t}", { a: rec.id, u: u.id, t: since }));
+      if (tried >= 2) { state = "cooldown"; return; }
+
       rec.set("status", "reserved");
       rec.set("reservedBy", u.id);
       rec.set("reservedAt", now);
@@ -464,6 +472,7 @@ routerAdd("POST", "/ib/accounts/{id}/reserve", (e) => {
   if (state === "notfound") return L.err(e, 404, "Akun tidak ditemukan.");
   if (state === "taken") return L.err(e, 409, "Akun sudah direservasi atau terjual.");
   if (state === "limit") return L.err(e, 429, "Anda sudah mereservasi terlalu banyak akun. Selesaikan dulu pesanan sebelumnya.");
+  if (state === "cooldown") return L.err(e, 429, "Anda sudah dua kali mereservasi akun ini dalam 6 jam terakhir. Hubungi admin lewat WhatsApp bila ingin melanjutkan.");
   const out = L.accountOut(result, u);
   const oo = L.orderOut(ord.rec);
   out.order = oo;
@@ -618,6 +627,9 @@ routerAdd("POST", "/ib/upload", (e) => {
     const since = new Date(Date.now() - 3600 * 1000).toISOString().replace("T", " ");
     const recent = $app.countRecords("uploads", $dbx.exp("uid = {:u} AND created >= {:t}", { u: u.id, t: since }));
     if (recent >= 10) return L.err(e, 429, "Terlalu banyak unggahan dalam satu jam terakhir.");
+    const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString().replace("T", " ");
+    const today = $app.countRecords("uploads", $dbx.exp("uid = {:u} AND created >= {:t}", { u: u.id, t: dayAgo }));
+    if (today >= 30) return L.err(e, 429, "Batas unggahan harian tercapai. Coba lagi besok.");
   }
 
   let files = [];

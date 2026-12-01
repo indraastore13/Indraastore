@@ -89,13 +89,13 @@ Pertama kali (atau saat pengaturan service berubah), pasang pengaturan lewat ove
 sudo systemctl edit pocketbase-joki
 ```
 
-Di editor, tempel isi `backend/deploy/pocketbase-joki.override.conf`, ganti semua nilai `ALAMAT_...` dan `GANTI_DENGAN_...` (kunci enkripsi, secret push, secret CAPTCHA), lalu simpan. Setelah itu lihat **Memasang update server** di bawah untuk menyalin file dan menjalankan ulang service.
+Di editor, tempel isi `backend/deploy/pocketbase-joki.override.conf` dan ganti nilai `ALAMAT_...` (termasuk `PUBLIC_URL`, wajib diisi). Rahasia (kunci enkripsi, secret push, secret CAPTCHA) **tidak** ditulis di sini: taruh di `/etc/indraa/pocketbase.env` (root, mode 600, contoh `backend/deploy/pocketbase-joki.env.example`); langkahnya ada di `docs/KEAMANAN.md` bagian 3.2. Lalu simpan. Setelah itu lihat **Memasang update server** di bawah untuk menyalin file dan menjalankan ulang service.
 
 ## Langkah 5: Alamat API (HTTPS)
 
 `api.indraastore.my.id` diarahkan lewat Cloudflare Tunnel ke VM. Browser menolak halaman HTTPS yang memanggil API HTTP, jadi alamat ini wajib HTTPS. Tes dari HP atau komputer: buka `https://api.indraastore.my.id/ib/health`, harus muncul `{"ok":true}`. Jangan lanjut sebelum ini berhasil.
 
-Kalau tunnel langsung menuju 8110, panel admin `/_/` ikut terbuka ke internet. Pakai password superuser yang kuat, isi **Superuser IPs** di Settings, atau teruskan hanya jalur yang dipakai website (contohnya `backend/deploy/nginx-api-only.conf`: hanya `/ib/` dan `/api/files/`). Samakan daftar `--origins` di service dengan alamat website, dan sertakan `https://localhost` untuk aplikasi Android.
+Kalau tunnel langsung menuju 8110, panel admin `/_/` ikut terbuka ke internet (`smoke-test.sh` pada alamat https akan menandainya GAGAL). Pakai password superuser yang kuat, isi **Superuser IPs** di Settings, atau teruskan hanya jalur yang dipakai website (contohnya `backend/deploy/nginx-api-only.conf`: hanya `/ib/` dan `/api/files/`). Samakan daftar `--origins` di service dengan alamat website, dan sertakan `https://localhost` untuk aplikasi Android.
 
 ## Langkah 6: Superuser dan keamanan
 

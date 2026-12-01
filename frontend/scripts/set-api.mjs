@@ -1,4 +1,4 @@
-// Mengisi alamat API di semua tempat sekaligus (config.ts, index.html, vercel.json).
+// Mengisi alamat API di semua tempat sekaligus (config.ts, index.html, public/_headers, vercel.json).
 // Pemakaian:  node scripts/set-api.mjs https://api-toko.domainanda.com
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const edits = [
   ['src/core/config.ts', /const API_ORIGIN = '[^']*';/, `const API_ORIGIN = '${origin}';`],
   ['index.html', /connect-src 'self'[^;]*; frame-src [^;]*;/, `connect-src 'self' ${origin} ${CF}; frame-src ${CF};`],
+  ['public/_headers', /connect-src 'self'[^;]*; frame-src [^;]*;/, `connect-src 'self' ${origin} ${CF}; frame-src ${CF};`],
   ['vercel.json', /connect-src 'self'[^;]*; frame-src [^;]*;/, `connect-src 'self' ${origin} ${CF}; frame-src ${CF};`],
 ];
 for (const [file, re, to] of edits) {

@@ -1,0 +1,13 @@
+# Dependabot membuka pull request otomatis bila ada pustaka frontend atau GitHub Action yang punya celah keamanan atau versi baru.
+# Pull request tidak digabung otomatis: pengecekan "Cek kode" jalan dulu, lalu Anda yang memutuskan.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

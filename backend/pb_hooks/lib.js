@@ -2,6 +2,11 @@
 // (handler PocketBase berjalan di runtime terpisah, jadi variabel di luar handler tidak terlihat.)
 
 const SAFE_NAME = /^[A-Za-z0-9 ._-]{2,32}$/;
+// Username yang menyamar sebagai pengelola toko tidak boleh dipakai pengguna biasa (admin boleh).
+const RESERVED_NAME = /admin|indraa|official|staff|moderator/i;
+function reservedName(name) {
+  return RESERVED_NAME.test(String(name || ""));
+}
 const EMAIL_RE = /^[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
 const STATUSES = ["pending", "process", "done", "cancel"];
 
@@ -217,13 +222,27 @@ function cleanFoto(v) {
   return urls.join(", ");
 }
 
-// Foto testimoni dari pengguna biasa: satu URL, wajib berasal dari unggahan toko sendiri (/api/files/uploads/).
+// Apakah url PERSIS berupa berkas unggahan toko sendiri? Hanya dua bentuk yang lolos:
+//   /api/files/uploads/<id>/<nama berkas>            (path relatif)
+//   <PUBLIC_URL>/api/files/uploads/<id>/<nama berkas> (alamat publik API sendiri, https)
+// Pemeriksaan lama hanya mencari potongan "/api/files/uploads/" di mana saja dalam teks, sehingga alamat luar seperti
+// https://situs-lain.com/x?/api/files/uploads/ ikut lolos dan bisa dipakai melacak IP pengunjung atau menampilkan gambar liar.
+function isOwnUpload(url) {
+  const m = /^(https:\/\/[A-Za-z0-9.-]+(?::\d+)?)?\/api\/files\/uploads\/[A-Za-z0-9]{6,32}\/[A-Za-z0-9._-]{1,200}$/.exec(String(url || ""));
+  if (!m) return false;
+  if (!m[1]) return true;
+  let pub = "";
+  try { pub = String($os.getenv("PUBLIC_URL") || "").trim().replace(/\/+$/, ""); } catch (_) { pub = ""; }
+  return pub !== "" && m[1].toLowerCase() === pub.toLowerCase();
+}
+
+// Foto testimoni dari pengguna biasa: satu URL, wajib berasal dari unggahan toko sendiri (lihat isOwnUpload).
 // Mengembalikan string ("" jika kosong) atau null jika tidak valid.
 function userFoto(v) {
   const foto = cleanFoto(v);
   if (foto === null || foto === "") return foto;
   if (foto.indexOf(",") !== -1 || foto.length > 2000) return null;
-  return foto.indexOf("/api/files/uploads/") !== -1 ? foto : null;
+  return isOwnUpload(foto) ? foto : null;
 }
 
 function accountPatch(b, partial) {
@@ -273,7 +292,7 @@ function userFotos(v) {
   const urls = foto.split(", ");
   if (urls.length > 5 || foto.length > 6000) return null;
   for (let i = 0; i < urls.length; i++) {
-    if (urls[i].indexOf("/api/files/uploads/") === -1) return null;
+    if (!isOwnUpload(urls[i])) return null;
   }
   return foto;
 }
@@ -336,7 +355,7 @@ const RESERVE_MS = 15 * 60 * 1000;
 const MAX_ACTIVE_RESERVATIONS = 2;
 
 module.exports = {
-  SAFE_NAME, EMAIL_RE, STATUSES, serviceOut, serviceOf,
+  SAFE_NAME, reservedName, isOwnUpload, EMAIL_RE, STATUSES, serviceOut, serviceOf,
   str, body, noStore, err,
   currentUser, isAdmin, sessionOut,
   createdMs, todayWib,
