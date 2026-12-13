@@ -10,7 +10,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, { 
     return (
       <div style={{ maxWidth: 520, margin: '15vh auto', padding: 24, fontFamily: 'system-ui, sans-serif', textAlign: 'center' }}>
         <h2 style={{ margin: '0 0 8px' }}>Halaman gagal dimuat</h2>
-        <p style={{ margin: '0 0 16px', color: '#555' }}>Terjadi kesalahan saat menampilkan website. Coba muat ulang halaman; jika tetap begini, hubungi admin.</p>
+        <p style={{ margin: '0 0 16px', color: '#555' }}>Terjadi kesalahan saat menampilkan situs web. Coba muat ulang halaman; jika tetap begini, hubungi admin.</p>
         <pre style={{ textAlign: 'left', whiteSpace: 'pre-wrap', background: '#f1f3f8', padding: 12, borderRadius: 8, fontSize: 12 }}>{String(this.state.error.message)}</pre>
         <button type="button" onClick={() => location.reload()} style={{ marginTop: 12, padding: '10px 20px', borderRadius: 8, border: 0, background: '#2563eb', color: '#fff', cursor: 'pointer' }}>Muat ulang</button>
       </div>

@@ -12,7 +12,7 @@
 const MAX_FAILS = 5;
 const WINDOW_MS = 15 * 60 * 1000;
 const LOCK_MS = 15 * 60 * 1000;
-const MSG = "Terlalu banyak percobaan login. Coba lagi dalam 15 menit, atau pakai Lupa password.";
+const MSG = "Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit, atau gunakan Lupa kata sandi.";
 
 function findRow(app, email) {
   try {

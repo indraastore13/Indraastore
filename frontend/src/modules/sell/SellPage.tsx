@@ -66,7 +66,7 @@ export default function SellPage() {
       <div className="page-subtitle">Punya akun Blox Fruits yang ingin dijual? Ajukan di sini. Admin menilai, menetapkan harga jual, lalu menghubungi Anda lewat WhatsApp.</div>
 
       <div className="notice-box">
-        <strong>Jangan kirim password atau email akun Anda lewat form ini.</strong> Serah terima akun baru dibahas langsung dengan admin lewat WhatsApp setelah pengajuan disetujui.
+        <strong>Jangan kirim kata sandi atau email akun Anda melalui formulir ini.</strong> Serah terima akun baru dibahas langsung dengan admin lewat WhatsApp setelah pengajuan disetujui.
       </div>
 
       {!user ? (

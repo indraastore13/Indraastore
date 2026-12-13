@@ -36,7 +36,6 @@ export default function Highlights() {
           );
         })}
       </div>
-      <div className="trust-more"><NavLink page="services" className="btn-link">Lihat semua layanan</NavLink></div>
     </div>
   );
 }

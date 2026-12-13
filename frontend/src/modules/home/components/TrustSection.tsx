@@ -1,21 +1,19 @@
-import { useApp } from '@/core/context';
 import { TRUST_POINTS } from '@/modules/help/content';
 import Icon, { type IconName } from '@/shared/components/Icons';
 
 // Ringkasan singkat untuk beranda; teks lengkapnya tetap ada di halaman Bantuan.
 const BRIEF: Record<string, [IconName, string]> = {
-  'Harga dihitung server': ['tag', 'Tidak bisa diubah'],
-  'Status bisa dipantau': ['eye', 'Dari Menunggu sampai Selesai'],
+  'Harga dihitung server': ['tag', 'Tidak dapat diubah'],
+  'Status dapat dipantau': ['eye', 'Dari Menunggu sampai Selesai'],
   'Ulasan terverifikasi': ['shield', 'Dari pembeli asli'],
   'Akun ditahan 15 menit': ['clock', 'Tidak diambil orang lain'],
 };
 
 export default function TrustSection() {
-  const { navigate } = useApp();
   return (
     <div className="trust-band">
       <div className="section">
-        <h2 className="section-title">Kenapa Indraa Store</h2>
+        <h2 className="section-title">Mengapa Indraa Store</h2>
         <div className="trust-grid">
           {TRUST_POINTS.map(p => {
             const [icon, brief] = BRIEF[p.title] ?? ['shield' as IconName, p.text];
@@ -27,7 +25,6 @@ export default function TrustSection() {
             );
           })}
         </div>
-        <div className="trust-more"><button className="btn-link" onClick={() => navigate('help')}>Pertanyaan umum</button></div>
       </div>
     </div>
   );

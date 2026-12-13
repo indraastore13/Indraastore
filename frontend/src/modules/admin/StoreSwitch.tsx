@@ -12,7 +12,7 @@ export default function StoreSwitch({ compact = false }: { compact?: boolean }) 
     if (busy) return;
     const ok = await confirmDialog({
       title: open ? 'Tutup toko' : 'Buka toko',
-      message: open ? 'Pelanggan tidak bisa membuat pesanan baru sampai toko dibuka lagi.' : 'Pelanggan bisa membuat pesanan lagi.',
+      message: open ? 'Pelanggan tidak dapat membuat pesanan baru sampai toko dibuka lagi.' : 'Pelanggan dapat membuat pesanan lagi.',
       confirmText: open ? 'Tutup toko' : 'Buka toko',
       danger: open,
     });

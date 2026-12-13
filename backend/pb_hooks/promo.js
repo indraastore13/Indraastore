@@ -44,7 +44,7 @@ function priceLines(items, st, app) {
     if (!svc.active) return { error: svc.name + " sedang tidak tersedia." };
     const qty = parseQty(items[i] && items[i].qty);
     if (qty === 0) return { error: "Jumlah tidak valid." };
-    if (qty > 1 && NO_QTY_CATEGORIES[svc.category]) return { error: svc.name + " hanya bisa dipesan 1x." };
+    if (qty > 1 && NO_QTY_CATEGORIES[svc.category]) return { error: svc.name + " hanya dapat dipesan 1x." };
     if (qty > QTY_MAX) return { error: "Jumlah maksimal " + QTY_MAX + " per layanan." };
     if (svc.category === "fruit" && st.fruitStock[id] !== undefined && st.fruitStock[id] <= 0) {
       return { error: "Stok " + svc.name + " sedang habis." };

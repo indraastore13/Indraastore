@@ -23,7 +23,7 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
   const fail = (prefix: string, e: unknown) => notify(prefix + (e as Error).message, 'error');
 
   const login = async (email: string, password: string, captcha?: string): Promise<LoginResult> => {
-    if (!email || !password) { notify('Email dan password wajib diisi.', 'error'); return 'error'; }
+    if (!email || !password) { notify('Email dan kata sandi wajib diisi.', 'error'); return 'error'; }
     try { const u = await authApi.login(email, password, captcha); clearPending(); setUser(u); navigate(takeReturnTo() ?? 'home'); notify(`Selamat datang, ${u.username}.`); return 'ok'; }
     catch (e) {
       fail('Gagal masuk: ', e);
@@ -34,7 +34,7 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
   // Daftar -> server mengirim kode ke email. Mengembalikan data "menunggu verifikasi", belum ada sesi.
   const register = async (p: RegisterInput): Promise<PendingVerification | null> => {
     if (!p.username || !p.email || !p.password || !p.ingame) { notify('Semua kolom wajib diisi.', 'error'); return null; }
-    if (p.password.length < 8) { notify('Password minimal 8 karakter.', 'error'); return null; }
+    if (p.password.length < 8) { notify('Kata sandi minimal 8 karakter.', 'error'); return null; }
     if (!SAFE_NAME.test(p.username) || !SAFE_NAME.test(p.ingame)) { notify('Username hanya boleh huruf, angka, spasi, . _ - (2-32 karakter).', 'error'); return null; }
     try {
       const pending = await authApi.register(p);
@@ -64,14 +64,14 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
 
   const forgotPassword = async (email: string, captcha?: string): Promise<number | null> => {
     if (!email) { notify('Email wajib diisi.', 'error'); return null; }
-    try { const r = await authApi.forgotPassword(email, captcha); notify('Jika email terdaftar, kode reset password sudah dikirim.'); return r.wait; }
+    try { const r = await authApi.forgotPassword(email, captcha); notify('Jika email terdaftar, kode reset kata sandi sudah dikirim.'); return r.wait; }
     catch (e) { fail('', e); return null; }
   };
 
   const resetPassword = async (email: string, code: string, password: string): Promise<boolean> => {
     if (!/^\d{6}$/.test(code)) { notify('Masukkan kode 6 digit dari email.', 'error'); return false; }
-    if (password.length < 8) { notify('Password minimal 8 karakter.', 'error'); return false; }
-    try { await authApi.resetPassword(email, code, password); notify('Password berhasil diganti. Silakan masuk.'); return true; }
+    if (password.length < 8) { notify('Kata sandi minimal 8 karakter.', 'error'); return false; }
+    try { await authApi.resetPassword(email, code, password); notify('Kata sandi berhasil diganti. Silakan masuk.'); return true; }
     catch (e) { fail('', e); return false; }
   };
 
@@ -82,9 +82,9 @@ export function useAuth(notify: (m: string, t?: NoticeType) => void, navigate: (
   };
 
   const changePassword = async (oldPassword: string, newPassword: string): Promise<boolean> => {
-    if (!oldPassword || !newPassword) { notify('Password lama dan baru wajib diisi.', 'error'); return false; }
-    if (newPassword.length < 8) { notify('Password baru minimal 8 karakter.', 'error'); return false; }
-    try { setUser(await authApi.changePassword(oldPassword, newPassword)); notify('Password diganti. Perangkat lain otomatis keluar.'); return true; }
+    if (!oldPassword || !newPassword) { notify('Kata sandi lama dan baru wajib diisi.', 'error'); return false; }
+    if (newPassword.length < 8) { notify('Kata sandi baru minimal 8 karakter.', 'error'); return false; }
+    try { setUser(await authApi.changePassword(oldPassword, newPassword)); notify('Kata sandi diganti. Perangkat lain otomatis keluar.'); return true; }
     catch (e) { fail('', e); return false; }
   };
 

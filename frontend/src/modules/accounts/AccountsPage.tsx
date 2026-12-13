@@ -72,7 +72,7 @@ export default function AccountsPage() {
   const share = async (a: Account) => {
     const r = await shareLink({ title: `${a.nama} | Indraa Store`, text: `${a.nama}, Level ${a.level || '—'}, ${fmt(a.harga)}`, url: accountShareUrl(a.id) });
     if (r === 'copied') notify('Link akun disalin.');
-    else if (r === 'failed') notify('Gagal membagikan link. Salin alamat dari kolom alamat browser.', 'error');
+    else if (r === 'failed') notify('Gagal membagikan tautan. Salin alamat dari kolom alamat peramban.', 'error');
   };
 
   const st = sel ? effectiveAccStatus(sel) : 'tersedia';

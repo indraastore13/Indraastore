@@ -38,19 +38,19 @@ routerAdd("POST", "/ib/auth/change-password", (e) => {
   const b = L.body(e);
   const oldPassword = String(b.oldPassword || "");
   const newPassword = String(b.newPassword || "");
-  if (!oldPassword || !newPassword) return L.err(e, 400, "Password lama dan baru wajib diisi.");
-  if (newPassword.length < 8 || newPassword.length > 71) return L.err(e, 400, "Password baru harus 8-71 karakter.");
+  if (!oldPassword || !newPassword) return L.err(e, 400, "Kata sandi lama dan baru wajib diisi.");
+  if (newPassword.length < 8 || newPassword.length > 71) return L.err(e, 400, "Kata sandi baru harus 8-71 karakter.");
   // Dibatasi supaya password lama tidak bisa ditebak dari sesi yang tercuri.
   if (!require(`${__hooks}/ratelimit.js`).hit($app, "pw:" + u.id, 10, 15 * 60 * 1000)) return L.err(e, 429, "Terlalu banyak percobaan. Coba lagi dalam 15 menit.");
-  if (!u.validatePassword(oldPassword)) return L.err(e, 400, "Password lama salah.");
-  if (newPassword === oldPassword) return L.err(e, 400, "Password baru harus berbeda dari yang lama.");
+  if (!u.validatePassword(oldPassword)) return L.err(e, 400, "Kata sandi lama salah.");
+  if (newPassword === oldPassword) return L.err(e, 400, "Kata sandi baru harus berbeda dari yang lama.");
   try {
     u.setPassword(newPassword);
     u.refreshTokenKey(); // token lama di semua perangkat langsung tidak berlaku
     $app.save(u);
   } catch (x) {
-    $app.logger().error("ganti password gagal", "error", String(x));
-    return L.err(e, 400, "Password baru ditolak. Coba password lain.");
+    $app.logger().error("ganti kata sandi gagal", "error", String(x));
+    return L.err(e, 400, "Kata sandi baru ditolak. Coba kata sandi lain.");
   }
   L.noStore(e);
   return e.json(200, L.sessionOut(u));

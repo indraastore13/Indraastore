@@ -71,7 +71,7 @@ export default function AuthPage({ onLogin, onRegister, onVerify, onResend, onFo
                 <input className="form-input" type="email" value={f.email} onChange={set('email')} placeholder="email@contoh.com" autoComplete="email" />
               </div>
               <div className="form-group">
-                <label className="form-label">Password</label>
+                <label className="form-label">Kata sandi</label>
                 <input className="form-input" type="password" value={f.password} onChange={set('password')} placeholder="Password" autoComplete={tab === 'login' ? 'current-password' : 'new-password'} />
               </div>
               {tab === 'register' && (
@@ -86,7 +86,7 @@ export default function AuthPage({ onLogin, onRegister, onVerify, onResend, onFo
                 {busy ? 'Memproses...' : turnstileWaiting(captcha) ? 'Memeriksa keamanan...' : tab === 'login' ? 'Masuk' : 'Daftar'}
               </button>
               {tab === 'login' && (
-                <div className="auth-step-actions"><button className="btn-link" onClick={() => setView('forgot')}>Lupa password?</button></div>
+                <div className="auth-step-actions"><button className="btn-link" onClick={() => setView('forgot')}>Lupa kata sandi?</button></div>
               )}
             </div>
           )}

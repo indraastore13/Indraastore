@@ -37,7 +37,7 @@ function clean(c) {
   const password = String(c.password === undefined || c.password === null ? "" : c.password);
   const codes = (Array.isArray(c.codes) ? c.codes : []).map((x) => String(x === undefined || x === null ? "" : x).trim());
   if (!USER_RE.test(username)) return { error: "Username Roblox tidak valid (3-20 karakter: huruf, angka, garis bawah)." };
-  if (password.length < 6 || password.length > 128 || /[\r\n]/.test(password)) return { error: "Password Roblox harus 6-128 karakter." };
+  if (password.length < 6 || password.length > 128 || /[\r\n]/.test(password)) return { error: "Kata sandi Roblox harus 6-128 karakter." };
   if (codes.length !== 2) return { error: "Isi tepat 2 backup code." };
   for (let i = 0; i < 2; i++) {
     if (!CODE_RE.test(codes[i])) return { error: "Backup code " + (i + 1) + " tidak valid." };

@@ -173,12 +173,12 @@ function sendMail(to, subject, html, text) {
 // Isi email hanya berisi kode (tidak ada data masukan pengguna), jadi tidak ada celah injeksi HTML/header.
 function sendCodeEmail(to, purpose, code) {
   const isReset = purpose === "reset";
-  const title = isReset ? "Atur ulang password" : "Verifikasi email";
+  const title = isReset ? "Atur ulang kata sandi" : "Verifikasi email";
   const lead = isReset
-    ? "Kami menerima permintaan untuk mengatur ulang password akun Indraa Store Anda. Masukkan kode berikut di website:"
-    : "Terima kasih sudah mendaftar di Indraa Store. Masukkan kode berikut di website untuk memverifikasi email Anda:";
+    ? "Kami menerima permintaan untuk mengatur ulang kata sandi akun Indraa Store Anda. Masukkan kode berikut di situs web:"
+    : "Terima kasih sudah mendaftar di Indraa Store. Masukkan kode berikut di situs web untuk memverifikasi email Anda:";
   const warn = isReset
-    ? "Jika Anda tidak merasa meminta ini, abaikan email ini; password Anda tidak berubah."
+    ? "Jika Anda tidak merasa meminta ini, abaikan email ini; kata sandi Anda tidak berubah."
     : "Jika Anda tidak merasa mendaftar, abaikan email ini.";
   const html =
     '<div style="font-family:Arial,Helvetica,sans-serif;background:#f5f7fa;padding:24px">' +
@@ -187,11 +187,11 @@ function sendCodeEmail(to, purpose, code) {
     '<div style="font-size:15px;font-weight:600;color:#12283f;margin:14px 0 8px">' + title + "</div>" +
     '<p style="font-size:14px;line-height:1.6;color:#333;margin:0 0 18px">' + lead + "</p>" +
     '<div style="font-size:34px;font-weight:700;letter-spacing:10px;text-align:center;color:#12283f;background:#f5f7fa;border-radius:10px;padding:16px 0 16px 10px;margin-bottom:18px">' + code + "</div>" +
-    '<p style="font-size:13px;line-height:1.6;color:#666;margin:0 0 8px">Kode berlaku 10 menit dan hanya bisa dipakai sekali. Jangan berikan kode ini kepada siapa pun, termasuk yang mengaku admin Indraa Store.</p>' +
+    '<p style="font-size:13px;line-height:1.6;color:#666;margin:0 0 8px">Kode berlaku 10 menit dan hanya dapat digunakan sekali. Jangan berikan kode ini kepada siapa pun, termasuk yang mengaku admin Indraa Store.</p>' +
     '<p style="font-size:13px;line-height:1.6;color:#666;margin:0">' + warn + "</p>" +
     "</div></div>";
   const text = title + " - Indraa Store\n\n" + lead + "\n\nKode: " + code + "\n\nBerlaku 10 menit, sekali pakai. Jangan berikan kode ini kepada siapa pun.\n" + warn;
-  sendMail(to, "Kode " + (isReset ? "reset password" : "verifikasi") + " Indraa Store: " + code, html, text);
+  sendMail(to, "Kode " + (isReset ? "reset kata sandi" : "verifikasi") + " Indraa Store: " + code, html, text);
 }
 
 module.exports = {

@@ -26,9 +26,9 @@ export default function ProfilePage({ onUpdateProfile, onChangePassword }: Props
     setChecking(true);
     const r = await checkUpdate();
     setChecking(false);
-    if (!r) notify('Tidak bisa memeriksa pembaruan. Coba lagi nanti.', 'error');
+    if (!r) notify('Tidak dapat memeriksa pembaruan. Coba lagi nanti.', 'error');
     else if (r.update) announceUpdate(r);
-    else notify('Kamu sudah memakai versi terbaru.', 'success');
+    else notify('Anda sudah memakai versi terbaru.', 'success');
   };
 
   const stats = useMemo(() => {
@@ -49,7 +49,7 @@ export default function ProfilePage({ onUpdateProfile, onChangePassword }: Props
     try { await onUpdateProfile(username.trim(), ingame.trim()); } finally { setSavingProfile(false); }
   };
   const savePassword = async () => {
-    if (pw.next !== pw.again) { notify('Konfirmasi password baru tidak sama.', 'error'); return; }
+    if (pw.next !== pw.again) { notify('Konfirmasi kata sandi baru tidak sama.', 'error'); return; }
     setSavingPw(true);
     try { if (await onChangePassword(pw.old, pw.next)) setPw({ old: '', next: '', again: '' }); } finally { setSavingPw(false); }
   };
@@ -78,7 +78,7 @@ export default function ProfilePage({ onUpdateProfile, onChangePassword }: Props
         <div className="acc-form-title">Data profil</div>
         <div className="form-group"><label className="form-label">Email</label>
           <input className="form-input" value={user.email} readOnly disabled />
-          <div className="auth-hint" style={{ margin: '0.4rem 0 0' }}>Email tidak bisa diubah karena dipakai untuk masuk dan sudah terverifikasi.</div></div>
+          <div className="auth-hint" style={{ margin: '0.4rem 0 0' }}>Email tidak dapat diubah karena digunakan untuk masuk dan sudah terverifikasi.</div></div>
         <div className="form-group"><label className="form-label">Username</label>
           <input className="form-input" value={username} maxLength={32} autoComplete="username" onChange={e => setUsername(e.target.value)} /></div>
         <div className="form-group"><label className="form-label">Username in-game (Blox Fruits)</label>
@@ -88,22 +88,22 @@ export default function ProfilePage({ onUpdateProfile, onChangePassword }: Props
       </div>
 
       <div className="checkout-form profile-card">
-        <div className="acc-form-title">Ganti password</div>
-        <div className="form-group"><label className="form-label">Password lama</label>
+        <div className="acc-form-title">Ganti kata sandi</div>
+        <div className="form-group"><label className="form-label">Kata sandi lama</label>
           <input className="form-input" type="password" autoComplete="current-password" value={pw.old} onChange={e => setPw({ ...pw, old: e.target.value })} /></div>
-        <div className="form-group"><label className="form-label">Password baru</label>
+        <div className="form-group"><label className="form-label">Kata sandi baru</label>
           <input className="form-input" type="password" autoComplete="new-password" maxLength={71} value={pw.next} onChange={e => setPw({ ...pw, next: e.target.value })} placeholder="Minimal 6 karakter" /></div>
-        <div className="form-group"><label className="form-label">Ulangi password baru</label>
+        <div className="form-group"><label className="form-label">Ulangi kata sandi baru</label>
           <input className="form-input" type="password" autoComplete="new-password" maxLength={71} value={pw.again} onChange={e => setPw({ ...pw, again: e.target.value })} /></div>
         <div className="auth-hint" style={{ margin: '0 0 0.9rem' }}>Setelah diganti, perangkat lain yang sedang masuk akan otomatis keluar.</div>
-        <button className="btn-primary" disabled={!pw.old || !pw.next || savingPw} onClick={savePassword}>{savingPw ? 'Menyimpan...' : 'Ganti Password'}</button>
+        <button className="btn-primary" disabled={!pw.old || !pw.next || savingPw} onClick={savePassword}>{savingPw ? 'Menyimpan...' : 'Ganti kata sandi'}</button>
       </div>
 
       {appVer && (
         <div className="checkout-form profile-card">
           <div className="acc-form-title">Aplikasi</div>
           <div className="auth-hint" style={{ margin: '0 0 0.9rem' }}>Versi {appVer.version} (build {appVer.build})</div>
-          <button className="btn-secondary" disabled={checking} onClick={checkNow}>{checking ? 'Memeriksa...' : 'Cek pembaruan'}</button>
+          <button className="btn-secondary" disabled={checking} onClick={checkNow}>{checking ? 'Memeriksa...' : 'Periksa pembaruan'}</button>
         </div>
       )}
     </div>

@@ -14,7 +14,7 @@ export default function CredsForm({ value, onChange, disabled }: Props) {
           value={value.username} onChange={e => set({ username: e.target.value })} />
       </div>
       <div className="form-group">
-        <label className="form-label" htmlFor="rb-pass">Password Roblox</label>
+        <label className="form-label" htmlFor="rb-pass">Kata sandi Roblox</label>
         <input id="rb-pass" className="form-input" type="password" maxLength={128} autoComplete="new-password" disabled={disabled}
           value={value.password} onChange={e => set({ password: e.target.value })} />
       </div>

@@ -45,7 +45,7 @@ export default function UsersPanel({ orders }: { orders: Order[] }) {
     finally { setBusy(false); }
   };
   const unblock = async (u: User) => {
-    if (!(await confirmDialog({ title: 'Buka blokir', message: `Pengguna \"${u.username}\" bisa masuk dan memesan lagi.`, confirmText: 'Buka blokir' }))) return;
+    if (!(await confirmDialog({ title: 'Buka blokir', message: `Pengguna \"${u.username}\" dapat masuk dan memesan lagi.`, confirmText: 'Buka blokir' }))) return;
     try { await usersApi.block(u.uid, false); notify(`Blokir \"${u.username}\" dibuka.`); void reload(); } catch (e) { notify((e as Error).message || 'Gagal membuka blokir.', 'error'); }
   };
 
@@ -74,7 +74,7 @@ export default function UsersPanel({ orders }: { orders: Order[] }) {
       </table></div>
       <Modal open={!!blockFor} onClose={() => !busy && setBlockFor(null)} label="Blokir pengguna">
         <div className="modal-title">Blokir {blockFor?.username}</div>
-        <p className="admin-section-sub">Pengguna ini langsung keluar dari semua perangkat dan tidak bisa masuk atau memesan. Pesanan yang sudah ada tetap tersimpan. Blokir bisa dibuka kapan saja.</p>
+        <p className="admin-section-sub">Pengguna ini langsung keluar dari semua perangkat dan tidak dapat masuk atau memesan. Pesanan yang sudah ada tetap tersimpan. Blokir dapat dibuka kapan saja.</p>
         <label className="form-label" htmlFor="block-note">Catatan internal (opsional, tidak terlihat oleh pengguna)</label>
         <input id="block-note" className="form-input" maxLength={200} placeholder="Contoh: chargeback, spam pesanan" value={note} onChange={e => setNote(e.target.value)} />
         <div className="modal-btns">

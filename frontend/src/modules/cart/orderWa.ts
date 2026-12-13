@@ -12,7 +12,7 @@ export function orderWaUrl(orders: Order[], ingame: string, note: string, credsS
   if (saved > 0) lines.push('', `Kode promo: ${orders[0].promoCode} (hemat ${fmt(saved)})`);
   lines.push('', `Total: ${fmt(total)}`, `Username Roblox: ${ingame}`);
   if (note) lines.push(`Catatan: ${note}`);
-  if (credsSent) lines.push('Data akun sudah saya isi di website.');
+  if (credsSent) lines.push('Data akun sudah saya isi di situs web.');
   lines.push('', 'Mohon diproses. Terima kasih.');
   return waUrl(lines.join('\n'));
 }

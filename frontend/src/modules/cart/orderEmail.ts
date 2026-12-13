@@ -12,7 +12,7 @@ export function orderEmailUrl(orders: Order[], ingame: string, note: string, cre
   if (saved > 0) lines.push('', `Kode promo: ${orders[0].promoCode} (hemat ${fmt(saved)})`);
   lines.push('', `Total: ${fmt(total)}`, `Username Roblox: ${ingame}`);
   if (note) lines.push(`Catatan: ${note}`);
-  if (credsSent) lines.push('Data akun sudah saya isi di website.');
+  if (credsSent) lines.push('Data akun sudah saya isi di situs web.');
   lines.push('', 'Mohon diproses. Terima kasih.');
   const codes = orders.slice(0, 3).map(o => o.code || o.id).join(', ') + (orders.length > 3 ? ', dll' : '');
   return mailUrl(`Konfirmasi pesanan ${codes}`, lines.join('\n'));

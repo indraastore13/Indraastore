@@ -37,8 +37,8 @@ export default function ForgotPasswordForm({ initialEmail, onRequest, onReset, o
   if (step === 'email') {
     return (
       <div className="auth-form auth-step">
-        <h2 className="auth-step-title">Lupa password</h2>
-        <p className="auth-step-text">Masukkan email akun Anda. Kami kirim kode 6 digit untuk mengatur ulang password.</p>
+        <h2 className="auth-step-title">Lupa kata sandi</h2>
+        <p className="auth-step-text">Masukkan email akun Anda. Kami mengirimkan kode 6 digit untuk mengatur ulang kata sandi.</p>
         <div className="form-group">
           <label className="form-label">Email</label>
           <input className="form-input" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="email@contoh.com" autoComplete="email" />
@@ -54,17 +54,17 @@ export default function ForgotPasswordForm({ initialEmail, onRequest, onReset, o
 
   return (
     <div className="auth-form auth-step">
-      <h2 className="auth-step-title">Atur password baru</h2>
-      <p className="auth-step-text">Jika <strong>{email.trim()}</strong> terdaftar, kode 6 digit sudah dikirim ke sana (berlaku 10 menit, cek folder Spam).</p>
+      <h2 className="auth-step-title">Atur kata sandi baru</h2>
+      <p className="auth-step-text">Jika <strong>{email.trim()}</strong> terdaftar, kode 6 digit sudah dikirim ke sana (berlaku 10 menit, periksa folder Spam).</p>
       <div className="form-group">
         <label className="form-label">Kode dari email</label>
         <CodeInput value={code} onChange={setCode} autoFocus disabled={busy} />
       </div>
       <div className="form-group">
-        <label className="form-label">Password baru</label>
+        <label className="form-label">Kata sandi baru</label>
         <input className="form-input" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Minimal 8 karakter" autoComplete="new-password" />
       </div>
-      <button className="form-submit" disabled={busy || code.length !== 6 || password.length < 8} onClick={reset}>{busy ? 'Memproses...' : 'Ganti password'}</button>
+      <button className="form-submit" disabled={busy || code.length !== 6 || password.length < 8} onClick={reset}>{busy ? 'Memproses...' : 'Ganti kata sandi'}</button>
       <TurnstileBox ctl={captcha} />
       <div className="auth-step-actions">
         <button className="btn-link" disabled={busy || left > 0 || turnstileWaiting(captcha)} onClick={request}>{left > 0 ? `Kirim ulang kode (${left} dtk)` : 'Kirim ulang kode'}</button>

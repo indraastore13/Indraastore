@@ -29,13 +29,13 @@ export default function UpdatePrompt() {
   const later = () => { if (info.force) return; if (info.latest) snooze(info.latest); setInfo(null); };
   return (
     <Modal open onClose={later} className="upd-box" label="Pembaruan aplikasi">
-      <div className="modal-title">{info.force ? 'Update diperlukan' : 'Versi baru tersedia'}</div>
+      <div className="modal-title">{info.force ? 'Pembaruan diperlukan' : 'Versi baru tersedia'}</div>
       {info.latest && <p className="upd-ver">Indraa Store versi {info.latest}</p>}
-      {info.force && <p className="upd-force">Versi aplikasi di HP kamu sudah terlalu lama. Perbarui dulu agar aplikasi tetap berfungsi.</p>}
+      {info.force && <p className="upd-force">Versi aplikasi di ponsel Anda sudah terlalu lama. Perbarui terlebih dahulu agar aplikasi tetap berfungsi.</p>}
       {info.notes && <div className="upd-notes">{info.notes}</div>}
       <div className="modal-btns">
         {!info.force && <button className="modal-btn modal-cancel" onClick={later}>Nanti</button>}
-        <button className="modal-btn modal-confirm" onClick={() => { void openUpdate(info.url); }}>Update sekarang</button>
+        <button className="modal-btn modal-confirm" onClick={() => { void openUpdate(info.url); }}>Perbarui sekarang</button>
       </div>
     </Modal>
   );

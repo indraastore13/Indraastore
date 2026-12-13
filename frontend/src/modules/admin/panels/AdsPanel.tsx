@@ -88,7 +88,7 @@ export default function AdsPanel() {
         <div className="form-group"><label className="form-label">Gambar</label>
           <input type="file" accept="image/*" onChange={e => { void upload(e.target.files?.[0]); e.target.value = ''; }} />
           {status && <div style={{ fontSize: '0.8rem', marginTop: '0.4rem' }}>{status}</div>}
-          <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>Disarankan 1200 x 600 piksel (perbandingan 2:1). Bagian pinggir gambar bisa terpotong sedikit di layar yang berbeda.</div>
+          <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>Disarankan 1200 x 600 piksel (perbandingan 2:1). Bagian pinggir gambar dapat terpotong sedikit di layar yang berbeda.</div>
           <input className="form-input" style={{ marginTop: '0.5rem' }} value={f.image} onChange={e => set('image', e.target.value)} placeholder="atau tempel URL gambar https://..." />
           {f.image.trim() && <img className="ad-preview" src={f.image.trim()} alt="Pratinjau iklan" />}</div>
         <div className="form-group"><label className="form-label">Judul (opsional)</label>
@@ -97,7 +97,7 @@ export default function AdsPanel() {
         <div className="form-group"><label className="form-label">Saat diketuk, pelanggan dibawa ke</label>
           <select className="form-input" value={f.target} onChange={e => set('target', e.target.value as AdTarget)}>
             <option value="none">Tidak ke mana-mana (hanya pengumuman)</option>
-            <option value="page">Halaman di website</option>
+            <option value="page">Halaman di situs web</option>
             <option value="wa">WhatsApp</option>
           </select></div>
         {f.target === 'page' && (
@@ -107,7 +107,7 @@ export default function AdsPanel() {
         {f.target === 'wa' && (
           <div className="form-group"><label className="form-label">Pesan WhatsApp</label>
             <textarea className="form-input" rows={3} maxLength={300} value={f.waText} onChange={e => set('waText', e.target.value)} placeholder="Contoh: Halo, saya tertarik dengan Akun Lv 2550 yang di iklan." />
-            <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>Terisi otomatis di chat pelanggan. Kosong = pesan umum yang menyebut judul iklan. Dikirim ke nomor WhatsApp toko.</div></div>
+            <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>Terisi otomatis di percakapan pelanggan. Kosong = pesan umum yang menyebut judul iklan. Dikirim ke nomor WhatsApp toko.</div></div>
         )}
         <div className="form-group"><label className="form-label">Urutan</label>
           <input className="form-input" type="number" min={0} max={9999} step={1} value={f.sort} onChange={e => set('sort', e.target.value)} />

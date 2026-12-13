@@ -21,7 +21,7 @@ routerAdd("POST", "/ib/auth/register", (e) => {
   if (!L.SAFE_NAME.test(username) || !L.SAFE_NAME.test(ingame)) return L.err(e, 400, "Username hanya boleh huruf, angka, spasi, . _ - (2-32 karakter).");
   if (L.reservedName(username)) return L.err(e, 400, "Username ini tidak tersedia. Pilih username lain.");
   if (!L.EMAIL_RE.test(email)) return L.err(e, 400, "Format email tidak valid.");
-  if (password.length < 8 || password.length > 71) return L.err(e, 400, "Password harus 8-71 karakter.");
+  if (password.length < 8 || password.length > 71) return L.err(e, 400, "Kata sandi harus 8-71 karakter.");
 
   // CAPTCHA diperiksa sebelum apa pun yang menyentuh akun atau mengirim email.
   const cap = require(`${__hooks}/captcha.js`).check(b.captcha);
@@ -82,7 +82,7 @@ routerAdd("POST", "/ib/auth/login", (e) => {
   const b = L.body(e);
   const email = L.str(b.email, 200).toLowerCase();
   const password = String(b.password || "");
-  if (!email || !password) return L.err(e, 400, "Email dan password wajib diisi.");
+  if (!email || !password) return L.err(e, 400, "Email dan kata sandi wajib diisi.");
 
   // CAPTCHA lebih dulu: tebakan password tanpa token lolos CAPTCHA tidak sampai ke penghitung gagal-login
   // (jadi orang lain juga tidak bisa mengunci akun Anda dengan menembak email Anda).
@@ -97,7 +97,7 @@ routerAdd("POST", "/ib/auth/login", (e) => {
   if (!rec || !rec.validatePassword(password)) {
     // dicatat untuk email apa pun (ada/tidak), supaya balasannya tidak membedakan akun yang ada
     if (LK.recordFailure(email)) return L.err(e, 429, LK.MSG);
-    return L.err(e, 401, "Email atau password salah.");
+    return L.err(e, 401, "Email atau kata sandi salah.");
   }
   LK.clear(email); // password benar: penghitung gagal dihapus
 

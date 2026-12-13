@@ -80,7 +80,7 @@ routerAdd("POST", "/ib/auth/forgot", (e) => {
   try {
     O.sendCodeEmail(email, "reset", issued.code);
   } catch (x) {
-    $app.logger().error("kirim kode reset password gagal", "error", String(x));
+    $app.logger().error("kirim kode reset kata sandi gagal", "error", String(x));
     O.invalidate(email, "reset");
   }
   return e.json(200, same);
@@ -98,7 +98,7 @@ routerAdd("POST", "/ib/auth/reset", (e) => {
   const password = String(b.password || "");
   if (!L.EMAIL_RE.test(email) || !O.CODE_RE.test(code)) return L.err(e, 400, O.BAD_CODE);
   // password dicek SEBELUM kode dipakai, supaya kode yang benar tidak hangus gara-gara password terlalu pendek
-  if (password.length < 8 || password.length > 71) return L.err(e, 400, "Password harus 8-71 karakter.");
+  if (password.length < 8 || password.length > 71) return L.err(e, 400, "Kata sandi harus 8-71 karakter.");
 
   const r = O.verifyCode(email, "reset", code, null);
   if (!r.ok) return L.err(e, 400, r.locked ? "Terlalu banyak percobaan salah. Minta kode baru." : O.BAD_CODE);
@@ -111,8 +111,8 @@ routerAdd("POST", "/ib/auth/reset", (e) => {
     rec.setVerified(true); // pemilik email terbukti menerima kode
     $app.save(rec);
   } catch (x) {
-    $app.logger().error("reset password gagal disimpan", "error", String(x));
-    return L.err(e, 400, "Password baru ditolak. Coba password lain.");
+    $app.logger().error("reset kata sandi gagal disimpan", "error", String(x));
+    return L.err(e, 400, "Kata sandi baru ditolak. Coba kata sandi lain.");
   }
   O.discard(email, "verify");
   require(`${__hooks}/loginlock.js`).clear(email); // jalan keluar bila akun sempat terkunci karena salah-salah login
@@ -132,7 +132,7 @@ cronAdd("indraaCodesCleanup", "17 * * * *", () => {
 // ---------- matikan jalur bawaan PocketBase yang akan menyaingi alur di atas ----------
 // (alur bawaan memakai tautan, bukan kode, dan tidak lewat aturan batas di sini)
 onRecordRequestPasswordResetRequest((e) => {
-  throw new BadRequestError("Gunakan menu Lupa password di website.");
+  throw new BadRequestError("Gunakan menu Lupa kata sandi di situs web.");
 }, "users");
 onRecordRequestVerificationRequest((e) => {
   throw new BadRequestError("Gunakan kode verifikasi yang dikirim saat mendaftar.");

@@ -6,7 +6,7 @@ import './IntroSplash.css';
 const SLIDES = [
   { kicker: 'Selamat datang di', title: 'Indraa Store', sub: 'Layanan joki dan jual beli akun Blox Fruits' },
   { kicker: 'Cara pesan', title: 'Pilih & Kirim', sub: 'Pilih layanan, kirim pesanan, lalu konfirmasi lewat WhatsApp' },
-  { kicker: 'Siap mulai?', title: 'Yuk, Lihat Layanan', sub: 'Masuk atau daftar untuk memesan' },
+  { kicker: 'Siap mulai?', title: 'Lihat Layanan', sub: 'Masuk atau daftar untuk memesan' },
 ];
 const SLIDE_MS = 2000;    // lama tiap slide
 const EXIT_MS = 380;      // fade-out slide sebelum pindah

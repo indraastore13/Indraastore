@@ -82,12 +82,12 @@ export default function PromoPanel() {
   return (
     <>
       <div className="admin-section-title">Kode Promo</div>
-      <div className="admin-section-sub">Buat dan atur kode diskon untuk pesanan layanan. Satu kali checkout dihitung satu pemakaian; pesanan yang dibatalkan mengembalikan kuota.</div>
+      <div className="admin-section-sub">Buat dan atur kode diskon untuk pesanan layanan. Satu kali pemesanan dihitung satu pemakaian; pesanan yang dibatalkan mengembalikan kuota.</div>
       <div className="checkout-form">
         <div className="acc-form-title">{editing ? `Edit kode: ${editing.code}` : 'Buat kode promo'}</div>
         <div className="form-group"><label className="form-label">Kode</label>
           <input className="form-input" value={f.code} maxLength={24} disabled={!!editing} placeholder="Contoh: HEMAT10" onChange={e => set('code', e.target.value.toUpperCase().replace(/\s+/g, ''))} />
-          <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>{editing ? 'Kode tidak bisa diubah. Buat kode baru bila perlu.' : 'Huruf besar, angka, - atau _ (3-24 karakter).'}</div></div>
+          <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>{editing ? 'Kode tidak dapat diubah. Buat kode baru bila perlu.' : 'Huruf besar, angka, - atau _ (3-24 karakter).'}</div></div>
         <div className="form-group"><label className="form-label">Jenis potongan</label>
           <select className="form-input" value={f.type} onChange={e => set('type', e.target.value as PromoType)}><option value="percent">Persen (%)</option><option value="fixed">Nominal (Rp)</option></select></div>
         {field('value', f.type === 'percent' ? 'Besar potongan (%)' : 'Besar potongan (Rp)', f.type === 'percent' ? '1 sampai 100.' : 'Minimal Rp 1.000. Tidak pernah melebihi total belanja.', f.type === 'percent' ? 1 : 1000)}

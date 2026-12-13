@@ -47,7 +47,7 @@ export default function CartPage({ items, onRemove, onSetQty, onCheckout }: Prop
     try {
       const r = await promoApi.check(code, items.map(c => ({ serviceId: c.id, qty: c.qty })));
       setPromo(r); setPromoInput(r.code);
-    } catch (e) { setPromo(null); setPromoMsg((e as Error).message || 'Kode promo tidak dapat dipakai.'); }
+    } catch (e) { setPromo(null); setPromoMsg((e as Error).message || 'Kode promo tidak dapat digunakan.'); }
     finally { setPromoBusy(false); }
   };
   const removePromo = () => { setPromo(null); setPromoInput(''); setPromoMsg(''); };
@@ -112,7 +112,7 @@ export default function CartPage({ items, onRemove, onSetQty, onCheckout }: Prop
             )}
             <div className="form-group">
               <label className="form-label">Catatan Tambahan (Opsional)</label>
-              <textarea className="form-input" rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="Opsional. Jangan tulis password atau kode akun di sini." />
+              <textarea className="form-input" rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="Opsional. Jangan tulis kata sandi atau kode akun di sini." />
             </div>
           </div>
           {needsCreds && (

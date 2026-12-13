@@ -54,7 +54,7 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
   };
   const closeForm = () => { if (!busy) { setFormOpen(false); setEditing(null); } };
   const removeMine = async (t: T) => {
-    if (!(await confirmDialog({ title: 'Hapus testimoni', message: 'Testimoni Anda akan dihapus dan tidak bisa dikembalikan.', confirmText: 'Hapus', danger: true, cancelText: 'Kembali' }))) return;
+    if (!(await confirmDialog({ title: 'Hapus testimoni', message: 'Testimoni Anda akan dihapus dan tidak dapat dikembalikan.', confirmText: 'Hapus', danger: true, cancelText: 'Kembali' }))) return;
     try { await testimoniApi.remove(t.id); notify('Testimoni dihapus.'); void reload(); }
     catch (e) { notify((e as Error).message || 'Gagal menghapus testimoni.', 'error'); }
   };

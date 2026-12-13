@@ -6,17 +6,17 @@ interface Meta { title: string; description: string; index: boolean; }
 
 // Judul + deskripsi per halaman. Halaman pribadi (masuk, keranjang, pesanan, profil, admin) diberi noindex.
 const META: Record<Page, Meta> = {
-  home: { title: 'Indraa Store | Joki dan Jual Beli Akun Blox Fruits', description: 'Layanan joki Blox Fruits, jual beli buah, dan akun Blox Fruits dengan harga jelas. Pesan lewat website, konfirmasi lewat WhatsApp, status pesanan bisa dipantau.', index: true },
+  home: { title: 'Indraa Store | Joki dan Jual Beli Akun Blox Fruits', description: 'Layanan joki Blox Fruits, jual beli buah, dan akun Blox Fruits dengan harga jelas. Pesan lewat situs web, konfirmasi lewat WhatsApp, status pesanan dapat dipantau.', index: true },
   services: { title: 'Layanan Joki dan Buah Blox Fruits | Indraa Store', description: 'Daftar layanan joki level, raid, dan buah Blox Fruits lengkap dengan harga. Pilih layanan, tambahkan ke keranjang, lalu konfirmasi lewat WhatsApp.', index: true },
   accounts: { title: 'Akun Blox Fruits Dijual | Indraa Store', description: 'Akun Blox Fruits siap beli: level, buah permanent, gamepass, dan item tercantum jelas. Akun direservasi sementara saat Anda menghubungi admin.', index: true },
   sell: { title: 'Jual Akun Blox Fruits | Indraa Store', description: 'Punya akun Blox Fruits yang ingin dijual? Ajukan lewat form, admin menilai dan menghubungi Anda lewat WhatsApp.', index: true },
   testimoni: { title: 'Testimoni Pelanggan | Indraa Store', description: 'Ulasan asli dari pelanggan Indraa Store. Ulasan dari pembeli yang pesanannya sudah selesai diberi tanda pembelian terverifikasi.', index: true },
   help: { title: 'Bantuan dan Pertanyaan Umum | Indraa Store', description: 'Cara pesan, cara kerja reservasi akun, pembatalan pesanan, dan tips bertransaksi aman di Indraa Store.', index: true },
   legal: { title: 'Syarat dan Kebijakan Privasi | Indraa Store', description: 'Syarat layanan dan kebijakan privasi Indraa Store, termasuk cara data akun joki disimpan dan dihapus.', index: true },
-  download: { title: 'Download Aplikasi Android | Indraa Store', description: 'Download aplikasi Android Indraa Store (APK) untuk memesan joki Blox Fruits dan memantau status pesanan dengan notifikasi.', index: true },
+  download: { title: 'Unduh Aplikasi Android | Indraa Store', description: 'Unduh aplikasi Android Indraa Store (APK) untuk memesan joki Blox Fruits dan memantau status pesanan dengan notifikasi.', index: true },
   orders: { title: 'Pesanan Saya | Indraa Store', description: 'Pantau status pesanan Anda.', index: false },
   cart: { title: 'Keranjang | Indraa Store', description: 'Periksa pesanan sebelum checkout.', index: false },
-  profile: { title: 'Profil Saya | Indraa Store', description: 'Kelola profil dan password akun Anda.', index: false },
+  profile: { title: 'Profil Saya | Indraa Store', description: 'Kelola profil dan kata sandi akun Anda.', index: false },
   auth: { title: 'Masuk atau Daftar | Indraa Store', description: 'Masuk atau daftar akun Indraa Store.', index: false },
   admin: { title: 'Admin | Indraa Store', description: 'Panel admin.', index: false },
 };

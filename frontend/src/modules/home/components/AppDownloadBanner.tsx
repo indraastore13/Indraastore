@@ -12,9 +12,9 @@ export default function AppDownloadBanner() {
         <span className="ic-tile sm"><Icon name="phone" size={22} /></span>
         <div className="app-banner-body">
           <div className="app-banner-title">Pakai aplikasi Android Indraa Store</div>
-          <div className="app-banner-text">Notifikasi status pesanan langsung di HP kamu.</div>
+          <div className="app-banner-text">Notifikasi status pesanan langsung di ponsel Anda.</div>
         </div>
-        <NavLink page="download" className="btn-primary app-banner-btn">Download Aplikasi</NavLink>
+        <NavLink page="download" className="btn-primary app-banner-btn">Unduh Aplikasi</NavLink>
       </div>
     </div>
   );

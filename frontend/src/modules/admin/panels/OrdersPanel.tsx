@@ -91,7 +91,7 @@ export default function OrdersPanel({ orders, reload, initialFilter }: { orders:
           {row('Username', shown.username)}
           {row('Password', shown.password)}
           {shown.codes.map((c, i) => row(`Backup code ${i + 1}`, c))}
-          <p className="creds-note">Klik nilai untuk menyalin. Data hilang otomatis saat semua pesanan checkout ini selesai atau dibatalkan. Jangan dibagikan atau disimpan di tempat lain.</p>
+          <p className="creds-note">Klik nilai untuk menyalin. Data hilang otomatis saat semua pesanan dalam pemesanan ini selesai atau dibatalkan. Jangan dibagikan atau disimpan di tempat lain.</p>
         </>}
         <div className="modal-btns"><button className="modal-btn modal-cancel" onClick={() => setShown(null)}>Tutup</button></div>
       </Modal>

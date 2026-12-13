@@ -80,7 +80,7 @@ export default function App() {
   useEffect(() => { initPush((title, body) => notify(body ? `${title}: ${body}` : title), (r) => setPage(pageFromPath(r))); }, [notify, setPage]);
   useEffect(() => {
     if (!user || !isNative()) return;
-    void registerPush().then(ok => { if (!ok) notify('Izinkan notifikasi di pengaturan HP agar info pesanan masuk.', 'error'); });
+    void registerPush().then(ok => { if (!ok) notify('Izinkan notifikasi di pengaturan ponsel agar info pesanan masuk.', 'error'); });
   }, [user?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => installReveal(), []);

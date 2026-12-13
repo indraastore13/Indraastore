@@ -42,7 +42,7 @@ function layout(title, paragraphsHtml, blocksHtml, ctaLabel, ctaPath) {
     '<div style="font-size:20px;font-weight:700;color:#12283f;margin-bottom:4px">Indraa <span style="color:#c9a15c">Store</span></div>' +
     '<div style="font-size:16px;font-weight:600;color:#12283f;margin:14px 0 10px">' + esc(title) + "</div>" +
     paragraphsHtml + (blocksHtml || "") + cta +
-    '<p style="font-size:12px;line-height:1.6;color:#8a94a3;margin:22px 0 0;border-top:1px solid #e3e8ef;padding-top:14px">Email ini dikirim otomatis karena Anda memiliki akun di Indraa Store. Admin tidak pernah meminta password atau kode verifikasi Anda.</p>' +
+    '<p style="font-size:12px;line-height:1.6;color:#8a94a3;margin:22px 0 0;border-top:1px solid #e3e8ef;padding-top:14px">Email ini dikirim otomatis karena Anda memiliki akun di Indraa Store. Admin tidak pernah meminta kata sandi atau kode verifikasi Anda.</p>' +
     "</div></div>"
   );
 }
@@ -120,7 +120,7 @@ function buildOrderCreated(username, orders) {
 const ACC_LEAD = {
   process: "Pembayaran Anda sudah dikonfirmasi dan admin sedang menyiapkan akun yang Anda beli.",
   done: "Akun yang Anda beli sudah diserahkan. Terima kasih sudah berbelanja di Indraa Store.",
-  cancel: "Pesanan akun Anda dibatalkan, bisa karena reservasi 15 menit habis atau dibatalkan admin. Bila Anda masih ingin membelinya, buka menu Akun dan pilih akunnya lagi.",
+  cancel: "Pesanan akun Anda dibatalkan, baik karena reservasi 15 menit habis atau dibatalkan admin. Bila Anda masih ingin membelinya, buka menu Akun dan pilih akunnya lagi.",
 };
 const STATUS_COPY = {
   process: { title: "Pesanan sedang diproses", lead: "Admin sudah mulai mengerjakan pesanan Anda." },
@@ -132,7 +132,7 @@ function buildOrderStatus(username, order, status) {
   const c = STATUS_COPY[status];
   if (!c) return null;
   const lead = order.accountId && ACC_LEAD[status] ? ACC_LEAD[status] : c.lead;
-  const extra = status === "done" ? P("Kalau puas dengan layanannya, Anda bisa menuliskan testimoni di website. Ulasan Anda membantu pembeli lain.") : "";
+  const extra = status === "done" ? P("Apabila puas dengan layanannya, Anda dapat menuliskan testimoni di situs web. Ulasan Anda membantu pembeli lain.") : "";
   const html = layout(
     c.title,
     P("Halo " + esc(username) + ", " + esc(lead)),
