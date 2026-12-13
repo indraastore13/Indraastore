@@ -1,0 +1,10 @@
+.bnav { display: none; }
+@media (max-width: 640px) {
+  .bnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; background: #fff; border-top: 1px solid rgba(20,35,54,0.12); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .bnav-item { flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.7rem; font-weight: 500; color: #666; text-decoration: none; }
+  .bnav-item.active { color: #1b3a5c; font-weight: 700; }
+  .bnav-ic { position: relative; display: flex; }
+  .bnav-count { position: absolute; top: -6px; right: -10px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #d65c5c; color: #fff; font-size: 0.65rem; font-weight: 700; line-height: 16px; text-align: center; }
+  body.has-bottomnav { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  body.has-bottomnav .toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+}

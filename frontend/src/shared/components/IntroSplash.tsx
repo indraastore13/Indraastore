@@ -11,7 +11,7 @@ const SLIDES = [
 const SLIDE_MS = 2000;    // lama tiap slide
 const EXIT_MS = 380;      // fade-out slide sebelum pindah
 const CURTAIN_MS = 850;   // lama tirai naik
-const ONCE_PER_SESSION = false; // true = hanya tampil sekali per tab (tidak diulang saat refresh)
+const ONCE_PER_SESSION = true;  // true = hanya tampil sekali per tab (tidak diulang saat refresh)
 const SEEN_KEY = 'indraastore_intro_seen';
 
 function shouldSkip(): boolean {

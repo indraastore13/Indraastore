@@ -9,12 +9,19 @@ import { credsApi, ordersApi } from './api';
 import CredsForm from './components/CredsForm';
 import { cleanCreds, credsError, emptyCreds } from './creds';
 import SkeletonCards from '@/shared/components/Skeleton';
+import './orders2.css';
 import { OrderStepper } from './components/OrderStepper';
 import { StatusBadge } from './components/StatusBadge';
 import { statusMap } from './constants';
 import { orderLabel } from './label';
 import type { Creds, Order, Status } from './types';
 import { confirmDialog } from '@/shared/components/ConfirmDialog';
+
+const HINT: Partial<Record<Status, string>> = {
+  pending: 'Menunggu konfirmasi admin. Lanjutkan lewat WhatsApp bila belum.',
+  process: 'Pesanan sedang dikerjakan admin.',
+  done: 'Pesanan selesai. Terima kasih sudah berbelanja.',
+};
 
 export default function OrdersPage({ onReorder }: { onReorder: (serviceId: number, qty: number) => void }) {
   const { user, navigate, notify, services } = useApp();
@@ -64,6 +71,7 @@ export default function OrdersPage({ onReorder }: { onReorder: (serviceId: numbe
               <div className="order-name">{orderLabel(o)}</div>
               <div className="order-id">{o.code || o.id}</div>
               <div className="order-date">{o.date} · {o.ingame}</div>
+              {HINT[o.status] && <div className="order-hint">{HINT[o.status]}</div>}
               {o.accountId && o.status === 'pending' && <div className="order-date">Akun ditahan 15 menit sejak pesanan dibuat. Lanjutkan lewat WhatsApp admin, atau pesanan dibatalkan otomatis.</div>}
             </div>
             <div className="order-meta">
@@ -73,7 +81,7 @@ export default function OrdersPage({ onReorder }: { onReorder: (serviceId: numbe
               {o.status === 'done' && !o.accountId && <button className="action-btn" style={{ marginTop: '0.4rem' }} disabled={!canReorder(o)} title={canReorder(o) ? '' : 'Layanan ini sedang tidak tersedia'} onClick={() => onReorder(o.serviceId, o.qty)}>Pesan lagi</button>}
               {o.status === 'pending' && <button className="action-btn action-cancel" style={{ marginTop: '0.4rem' }} onClick={() => cancel(o)}>Batalkan</button>}
               {o.hasCreds && (o.status === 'pending' || o.status === 'process') && <button className="action-btn" style={{ marginTop: '0.4rem' }} onClick={() => setCredOrder(o)}>Perbarui data akun</button>}
-              {o.status !== 'cancel' && o.status !== 'done' && <a className="order-help" target="_blank" rel="noreferrer" href={waUrl(`Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${orderLabel(o)}).`)}>WhatsApp admin</a>}
+              {o.status !== 'cancel' && o.status !== 'done' && <a className="order-help order-help-btn" target="_blank" rel="noreferrer" href={waUrl(`Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${orderLabel(o)}).`)}>Chat admin tentang pesanan ini</a>}
             </div>
             <OrderStepper status={o.status} />
           </div>

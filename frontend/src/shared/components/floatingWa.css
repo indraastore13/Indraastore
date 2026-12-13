@@ -1,0 +1,11 @@
+.fwa { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 150; display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+.fwa-label { background: #fff; color: #0a0a0a; border: 1px solid rgba(20,35,54,0.12); border-radius: 999px; padding: 0.4rem 0.85rem; font-size: 0.8rem; font-weight: 600; box-shadow: 0 4px 16px rgba(20,35,54,0.14); }
+.fwa-btn { width: 54px; height: 54px; border-radius: 50%; background: #25a244; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(20,35,54,0.28); transition: transform 0.2s ease; }
+.fwa:hover .fwa-btn { transform: scale(1.06); }
+.fwa:active .fwa-btn { transform: scale(0.96); }
+.fwa:focus-visible .fwa-btn { outline: 3px solid #1b3a5c; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .fwa-label { display: none; }
+  body.has-bottomnav .fwa { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .fwa-btn { transition: none; } }

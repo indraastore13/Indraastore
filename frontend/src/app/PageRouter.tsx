@@ -1,10 +1,12 @@
+import { lazy, Suspense } from 'react';
 import type { Page } from '@/core/types';
 import type { LoginResult } from '@/app/hooks/useAuth';
 import type { PendingVerification, RegisterInput } from '@/modules/auth/types';
 import type { Testimoni } from '@/modules/testimoni/types';
 import type { Creds } from '@/modules/orders/types';
 import AccountsPage from '@/modules/accounts/AccountsPage';
-import AdminPage from '@/modules/admin/AdminPage';
+// Panel admin dimuat hanya saat dibuka, supaya pengunjung biasa tidak ikut mengunduhnya.
+const AdminPage = lazy(() => import('@/modules/admin/AdminPage'));
 import AuthPage from '@/modules/auth/AuthPage';
 import CartPage from '@/modules/cart/CartPage';
 import type { CartItem } from '@/modules/cart/useCart';
@@ -52,6 +54,6 @@ export default function PageRouter(p: Props) {
     case 'orders': return <OrdersPage onReorder={p.onReorder} />;
     case 'cart': return <CartPage items={p.cartItems} onRemove={p.onRemoveFromCart} onSetQty={p.onSetCartQty} onCheckout={p.onCheckout} />;
     case 'auth': return <AuthPage onLogin={p.onLogin} onRegister={p.onRegister} onVerify={p.onVerify} onResend={p.onResend} onForgot={p.onForgot} onReset={p.onReset} onBack={p.onBackHome} />;
-    case 'admin': return <AdminPage onLogout={p.onLogout} />;
+    case 'admin': return <Suspense fallback={null}><AdminPage onLogout={p.onLogout} /></Suspense>;
   }
 }

@@ -12,6 +12,8 @@ import TestiDetail from '@/modules/testimoni/components/TestiDetail';
 import type { Testimoni } from '@/modules/testimoni/types';
 import Modal from '@/shared/components/Modal';
 import IntroSplash from '@/shared/components/IntroSplash';
+import BottomNav from '@/shared/components/BottomNav';
+import FloatingWa from '@/shared/components/FloatingWa';
 import Navbar from '@/shared/components/Navbar';
 import Notification from '@/shared/components/Notification';
 import PageRouter from './PageRouter';
@@ -90,13 +92,21 @@ export default function App() {
   const checkingSession = !ready && (page === 'cart' || page === 'orders' || page === 'profile' || page === 'admin');
 
   useEffect(() => { applySeo(view); }, [view]);
+  // Menu bawah (HP) dan tombol WhatsApp tampil di halaman publik; tidak di Masuk dan Admin.
+  const showChrome = view !== 'auth' && view !== 'admin';
+  useEffect(() => {
+    document.body.classList.toggle('has-bottomnav', showChrome);
+    return () => document.body.classList.remove('has-bottomnav');
+  }, [showChrome]);
 
   return (
     <AppCtx.Provider value={{ user, isAdmin, settings, services, navigate: setPage, notify, reloadSettings, accountId, openAccount, closeAccount }}>
       <IntroSplash />
       <Notification {...notice} />
       <ConfirmHost />
-      {view !== 'auth' && view !== 'admin' && <Navbar cartCount={cart.count} onLogout={logout} />}
+      {showChrome && <Navbar cartCount={cart.count} onLogout={logout} />}
+      {showChrome && <BottomNav view={view} cartCount={cart.count} />}
+      {showChrome && <FloatingWa />}
       <div key={view} className="page-fade">
       {!checkingSession && <PageRouter view={view} cartItems={cart.items} onAddToCart={cart.add} onRemoveFromCart={cart.remove} onSetCartQty={cart.setQty} onCheckout={checkout} onReorder={reorder}
         onLogin={login} onRegister={register} onVerify={verifyEmail} onResend={resendCode} onForgot={forgotPassword} onReset={resetPassword} onUpdateProfile={updateProfile} onChangePassword={changePassword} onLogout={logout} onBackHome={() => setPage('home')} onOpenTesti={setTesti} onPhoto={setPhoto} />}
