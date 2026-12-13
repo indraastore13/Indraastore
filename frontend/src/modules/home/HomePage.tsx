@@ -1,4 +1,5 @@
 import type { Testimoni } from '@/modules/testimoni/types';
+import AdPopup from './components/AdPopup';
 import AdSlider from './components/AdSlider';
 import HeroSection from './components/HeroSection';
 import Highlights from './components/Highlights';
@@ -17,6 +18,7 @@ export default function HomePage({ onOpenTesti, onPhoto }: Props) {
       <PromoBanner />
       <HeroSection />
       <AdSlider />
+      <AdPopup />
       <Highlights />
       <HowItWorks />
       <SectionDivider />

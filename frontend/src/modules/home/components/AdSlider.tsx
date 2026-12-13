@@ -1,62 +1,103 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
 import { waUrl } from '@/core/lib/contact';
 import { adsApi } from '@/modules/ads/api';
 import type { PublicAd } from '@/modules/ads/types';
-import Modal from '@/shared/components/Modal';
 import Icon from '@/shared/components/Icons';
 import '@/modules/ads/ads.css';
 
 const AUTOPLAY_MS = 5000;
+const RESUME_MS = 6000;
 const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Diingat selama halaman belum di-refresh, supaya popup tidak muncul lagi setiap kembali ke Beranda.
-let dismissed = false;
+// Ukuran satu langkah geser (lebar slide + jarak) dan indeks terjauh yang bisa dicapai.
+function metrics(el: HTMLElement) {
+  const first = el.firstElementChild as HTMLElement | null;
+  const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+  const step = first ? first.offsetWidth + gap : 0;
+  const max = el.scrollWidth - el.clientWidth;
+  return { step, max, last: step > 0 ? Math.max(0, Math.round(max / step)) : 0 };
+}
 
-// Iklan mengambang (popup) di beranda. Dikelola admin di panel Iklan; tidak tampil bila belum ada iklan yang tayang.
-// Pindah dengan tombol < >, panah keyboard, atau geser jari. Setelah ditutup, tombol "Promo" membukanya lagi.
+// Iklan slide di beranda. Dikelola admin di panel Iklan; bagian ini tidak tampil sama sekali bila belum ada iklan yang tayang
+// atau data gagal dimuat. Geser dengan jari atau panah; berjalan sendiri dan berhenti saat disentuh atau diarahkan kursor.
 export default function AdSlider() {
   const { navigate } = useApp();
   const { data } = usePoll(adsApi.list, { ads: [] as PublicAd[] }, [], 300000);
   const [broken, setBroken] = useState<string[]>([]); // gambar yang gagal dimuat disembunyikan
   const ads = data.ads.filter(a => !broken.includes(a.id));
 
-  const [open, setOpen] = useState(!dismissed);
-  const [index, setIndex] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
-  const touchX = useRef<number | null>(null);
+  const resumeTimer = useRef<number | undefined>(undefined);
+  const raf = useRef(0);
+  const [index, setIndex] = useState(0);
+  const [pages, setPages] = useState(1);
+  const [scrollable, setScrollable] = useState(false);
 
-  const count = ads.length;
-  const current = count ? index % count : 0;
-  const go = (dir: 1 | -1) => setIndex((current + dir + count) % count);
-  const close = () => { dismissed = true; pausedRef.current = false; setOpen(false); };
+  const measure = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const m = metrics(el);
+    const can = m.max > 2 && m.step > 0;
+    setScrollable(can);
+    setPages(can ? m.last + 1 : 1);
+    setIndex(can ? Math.min(Math.round(el.scrollLeft / m.step), m.last) : 0);
+  }, []);
 
-  // Ganti otomatis; hitungan diulang setiap kali slide berpindah.
   useEffect(() => {
-    if (!open || count < 2 || reduceMotion()) return;
-    const t = window.setInterval(() => { if (!pausedRef.current && !document.hidden) setIndex((current + 1) % count); }, AUTOPLAY_MS);
+    measure();
+    const el = trackRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure, ads.length]);
+
+  const goTo = useCallback((i: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const { step } = metrics(el);
+    el.scrollTo({ left: i * step, behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }, []);
+
+  const go = useCallback((dir: 1 | -1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const { step, last } = metrics(el);
+    if (step <= 0) return;
+    let next = Math.round(el.scrollLeft / step) + dir;
+    if (next > last) next = 0;
+    if (next < 0) next = last;
+    goTo(next);
+  }, [goTo]);
+
+  useEffect(() => {
+    if (!scrollable || reduceMotion()) return;
+    const t = window.setInterval(() => { if (!pausedRef.current && !document.hidden) go(1); }, AUTOPLAY_MS);
     return () => window.clearInterval(t);
-  }, [open, count, current]);
+  }, [scrollable, go]);
+  useEffect(() => () => { window.clearTimeout(resumeTimer.current); cancelAnimationFrame(raf.current); }, []);
 
-  useEffect(() => {
-    if (!open || count < 2) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') setIndex(i => (i + 1) % count);
-      if (e.key === 'ArrowLeft') setIndex(i => (i - 1 + count) % count);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, count]);
+  const onScroll = () => {
+    cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(() => {
+      const el = trackRef.current;
+      if (!el) return;
+      const { step, last } = metrics(el);
+      if (step > 0) setIndex(Math.min(Math.round(el.scrollLeft / step), last));
+    });
+  };
+  const pause = () => { window.clearTimeout(resumeTimer.current); pausedRef.current = true; };
+  const resume = (delay = 0) => { window.clearTimeout(resumeTimer.current); resumeTimer.current = window.setTimeout(() => { pausedRef.current = false; }, delay); };
 
-  if (count === 0) return null;
-  const a = ads[current];
+  if (ads.length === 0) return null;
 
-  const slide = () => {
+  const slide = (a: PublicAd) => {
     const body = (
       <>
-        <img className="ad-img" src={a.image} alt={a.title} draggable={false}
+        <img className="ad-img" src={a.image} alt={a.title} loading="lazy" decoding="async" draggable={false}
           onError={() => setBroken(b => (b.includes(a.id) ? b : [...b, a.id]))} />
         {a.title && <span className="ad-cap">{a.title}</span>}
       </>
@@ -68,42 +109,35 @@ export default function AdSlider() {
     }
     if (a.target === 'page' && a.page) {
       const page = a.page;
-      return <button key={a.id} type="button" className="ad-slide ad-link" aria-label={label} onClick={() => { close(); navigate(page); }}>{body}</button>;
+      return <button key={a.id} type="button" className="ad-slide ad-link" aria-label={label} onClick={() => navigate(page)}>{body}</button>;
     }
     return <div key={a.id} className="ad-slide">{body}</div>;
   };
 
-  // Portal ke <body> agar posisi "fixed" tidak terpengaruh animasi halaman.
-  return createPortal(
-    <>
-      <Modal open={open} onClose={close} className="ad-popup" label="Iklan dan promo">
-        <div className="ad-wrap"
-          onMouseEnter={() => { pausedRef.current = true; }} onMouseLeave={() => { pausedRef.current = false; }}
-          onTouchStart={e => { pausedRef.current = true; touchX.current = e.touches[0].clientX; }}
-          onTouchEnd={e => {
-            pausedRef.current = false;
-            const dx = touchX.current === null ? 0 : e.changedTouches[0].clientX - touchX.current;
-            if (count > 1 && Math.abs(dx) > 50) { e.preventDefault(); go(dx < 0 ? 1 : -1); }
-          }}>
-          {slide()}
-          <button type="button" className="ad-close" aria-label="Tutup iklan" onClick={close}>&times;</button>
-          {count > 1 && (
-            <>
-              <button type="button" className="ad-nav prev" aria-label="Iklan sebelumnya" onClick={() => go(-1)}><Icon name="arrow" size={20} /></button>
-              <button type="button" className="ad-nav next" aria-label="Iklan berikutnya" onClick={() => go(1)}><Icon name="arrow" size={20} /></button>
-            </>
-          )}
+  return (
+    <div className="ad-section" role="region" aria-roledescription="carousel" aria-label="Iklan dan promo">
+      <div className="ad-wrap"
+        onMouseEnter={pause} onMouseLeave={() => resume(0)}
+        onFocus={pause} onBlur={() => resume(0)}
+        onTouchStart={pause} onTouchEnd={() => resume(RESUME_MS)} onTouchCancel={() => resume(RESUME_MS)}>
+        <div className="ad-track" ref={trackRef} data-count={Math.min(ads.length, 3)} onScroll={onScroll}
+          tabIndex={0} onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } }}>
+          {ads.map(slide)}
         </div>
-        {count > 1 && (
-          <div className="ad-dots">
-            {ads.map((ad, i) => (
-              <button key={ad.id} type="button" className={`ad-dot ${i === current ? 'on' : ''}`} aria-label={`Ke iklan ${i + 1}`} aria-current={i === current} onClick={() => setIndex(i)} />
-            ))}
-          </div>
+        {scrollable && (
+          <>
+            <button type="button" className="ad-nav prev" aria-label="Iklan sebelumnya" onClick={() => go(-1)}><Icon name="arrow" size={18} /></button>
+            <button type="button" className="ad-nav next" aria-label="Iklan berikutnya" onClick={() => go(1)}><Icon name="arrow" size={18} /></button>
+          </>
         )}
-      </Modal>
-      {!open && <button type="button" className="ad-fab" onClick={() => setOpen(true)}>Promo</button>}
-    </>,
-    document.body,
+      </div>
+      {scrollable && pages > 1 && (
+        <div className="ad-dots">
+          {Array.from({ length: pages }, (_, i) => (
+            <button key={i} type="button" className={`ad-dot ${i === index ? 'on' : ''}`} aria-label={`Ke iklan ${i + 1}`} aria-current={i === index} onClick={() => goTo(i)} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
