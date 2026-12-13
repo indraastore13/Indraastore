@@ -1,4 +1,5 @@
 import { SUPPORT_EMAIL } from '@/core/config';
+import { isNative } from '@/core/native/push';
 import Icon from '@/shared/components/Icons';
 import NavLink from '@/shared/components/NavLink';
 
@@ -10,6 +11,7 @@ export default function HomeFooter() {
         <NavLink page="help" className="btn-link">Bantuan</NavLink>
         <NavLink page="sell" className="btn-link">Jual Akun</NavLink>
         <NavLink page="testimoni" className="btn-link">Testimoni</NavLink>
+        {!isNative() && <NavLink page="download" className="btn-link">Aplikasi Android</NavLink>}
         <NavLink page="legal" className="btn-link">Syarat dan Privasi</NavLink>
       </div>
       © {new Date().getFullYear()} Indraa Store

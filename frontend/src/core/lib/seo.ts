@@ -13,6 +13,7 @@ const META: Record<Page, Meta> = {
   testimoni: { title: 'Testimoni Pelanggan | Indraa Store', description: 'Ulasan asli dari pelanggan Indraa Store. Ulasan dari pembeli yang pesanannya sudah selesai diberi tanda pembelian terverifikasi.', index: true },
   help: { title: 'Bantuan dan Pertanyaan Umum | Indraa Store', description: 'Cara pesan, cara kerja reservasi akun, pembatalan pesanan, dan tips bertransaksi aman di Indraa Store.', index: true },
   legal: { title: 'Syarat dan Kebijakan Privasi | Indraa Store', description: 'Syarat layanan dan kebijakan privasi Indraa Store, termasuk cara data akun joki disimpan dan dihapus.', index: true },
+  download: { title: 'Download Aplikasi Android | Indraa Store', description: 'Download aplikasi Android Indraa Store (APK) untuk memesan joki Blox Fruits dan memantau status pesanan dengan notifikasi.', index: true },
   orders: { title: 'Pesanan Saya | Indraa Store', description: 'Pantau status pesanan Anda.', index: false },
   cart: { title: 'Keranjang | Indraa Store', description: 'Periksa pesanan sebelum checkout.', index: false },
   profile: { title: 'Profil Saya | Indraa Store', description: 'Kelola profil dan password akun Anda.', index: false },

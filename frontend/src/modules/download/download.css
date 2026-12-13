@@ -1,0 +1,41 @@
+/* Halaman /aplikasi dan banner unduh di beranda. Memakai variabel warna global. */
+.dl-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--card-shadow); padding: 1.25rem; }
+.dl-card-title { font-weight: 700; font-size: 1.05rem; }
+.dl-card-text { font-size: 0.85rem; color: var(--text2); margin-top: 0.2rem; line-height: 1.5; }
+.dl-main { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.dl-logo { border-radius: 16px; flex-shrink: 0; }
+.dl-main-body { flex: 1 1 200px; min-width: 0; }
+.dl-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.dl-chips li { font-size: 0.75rem; font-weight: 600; color: var(--cyan); background: var(--bg4); border-radius: 999px; padding: 0.2rem 0.65rem; }
+.dl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none; padding: 0.8rem 1.6rem; }
+.dl-note { flex: 0 0 100%; font-size: 0.82rem; color: var(--text3); line-height: 1.55; border-top: 1px solid var(--border); padding-top: 0.8rem; }
+.dl-native { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.dl-native > div { flex: 1 1 200px; }
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; margin-top: 1rem; }
+.dl-benefit { display: flex; gap: 0.85rem; align-items: flex-start; background: var(--bg3); border: 1px solid var(--border); border-radius: 14px; padding: 1rem; }
+.dl-benefit-title { font-weight: 700; margin-bottom: 0.25rem; }
+.dl-benefit-text { font-size: 0.85rem; line-height: 1.55; color: var(--text2); }
+.dl-steps { list-style: none; counter-reset: dl; display: flex; flex-direction: column; gap: 0.75rem; }
+.dl-steps li { counter-increment: dl; position: relative; padding-left: 2.6rem; }
+.dl-steps li::before { content: counter(dl); position: absolute; left: 0; top: 0; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: #fff; background: var(--cyan); }
+.dl-step-title { font-weight: 700; }
+.dl-step-text { font-size: 0.88rem; line-height: 1.6; color: var(--text2); margin-top: 0.15rem; }
+.dl-safe { margin-top: 1.75rem; background: var(--bg4); border-radius: 14px; padding: 1rem 1.25rem; font-size: 0.85rem; line-height: 1.6; color: var(--text2); }
+.dl-safe-title { font-weight: 700; color: var(--text); margin-bottom: 0.35rem; }
+.dl-safe details { margin-top: 0.7rem; }
+.dl-safe summary { cursor: pointer; font-weight: 600; color: var(--cyan); }
+.dl-safe details p { margin: 0.5rem 0; }
+.dl-hash { display: block; font-size: 0.75rem; word-break: break-all; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.75rem; user-select: all; }
+
+.app-banner-wrap { max-width: 1200px; margin: 2rem auto 0; padding: 0 2rem; }
+.app-banner { display: flex; align-items: center; gap: 1rem; background: linear-gradient(135deg, rgba(27,58,92,0.07), rgba(201,161,92,0.18)); border: 1px solid var(--border); border-radius: 16px; padding: 1rem 1.25rem; }
+.app-banner-body { flex: 1; min-width: 0; }
+.app-banner-title { font-weight: 700; }
+.app-banner-text { font-size: 0.85rem; color: var(--text2); margin-top: 0.15rem; }
+.app-banner-btn { text-decoration: none; white-space: nowrap; padding: 0.65rem 1.25rem; }
+@media (max-width: 640px) {
+  .app-banner-wrap { padding: 0 1rem; }
+  .app-banner { flex-wrap: wrap; }
+  .app-banner-btn { flex: 0 0 100%; text-align: center; }
+  .dl-btn { flex: 0 0 100%; }
+}

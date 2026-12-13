@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
+import { useAppVersion } from '@/core/hooks/useAppVersion';
 import { fmt } from '@/core/lib/format';
+import { announceUpdate, checkUpdate } from '@/core/native/appUpdate';
 import { ordersApi } from '@/modules/orders/api';
 import type { Order } from '@/modules/orders/types';
 
@@ -18,6 +20,16 @@ export default function ProfilePage({ onUpdateProfile, onChangePassword }: Props
   const [savingProfile, setSavingProfile] = useState(false);
   const [pw, setPw] = useState({ old: '', next: '', again: '' });
   const [savingPw, setSavingPw] = useState(false);
+  const appVer = useAppVersion(); // hanya terisi di aplikasi Android
+  const [checking, setChecking] = useState(false);
+  const checkNow = async () => {
+    setChecking(true);
+    const r = await checkUpdate();
+    setChecking(false);
+    if (!r) notify('Tidak bisa memeriksa pembaruan. Coba lagi nanti.', 'error');
+    else if (r.update) announceUpdate(r);
+    else notify('Kamu sudah memakai versi terbaru.', 'success');
+  };
 
   const stats = useMemo(() => {
     const done = orders.filter(o => o.status === 'done');
@@ -86,6 +98,14 @@ export default function ProfilePage({ onUpdateProfile, onChangePassword }: Props
         <div className="auth-hint" style={{ margin: '0 0 0.9rem' }}>Setelah diganti, perangkat lain yang sedang masuk akan otomatis keluar.</div>
         <button className="btn-primary" disabled={!pw.old || !pw.next || savingPw} onClick={savePassword}>{savingPw ? 'Menyimpan...' : 'Ganti Password'}</button>
       </div>
+
+      {appVer && (
+        <div className="checkout-form profile-card">
+          <div className="acc-form-title">Aplikasi</div>
+          <div className="auth-hint" style={{ margin: '0 0 0.9rem' }}>Versi {appVer.version} (build {appVer.build})</div>
+          <button className="btn-secondary" disabled={checking} onClick={checkNow}>{checking ? 'Memeriksa...' : 'Cek pembaruan'}</button>
+        </div>
+      )}
     </div>
   );
 }

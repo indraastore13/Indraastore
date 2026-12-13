@@ -10,6 +10,7 @@ const AdminPage = lazy(() => import('@/modules/admin/AdminPage'));
 import AuthPage from '@/modules/auth/AuthPage';
 import CartPage from '@/modules/cart/CartPage';
 import type { CartItem } from '@/modules/cart/useCart';
+import DownloadPage from '@/modules/download/DownloadPage';
 import HelpPage from '@/modules/help/HelpPage';
 import HomePage from '@/modules/home/HomePage';
 import LegalPage from '@/modules/legal/LegalPage';
@@ -49,6 +50,7 @@ export default function PageRouter(p: Props) {
     case 'sell': return <SellPage />;
     case 'help': return <HelpPage />;
     case 'legal': return <LegalPage />;
+    case 'download': return <DownloadPage />;
     case 'profile': return <ProfilePage onUpdateProfile={p.onUpdateProfile} onChangePassword={p.onChangePassword} />;
     case 'testimoni': return <TestimoniPage onOpen={p.onOpenTesti} onPhoto={p.onPhoto} />;
     case 'orders': return <OrdersPage onReorder={p.onReorder} />;

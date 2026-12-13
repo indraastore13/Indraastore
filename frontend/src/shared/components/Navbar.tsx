@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/core/context';
+import { useAppVersion } from '@/core/hooks/useAppVersion';
 import type { Page } from '@/core/types';
 import NavLink from './NavLink';
 import './navAnim.css';
@@ -13,6 +14,7 @@ const roll = (text: string, i: number) => <span className="nav-roll" style={{ ['
 export default function Navbar({ cartCount, onLogout }: { cartCount: number; onLogout: () => void }) {
   const { user, isAdmin, settings, navigate } = useApp();
   const [open, setOpen] = useState(false);
+  const ver = useAppVersion(); // null di browser biasa, jadi label hanya muncul di dalam aplikasi
   // Tunggu animasi pembuka selesai, baru teks navbar muncul.
   const [anim, setAnim] = useState<'wait' | 'play' | 'done'>(played ? 'done' : 'wait');
   useEffect(() => {
@@ -79,6 +81,13 @@ export default function Navbar({ cartCount, onLogout }: { cartCount: number; onL
             </div>
           </div>
         ) : <NavLink page="auth" className="nav-btn primary" onNavigate={closeMenus}>{roll('Masuk', 4)}</NavLink>}
+        {ver && (
+          <div className="nav-version" aria-label={`Versi aplikasi ${ver.version}`}>
+            <span className="nav-version-dot" aria-hidden="true" />
+            <span className="nav-version-name">Indraa Store</span>
+            <span className="nav-version-num">Versi {ver.version}</span>
+          </div>
+        )}
       </div>
     </nav>
   );

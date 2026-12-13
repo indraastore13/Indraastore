@@ -19,6 +19,8 @@ const PATHS = {
   bolt: <path d="M13 3L5 13.5h6L10 21l8-10.5h-6z" />,
   fruit: <><circle cx="12" cy="14" r="6" /><path d="M12 8c0-3 2-4 4-4 0 3-1.5 4-4 4z" /></>,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  download: <><path d="M12 4v11" /><path d="M7.5 11l4.5 4.5 4.5-4.5" /><path d="M5 19.5h14" /></>,
+  phone: <><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></>,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

@@ -22,3 +22,10 @@ export const SUPPORT_WA = '62895321940805';
 // Alamat publik website (dipakai untuk SEO: canonical, sitemap, data terstruktur). Tanpa garis miring di akhir.
 export const SITE_URL = 'https://www.indraastore.my.id';
 export const SITE_NAME = 'Indraa Store';
+
+// Aplikasi Android (APK) yang diunduh dari halaman /aplikasi. Letakkan file di frontend/public/downloads/indraa-store.apk,
+// lalu jalankan `npm run apk-info` agar versi, ukuran, dan SHA-256 di halaman ikut diperbarui.
+// Bisa juga diarahkan ke alamat lain (mis. GitHub Releases) dengan mengganti APP_APK_URL.
+export const APP_APK_URL = '/downloads/indraa-store.apk';
+export const APP_APK_FILENAME = 'indraa-store.apk';
+export const APP_MIN_ANDROID = '7.0'; // sesuai minSdkVersion 24 di android/variables.gradle

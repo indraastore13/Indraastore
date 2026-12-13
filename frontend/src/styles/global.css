@@ -936,6 +936,9 @@ nav.nav-hidden { transform: translateY(-100%); }
    drawer keliatan buram/redup padahal itu overlay-nya yang nutup di atas. */
 nav.drawer-active { z-index: 302; }
 
+/* Label versi hanya untuk drawer mobile */
+.nav-version { display: none; }
+
 /* --- Navbar mobile: menu jadi drawer sliding dari kanan --- */
 @media (max-width: 640px) {
   nav { padding: 0 1rem; height: 56px; }
@@ -988,6 +991,22 @@ nav.drawer-active { z-index: 302; }
   .nav-links.open .nav-btn:nth-of-type(8) { transition-delay: 0.40s; }
 
   .nav-links .nav-btn.primary { text-align: center; }
+
+  /* Label versi aplikasi di dasar drawer (hanya tampil di dalam APK) */
+  .nav-version {
+    display: flex !important;
+    margin-top: auto;
+    padding: 1rem 0.4rem 0;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    position: relative;
+    padding-left: 1.3rem;
+  }
+  .nav-version-dot { position: absolute; left: 0.4rem; top: 1.38rem; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(201,161,92,0.7); }
+  .nav-version-name { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.45); }
+  .nav-version-num { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.02em; color: var(--gold); }
   .nav-links .cart-badge { display: flex; align-items: center; }
   .nav-links .cart-count { position: static; margin-left: 0.5rem; }
 }

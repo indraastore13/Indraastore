@@ -5,6 +5,7 @@ import RatingStrip from './components/RatingStrip';
 import './components/home2.css';
 import AdPopup from './components/AdPopup';
 import AdSlider from './components/AdSlider';
+import AppDownloadBanner from './components/AppDownloadBanner';
 import HeroSection from './components/HeroSection';
 import Highlights from './components/Highlights';
 import PromoBanner from './components/PromoBanner';
@@ -26,6 +27,7 @@ export default function HomePage({ onOpenTesti, onPhoto }: Props) {
       <AdSlider />
       <AdPopup />
       <Highlights />
+      <AppDownloadBanner />
       <HowItWorks />
       <SectionDivider />
       <TrustSection />
