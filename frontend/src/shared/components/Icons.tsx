@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 // Ikon garis sederhana (24x24) buatan sendiri, mengikuti warna teks sekitarnya (currentColor).
 const PATHS = {
+  menu: <><path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" /></>,
   home: <><path d="M4 11l8-7 8 7" /><path d="M6 10v9h12v-9" /></>,
   orders: <><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.7 2.7L16 9.5" /></>,
   star: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z" />,

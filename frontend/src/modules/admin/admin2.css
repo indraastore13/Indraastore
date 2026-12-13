@@ -1,0 +1,60 @@
+/* ---- saklar toko ---- */
+.store-sw { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; padding: 0.6rem 0.8rem; margin: 0.5rem 0 0.25rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg3); cursor: pointer; font-family: inherit; color: var(--text); text-align: left; }
+.store-sw:disabled { opacity: 0.6; cursor: progress; }
+.store-sw-text { display: flex; flex-direction: column; line-height: 1.25; }
+.store-sw-text small { font-size: 0.7rem; color: var(--text3); }
+.store-sw-text b { font-size: 0.9rem; color: var(--red); }
+.store-sw.on .store-sw-text b { color: var(--green); }
+.store-sw-track { position: relative; width: 38px; height: 22px; border-radius: 11px; background: #b9bfc9; flex-shrink: 0; transition: background 0.2s; }
+.store-sw.on .store-sw-track { background: var(--green); }
+.store-sw-knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+.store-sw.on .store-sw-knob { transform: translateX(16px); }
+.store-sw:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.store-sw.compact { width: auto; margin: 0; padding: 0.3rem 0.6rem; gap: 0.5rem; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25); color: #fff; }
+.store-sw.compact .store-sw-text b { color: #ff8f8f; }
+.store-sw.compact.on .store-sw-text b { color: #7fe0b0; }
+
+/* ---- sidebar desktop: judul kelompok ---- */
+.admin-sidebar .sidebar-section { margin: 1.1rem 0 0.3rem 0.75rem; }
+.admin-sidebar .sidebar-badge { margin-left: auto; }
+
+/* ---- kartu angka yang bisa diklik ---- */
+.stat-card.stat-card-link { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; cursor: pointer; font: inherit; color: inherit; transition: border-color 0.2s, transform 0.2s; }
+.stat-card.stat-card-link:hover { border-color: var(--cyan); transform: translateY(-2px); }
+.stat-card.stat-card-link .stat-card-sub { color: var(--cyan); text-decoration: underline; }
+
+/* ---- kartu pesanan (HP) ---- */
+.ord-cards { display: none; }
+.ord-card { background: var(--bg3); border: 1px solid var(--border); border-left: 4px solid var(--border2); border-radius: 12px; padding: 0.9rem 1rem; }
+.ord-card.st-pending { border-left-color: #BA7517; }
+.ord-card.st-process { border-left-color: #185FA5; }
+.ord-card.st-done { border-left-color: var(--green); }
+.ord-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; }
+.ord-card-name { margin-top: 0.4rem; font-weight: 700; }
+.ord-card-meta { margin-top: 0.15rem; font-size: 0.8rem; color: var(--text3); }
+.ord-card-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.ord-card-actions .action-btn { min-height: 40px; padding: 0.45rem 1rem; margin: 0; }
+
+/* ---- bar atas, tab bawah, dan lembar "Lainnya" (HP) ---- */
+.admin-mtop, .admin-bnav, .admin-more-backdrop { display: none; }
+@media (max-width: 640px) {
+  .admin-layout .admin-sidebar { display: none; }
+  .admin-layout { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .admin-mtop { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 110; height: 52px; padding: 0 0.9rem; background: #000; color: #fff; }
+  .admin-mlogo { display: flex; align-items: center; gap: 0.45rem; font-weight: 700; color: var(--gold); }
+  .admin-mlogo img { height: 28px; width: auto; background: #fff; border-radius: 6px; padding: 2px; }
+  .admin-bnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; background: #fff; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .admin-bnav-item { flex: 1; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: transparent; font-family: inherit; font-size: 0.7rem; font-weight: 500; color: var(--text3); cursor: pointer; }
+  .admin-bnav-item.active { color: var(--cyan); font-weight: 700; }
+  .admin-bnav-ic { position: relative; display: flex; }
+  .admin-bnav-badge { position: absolute; top: -6px; right: -10px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--orange); color: #fff; font-size: 0.65rem; font-weight: 700; line-height: 16px; text-align: center; }
+  .admin-more-backdrop { display: block; position: fixed; inset: 0; z-index: 130; background: rgba(0,0,0,0.45); }
+  .admin-more { position: absolute; left: 0; right: 0; bottom: 0; max-height: 80vh; overflow-y: auto; background: #fff; border-radius: 16px 16px 0 0; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px)); }
+  .admin-more-title { font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text3); margin: 0.9rem 0 0.4rem; }
+  .admin-more-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+  .admin-more-item { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 0.9rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg3); font-family: inherit; font-size: 0.9rem; color: var(--text); cursor: pointer; }
+  .admin-more-item.active { border-color: var(--cyan); color: var(--cyan); font-weight: 700; }
+  .admin-panel .ord-table-wrap { display: none; }
+  .ord-cards { display: flex; flex-direction: column; gap: 0.75rem; }
+  body.has-adminnav .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+}

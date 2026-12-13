@@ -40,7 +40,7 @@ function buckets(from: string, to: string): { list: Bucket[]; unit: string } {
   return { unit: 'bulanan', list: list.slice(-24) };
 }
 
-export default function DashboardPanel({ orders, pendingOffers, goOffers }: { orders: Order[]; pendingOffers: number; goOffers: () => void }) {
+export default function DashboardPanel({ orders, pendingOffers, goOffers, goOrders }: { orders: Order[]; pendingOffers: number; goOffers: () => void; goOrders: (f: Status) => void }) {
   const today = todayWib();
   const [preset, setPreset] = useState<Preset>('30');
   const [cFrom, setCFrom] = useState(() => addDays(today, -29));
@@ -90,7 +90,7 @@ export default function DashboardPanel({ orders, pendingOffers, goOffers }: { or
 
   const recent = byNewest(orders).slice(0, 5);
   const cards: [string, string | number, string?][] = [
-    ['Total pesanan', list.length], ['Menunggu', count('pending')], ['Diproses', count('process')], ['Selesai', count('done')],
+    ['Total pesanan', list.length], ['Menunggu', count('pending'), count('pending') > 0 ? 'Buka daftar' : undefined], ['Diproses', count('process'), count('process') > 0 ? 'Buka daftar' : undefined], ['Selesai', count('done')],
     ['Pendapatan', fmt(revenue), delta], ['Rata-rata per hari', fmt(Math.round(revenue / range.days))],
   ];
   const rangeText = range.from === range.to ? dm(range.from) : `${range.from} s/d ${range.to}`;
@@ -114,7 +114,11 @@ export default function DashboardPanel({ orders, pendingOffers, goOffers }: { or
         <div className="notice-box admin-alert"><span><strong>{pendingOffers} pengajuan jual akun</strong> menunggu penilaian.</span>
           <button className="action-btn action-process" onClick={goOffers}>Tinjau</button></div>
       )}
-      <div className="stats-grid">{cards.map(([l, v, sub]) => <div className="stat-card" key={l}><div className="stat-card-label">{l}</div><div className="stat-card-val">{v}</div>{sub && <div className="stat-card-sub">{sub}</div>}</div>)}</div>
+      <div className="stats-grid">{cards.map(([l, v, sub]) => {
+        const target: Status | null = l === 'Menunggu' && sub ? 'pending' : l === 'Diproses' && sub ? 'process' : null;
+        const inner = <><div className="stat-card-label">{l}</div><div className="stat-card-val">{v}</div>{sub && <div className="stat-card-sub">{sub}</div>}</>;
+        return target ? <button type="button" className="stat-card stat-card-link" key={l} onClick={() => goOrders(target)}>{inner}</button> : <div className="stat-card" key={l}>{inner}</div>;
+      })}</div>
       <div className="admin-h2">Pendapatan ({chart.unit})</div>
       <div className="admin-section-sub" style={{ marginBottom: '1rem' }}>Pesanan selesai, dihitung per tanggal pesanan dibuat.</div>
       <div className={`week-chart ${dense ? 'dense' : ''}`} role="img" aria-label={`Grafik pendapatan ${chart.unit}, ${rangeText}`}>
