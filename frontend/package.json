@@ -7,10 +7,13 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "set-api": "node scripts/set-api.mjs"
+    "set-api": "node scripts/set-api.mjs",
+    "apk-info": "node scripts/apk-info.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
     "@capacitor/core": "^8.6.2",
     "@capacitor/push-notifications": "^8.1.3",
     "react": "^18.3.1",
