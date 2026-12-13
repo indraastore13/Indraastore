@@ -23,7 +23,16 @@ export default function AdPopup() {
   const [broken, setBroken] = useState<string[]>([]); // gambar yang gagal dimuat disembunyikan
   const ads = data.ads.filter(a => !broken.includes(a.id));
 
-  const [open, setOpen] = useState(!dismissed);
+  const [open, setOpen] = useState(false);
+  // Popup muncul setelah animasi pembuka dan teks navbar selesai.
+  useEffect(() => {
+    if (dismissed) return;
+    let t: number | undefined;
+    const show = () => { t = window.setTimeout(() => setOpen(true), 1600); };
+    if (document.querySelector('.intro')) window.addEventListener('intro:done', show, { once: true });
+    else show();
+    return () => { window.removeEventListener('intro:done', show); window.clearTimeout(t); };
+  }, []);
   const [index, setIndex] = useState(0);
   const pausedRef = useRef(false);
   const touchX = useRef<number | null>(null);
