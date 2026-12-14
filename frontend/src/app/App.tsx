@@ -21,6 +21,7 @@ import { useAuth } from './hooks/useAuth';
 import { useNotice } from './hooks/useNotice';
 import { useStoreSettings } from './hooks/useStoreSettings';
 import ConfirmHost from '@/shared/components/ConfirmDialog';
+import NotifPrompt from '@/shared/components/NotifPrompt';
 import UpdatePrompt from '@/shared/components/UpdatePrompt';
 
 export default function App() {
@@ -106,6 +107,7 @@ export default function App() {
       <Notification {...notice} />
       <ConfirmHost />
       <UpdatePrompt />
+      <NotifPrompt />
       {showChrome && <Navbar cartCount={cart.count} onLogout={logout} />}
       {showChrome && <BottomNav view={view} cartCount={cart.count} />}
       {showChrome && <FloatingWa />}

@@ -3,7 +3,7 @@
 // push (pesanan masuk untuk admin, perubahan status untuk pembeli); tidak ada kunci rahasia di aplikasi.
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
-import { request, send } from '@/core/api/http';
+import { getToken, request, send } from '@/core/api/http';
 
 export const isNative = (): boolean => Capacitor.isNativePlatform();
 
@@ -15,7 +15,7 @@ let token: string | null = null;
 let uploaded = '';
 
 async function upload(attempt = 1): Promise<void> {
-  if (!token || uploaded === token) return;
+  if (!token || uploaded === token || !getToken()) return; // belum masuk akun: token dikirim setelah masuk (registerPush)
   const t = token;
   try {
     await request('/push/register', send('POST', { token: t, platform: 'android' }));
@@ -51,6 +51,26 @@ export async function registerPush(): Promise<boolean> {
     if (token) void upload();
     return true;
   } catch { return true; }
+}
+
+// Status izin notifikasi di perangkat. 'prompt' = belum pernah ditanya (Android 13+ setelah pemasangan baru).
+export async function notifState(): Promise<'granted' | 'denied' | 'prompt'> {
+  if (!isNative()) return 'granted';
+  try {
+    const r = (await PushNotifications.checkPermissions()).receive;
+    return r === 'granted' ? 'granted' : r === 'denied' ? 'denied' : 'prompt';
+  } catch { return 'granted'; }
+}
+
+// Meminta izin notifikasi (dialog sistem Android). Bila diberikan, perangkat langsung didaftarkan ke FCM; token baru dikirim ke server setelah pengguna masuk.
+export async function askNotifPermission(): Promise<boolean> {
+  if (!isNative()) return true;
+  try {
+    const r = await PushNotifications.requestPermissions();
+    if (r.receive !== 'granted') return false;
+    await PushNotifications.register();
+    return true;
+  } catch { return false; }
 }
 
 // Dipanggil SEBELUM keluar akun: perangkat ini berhenti menerima notifikasi akun tersebut.
