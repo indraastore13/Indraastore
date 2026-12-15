@@ -1,8 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
 import { byNewest, fmt } from '@/core/lib/format';
-import { waUrl } from '@/core/lib/contact';
 import { setReviewDraft } from '@/core/lib/handoff';
 import Modal from '@/shared/components/Modal';
 import { credsApi, ordersApi } from './api';
@@ -10,18 +9,15 @@ import CredsForm from './components/CredsForm';
 import { cleanCreds, credsError, emptyCreds } from './creds';
 import SkeletonCards from '@/shared/components/Skeleton';
 import './orders2.css';
-import { OrderStepper } from './components/OrderStepper';
+import OrderDetail from './components/OrderDetail';
+import OrderSidebar from './components/OrderSidebar';
 import { StatusBadge } from './components/StatusBadge';
 import { statusMap } from './constants';
 import { orderLabel } from './label';
 import type { Creds, Order, Status } from './types';
 import { confirmDialog } from '@/shared/components/ConfirmDialog';
 
-const HINT: Partial<Record<Status, string>> = {
-  pending: 'Menunggu konfirmasi admin. Lanjutkan lewat WhatsApp bila belum.',
-  process: 'Pesanan sedang dikerjakan admin.',
-  done: 'Pesanan selesai. Terima kasih sudah berbelanja.',
-};
+const idFromUrl = () => new URLSearchParams(window.location.search).get('id');
 
 export default function OrdersPage({ onReorder }: { onReorder: (serviceId: number, qty: number) => void }) {
   const { user, navigate, notify, services } = useApp();
@@ -33,6 +29,25 @@ export default function OrdersPage({ onReorder }: { onReorder: (serviceId: numbe
   const [creds, setCreds] = useState<Creds>(emptyCreds);
   const [busy, setBusy] = useState(false);
   const list = byNewest(data).filter(o => filter === 'all' || o.status === filter);
+
+  // Detail punya alamat sendiri (/pesanan?id=...) supaya tombol Kembali di browser/HP kembali ke daftar.
+  const [openId, setOpenId] = useState(idFromUrl);
+  const opened = openId ? data.find(o => o.id === openId) : undefined;
+  useEffect(() => {
+    const onPop = () => setOpenId(idFromUrl());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const openOrder = (id: string) => {
+    window.history.pushState({ orderDetail: true }, '', `/pesanan?id=${encodeURIComponent(id)}`);
+    setOpenId(id);
+    window.scrollTo({ top: 0 });
+  };
+  const closeOrder = () => {
+    if (!openId) return;
+    if (window.history.state?.orderDetail) window.history.back();
+    else { window.history.replaceState(null, '', '/pesanan'); setOpenId(null); }
+  };
 
   const cancel = async (o: Order) => {
     if (!(await confirmDialog({ title: 'Batalkan pesanan', message: `Pesanan ${o.code || o.id} akan dibatalkan.`, confirmText: 'Batalkan pesanan', danger: true, cancelText: 'Kembali' }))) return;
@@ -51,7 +66,13 @@ export default function OrdersPage({ onReorder }: { onReorder: (serviceId: numbe
   };
 
   return (
-    <div className="orders-page">
+    <div className="orders-page od-layout">
+      <OrderSidebar onList={closeOrder} />
+      <div className="od-content">
+      {opened ? (
+        <OrderDetail order={opened} canReorder={canReorder(opened)} onBack={closeOrder} onCancel={() => cancel(opened)}
+          onReview={() => review(opened)} onReorder={() => onReorder(opened.serviceId, opened.qty)} onCreds={() => setCredOrder(opened)} />
+      ) : (<>
       <div className="page-title">Pesanan</div>
       <div className="page-subtitle">Riwayat pesanan</div>
       <div className="order-filters">
@@ -66,26 +87,22 @@ export default function OrdersPage({ onReorder }: { onReorder: (serviceId: numbe
           <div className="empty-state"><p>Belum ada pesanan</p>
             <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => navigate('services')}>Lihat Layanan</button></div>
         ) : list.map(o => (
-          <div className="order-card" key={o.id}>
-            <div className="order-info">
-              <div className="order-name">{orderLabel(o)}</div>
-              <div className="order-id">{o.code || o.id}</div>
-              <div className="order-date">{o.date} · {o.ingame}</div>
-              {HINT[o.status] && <div className="order-hint">{HINT[o.status]}</div>}
-              {o.accountId && o.status === 'pending' && <div className="order-date">Akun ditahan 15 menit sejak pesanan dibuat. Lanjutkan lewat WhatsApp admin, atau pesanan dibatalkan otomatis.</div>}
-            </div>
-            <div className="order-meta">
-              <div className="order-price">{fmt(o.price)}{o.discount > 0 && <div className="order-promo">Hemat {fmt(o.discount)} · {o.promoCode}</div>}</div>
+          <button className="order-card od-row" key={o.id} onClick={() => openOrder(o.id)}>
+            <span className="order-info">
+              <span className="order-name">{orderLabel(o)}</span>
+              <span className="order-id">{o.code || o.id}</span>
+              <span className="order-date">{o.date} · {o.ingame}</span>
+              {o.accountId && o.status === 'pending' && <span className="order-date">Akun ditahan 15 menit. Buka detail lalu lanjutkan lewat WhatsApp.</span>}
+            </span>
+            <span className="order-meta">
+              <span className="order-price">{fmt(o.price)}</span>
               <StatusBadge s={o.status} />
-              {o.status === 'done' && <button className="action-btn action-btn-pri" style={{ marginTop: '0.4rem' }} onClick={() => review(o)}>Beri ulasan</button>}
-              {o.status === 'done' && !o.accountId && <button className="action-btn" style={{ marginTop: '0.4rem' }} disabled={!canReorder(o)} title={canReorder(o) ? '' : 'Layanan ini sedang tidak tersedia'} onClick={() => onReorder(o.serviceId, o.qty)}>Pesan lagi</button>}
-              {o.status === 'pending' && <button className="action-btn action-cancel" style={{ marginTop: '0.4rem' }} onClick={() => cancel(o)}>Batalkan</button>}
-              {o.hasCreds && (o.status === 'pending' || o.status === 'process') && <button className="action-btn" style={{ marginTop: '0.4rem' }} onClick={() => setCredOrder(o)}>Perbarui data akun</button>}
-              {o.status !== 'cancel' && o.status !== 'done' && <a className="order-help order-help-btn" target="_blank" rel="noreferrer" href={waUrl(`Halo Indraa Store, saya ingin menanyakan pesanan ${o.code || o.id} (${orderLabel(o)}).`)}>Chat admin tentang pesanan ini</a>}
-            </div>
-            <OrderStepper status={o.status} />
-          </div>
+              <span className="od-more">Lihat detail</span>
+            </span>
+          </button>
         ))}
+      </>)}
+      </div>
       <Modal open={!!credOrder} onClose={closeCreds} label="Perbarui data akun">
         <div className="modal-title">Perbarui data akun</div>
         <p className="creds-note">Berlaku untuk semua pesanan dari checkout {credOrder?.code || ''}. Isi ulang semua kolom; data lama akan diganti.</p>

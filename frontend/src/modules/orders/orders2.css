@@ -1,3 +1,85 @@
 .order-hint { margin-top: 0.35rem; font-size: 0.8rem; line-height: 1.5; color: var(--text2); }
 .order-help.order-help-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0.45rem 0.9rem; border: 1px solid var(--cyan); border-radius: 10px; font-size: 0.8rem; font-weight: 600; text-decoration: none; }
 .order-help.order-help-btn:hover { background: rgba(27,58,92,0.06); }
+
+/* ===== Tata letak Pesanan: menu kiri, isi, ringkasan pembayaran ===== */
+.orders-page.od-layout { max-width: 1200px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.od-content { min-width: 0; }
+.od-side, .od-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; }
+.od-side { overflow: hidden; }
+.od-user { display: flex; gap: 0.75rem; align-items: center; padding: 1.1rem 1rem; background: var(--cyan); color: #fff; }
+.od-user > div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.od-user span:not(.od-avatar) { font-size: 0.8rem; opacity: 0.8; }
+.od-avatar { flex: 0 0 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--cyan2); font-weight: 700; }
+.od-menu { display: flex; flex-direction: column; padding: 0.5rem 0; }
+.od-menu button { display: flex; gap: 0.75rem; align-items: center; padding: 0.75rem 1.1rem; border: 0; background: none; color: var(--text2); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer; }
+.od-menu button:hover { background: var(--bg4); }
+.od-menu button.active { color: var(--cyan); font-weight: 700; }
+
+.od-head { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1.25rem; }
+.od-head h1 { font-size: 1.5rem; }
+.od-back { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--border2); border-radius: 10px; background: var(--bg2); color: var(--cyan); cursor: pointer; }
+.od-back svg { transform: scaleX(-1); }
+.od-columns { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.od-main, .od-aside { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+.od-card { padding: 1.25rem; }
+.od-card h2 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+.od-card p { font-size: 0.875rem; line-height: 1.6; color: var(--text2); }
+
+.od-status { --tone: var(--cyan); border-left: 4px solid var(--tone); }
+.od-status.od-pending { --tone: var(--gold2); }
+.od-status.od-done { --tone: var(--green); }
+.od-status.od-cancel { --tone: var(--red); }
+.od-status h2 { color: var(--tone); }
+.od-status .stepper { border-top: 0; margin-top: 0.75rem; }
+.od-status .step::before, .od-status .step::after { top: 11px; }
+.od-status .step-dot { width: 24px; height: 24px; }
+.od-status .step.is-done .step-dot::after { content: ""; position: absolute; left: 7px; top: 3px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.od-status .step.is-current .step-dot::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--cyan); }
+
+.od-rows { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.875rem; }
+.od-rows > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 0.75rem; padding: 0.3rem 0; }
+.od-rows dt, .od-pay dt { color: var(--text3); }
+.od-rows dd { overflow-wrap: anywhere; }
+.od-copy { margin-left: 0.4rem; border: 0; background: none; color: var(--cyan); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+.od-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.od-actions:empty { display: none; }
+.od-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 42px; padding: 0.55rem 1.1rem; border: 1px solid var(--border2); border-radius: 10px; background: var(--bg2); color: var(--cyan); font: inherit; font-size: 0.875rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+.od-btn:hover:not(:disabled) { background: var(--bg4); }
+.od-btn.od-primary { background: var(--cyan); border-color: var(--cyan); color: #fff; }
+.od-btn.od-primary:hover { background: var(--cyan2); }
+.od-btn.od-danger { color: var(--red); }
+.od-btn.od-small { min-height: 36px; padding: 0.35rem 0.85rem; }
+.od-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.od-shop { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0.75rem 0; }
+.od-shop strong { display: flex; align-items: center; gap: 0.4rem; }
+.od-item { border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+.od-product { display: flex; gap: 0.85rem; align-items: center; }
+.od-product > div { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.od-product span:not(.od-thumb) { font-size: 0.8rem; color: var(--text3); }
+.od-thumb { flex: 0 0 52px; height: 52px; display: grid; place-items: center; border-radius: 10px; background: var(--bg4); color: var(--cyan); }
+
+.od-pay { font-size: 0.875rem; }
+.od-pay > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
+.od-pay > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.od-pay dd { text-align: right; }
+.od-discount dd { color: var(--green); }
+.od-total, .od-total dt { font-weight: 700; color: var(--text) !important; }
+.od-helpbox { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
+
+.od-row { width: 100%; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.od-row:hover { border-color: var(--border2); }
+.od-row .order-info { display: flex; flex-direction: column; }
+.od-more { font-size: 0.8rem; font-weight: 700; color: var(--cyan); }
+
+@media (max-width: 1100px) { .od-columns { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .orders-page.od-layout { grid-template-columns: minmax(0, 1fr); }
+  .od-side { display: none; }
+}
+@media (max-width: 480px) {
+  .od-rows > div { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+  .od-actions > * { flex: 1 1 100%; }
+}
