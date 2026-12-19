@@ -23,7 +23,7 @@ const statusOf = (a: Ad, now: number): [string, string] => {
   if (a.expiresAt && now > a.expiresAt) return ['Berakhir', 'status-cancel'];
   return ['Tayang', 'status-done'];
 };
-const targetText = (a: Ad) => (a.target === 'page' && a.page ? `Halaman ${AD_PAGE_LABEL[a.page] ?? a.page}` : a.target === 'wa' ? 'WhatsApp' : 'Tidak ke mana-mana');
+const targetText = (a: Ad) => (a.target === 'page' && a.page ? `Halaman ${AD_PAGE_LABEL[a.page] ?? a.page}` : a.target === 'wa' ? 'WhatsApp' : 'Tanpa tujuan');
 const periodText = (a: Ad) => (!a.startsAt && !a.expiresAt ? 'Tanpa batas waktu' : `${a.startsAt ? fmtDate(a.startsAt) : 'Sekarang'} – ${a.expiresAt ? fmtDate(a.expiresAt) : 'Tanpa akhir'}`);
 
 export default function AdsPanel() {
@@ -96,7 +96,7 @@ export default function AdsPanel() {
           <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>Tampil di bawah gambar. Kosongkan bila gambar sudah memuat teks.</div></div>
         <div className="form-group"><label className="form-label">Saat diketuk, pelanggan dibawa ke</label>
           <select className="form-input" value={f.target} onChange={e => set('target', e.target.value as AdTarget)}>
-            <option value="none">Tidak ke mana-mana (hanya pengumuman)</option>
+            <option value="none">Tanpa tujuan (hanya pengumuman)</option>
             <option value="page">Halaman di situs web</option>
             <option value="wa">WhatsApp</option>
           </select></div>
@@ -111,7 +111,7 @@ export default function AdsPanel() {
         )}
         <div className="form-group"><label className="form-label">Urutan</label>
           <input className="form-input" type="number" min={0} max={9999} step={1} value={f.sort} onChange={e => set('sort', e.target.value)} />
-          <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>Angka kecil tampil lebih dulu. Angka sama: iklan terbaru di depan.</div></div>
+          <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>Angka kecil tampil lebih awal. Angka sama: iklan terbaru di depan.</div></div>
         <div className="form-group"><label className="form-label">Mulai tayang (opsional)</label>
           <input className="form-input" type="datetime-local" value={f.startsAt} onChange={e => set('startsAt', e.target.value)} /></div>
         <div className="form-group"><label className="form-label">Berakhir (opsional)</label>

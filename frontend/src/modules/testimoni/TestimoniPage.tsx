@@ -6,14 +6,17 @@ import { byNewest } from '@/core/lib/format';
 import { takeReviewDraft } from '@/core/lib/handoff';
 import Modal from '@/shared/components/Modal';
 import SkeletonCards from '@/shared/components/Skeleton';
+import Icon from '@/shared/components/Icons';
 import { confirmDialog } from '@/shared/components/ConfirmDialog';
 import { testimoniApi } from './api';
 import RatingSummary from './components/RatingSummary';
+import ReviewFields from './components/ReviewFields';
+import './review.css';
 import TestiCard from './components/TestiCard';
 import type { Testimoni as T } from './types';
 
 interface Props { onOpen: (t: T) => void; onPhoto: (t: T) => void; }
-const blank = { layanan: '', rating: '5', pesan: '' };
+const blank = { layanan: '', rating: '', pesan: '', topics: [] as string[] };
 
 export default function TestimoniPage({ onOpen, onPhoto }: Props) {
   const { user, navigate, notify } = useApp();
@@ -27,12 +30,14 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
   const [oldFoto, setOldFoto] = useState('');
   const [preview, setPreview] = useState('');
   const [busy, setBusy] = useState(false);
+  // Datang dari Pesanan: nama layanan sudah pasti, jadi ditampilkan sebagai ringkasan, bukan kolom isian.
+  const [locked, setLocked] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   // Datang dari tombol "Beri ulasan" di Pesanan: formulir langsung terbuka dengan nama layanan terisi.
   useEffect(() => {
     const draft = takeReviewDraft();
-    if (draft && user) { setF({ ...blank, layanan: draft.slice(0, 200) }); setFormOpen(true); }
+    if (draft && user) { setF({ ...blank, layanan: draft.slice(0, 200) }); setLocked(true); setFormOpen(true); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -44,12 +49,12 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
 
   const openForm = () => {
     if (!user) { notify('Masuk terlebih dahulu untuk membuat testimoni.', 'error'); navigate('auth'); return; }
-    setEditing(null); setOldFoto(''); setFile(null); setF(blank);
+    setEditing(null); setOldFoto(''); setFile(null); setF(blank); setLocked(false);
     setFormOpen(true);
   };
   const openEdit = (t: T) => {
-    setEditing(t); setOldFoto(t.foto || ''); setFile(null);
-    setF({ layanan: t.layanan || '', rating: String(t.rating || '5'), pesan: t.pesan });
+    setEditing(t); setOldFoto(t.foto || ''); setFile(null); setLocked(false);
+    setF({ layanan: t.layanan || '', rating: String(t.rating || ''), pesan: t.pesan, topics: [] });
     setFormOpen(true);
   };
   const closeForm = () => { if (!busy) { setFormOpen(false); setEditing(null); } };
@@ -58,6 +63,8 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
     try { await testimoniApi.remove(t.id); notify('Testimoni dihapus.'); void reload(); }
     catch (e) { notify((e as Error).message || 'Gagal menghapus testimoni.', 'error'); }
   };
+
+  const canSend = !!f.rating && !!f.layanan.trim() && (editing ? (f.topics.length > 0 || !!f.pesan.trim()) : f.topics.length > 0);
 
   const pick = (files: FileList | null) => {
     const picked = files?.[0];
@@ -69,8 +76,9 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
 
   const submit = async () => {
     const layanan = f.layanan.trim();
-    const pesan = f.pesan.trim();
+    const pesan = [f.topics.length ? `${f.topics.join(', ')}.` : '', f.pesan.trim()].filter(Boolean).join(' ');
     if (!layanan) { notify('Layanan wajib diisi.', 'error'); return; }
+    if (!f.rating) { notify('Pilih rating terlebih dahulu.', 'error'); return; }
     if (!pesan) { notify('Isi testimoni tidak boleh kosong.', 'error'); return; }
     if (pesan.length > 500) { notify('Testimoni maksimal 500 karakter.', 'error'); return; }
     setBusy(true);
@@ -113,14 +121,14 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
 
       <Modal open={formOpen} onClose={closeForm} className="testi-form-box" label="Tulis testimoni">
         <div className="modal-title">{editing ? 'Ubah Testimoni' : 'Buat Testimoni'}</div>
-        <div className="form-group"><label className="form-label">Layanan</label>
-          <input className="form-input" maxLength={200} value={f.layanan} onChange={e => setF({ ...f, layanan: e.target.value })} placeholder="Contoh: Joki level" /></div>
-        <div className="form-group"><label className="form-label">Rating</label>
-          <select className="form-input" value={f.rating} onChange={e => setF({ ...f, rating: e.target.value })}>
-            {[5, 4, 3, 2, 1].map(r => <option key={r} value={r}>{r} dari 5</option>)}
-          </select></div>
-        <div className="form-group"><label className="form-label">Ulasan</label>
-          <textarea className="form-input" rows={3} maxLength={500} value={f.pesan} onChange={e => setF({ ...f, pesan: e.target.value })} /></div>
+        {locked ? (
+          <div className="rv-product"><span className="od-thumb"><Icon name="bag" size={24} /></span><div><strong>{f.layanan}</strong><span>Indraa Store</span></div></div>
+        ) : (
+          <div className="form-group"><label className="form-label">Layanan</label>
+            <input className="form-input" maxLength={200} value={f.layanan} onChange={e => setF({ ...f, layanan: e.target.value })} placeholder="Contoh: Joki level" /></div>
+        )}
+        <ReviewFields rating={Number(f.rating) || 0} topics={f.topics} comment={f.pesan} maxComment={editing ? 500 : 140} needTopic={!editing}
+          onRating={n => setF(p => ({ ...p, rating: String(n) }))} onTopics={tp => setF(p => ({ ...p, topics: tp }))} onComment={s => setF(p => ({ ...p, pesan: s }))} />
         <div className="form-group"><label className="form-label">Foto (opsional)</label>
           {preview || oldFoto ? (
             <div className="upload-preview">
@@ -133,9 +141,9 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
               Pilih gambar
             </label>
           )}</div>
-        <div className="modal-btns">
-          <button className="modal-btn modal-cancel" disabled={busy} onClick={closeForm}>Batal</button>
-          <button className="modal-btn modal-confirm" disabled={busy} onClick={submit}>{busy ? (editing ? 'Menyimpan...' : 'Mengirim...') : (editing ? 'Simpan' : 'Kirim')}</button>
+        <div className="rv-foot">
+          <span>Ulasan ditampilkan di halaman Testimoni.</span>
+          <button className="modal-btn modal-confirm" disabled={busy || !canSend} onClick={submit}>{busy ? (editing ? 'Menyimpan...' : 'Mengirim...') : (editing ? 'Simpan' : 'Kirim Ulasan')}</button>
         </div>
       </Modal>
     </div>

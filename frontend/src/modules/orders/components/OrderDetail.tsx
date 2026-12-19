@@ -8,8 +8,8 @@ import type { Order, Status } from '../types';
 
 const HEADING: Record<Status, [string, string]> = {
   pending: ['Menunggu Konfirmasi', 'Pembayaran dikonfirmasi lewat WhatsApp. Lanjutkan chat dengan admin bila belum.'],
-  process: ['Sedang Diproses', 'Pesananmu sedang dikerjakan admin.'],
-  done: ['Pesanan Selesai', 'Terima kasih sudah berbelanja. Bantu pembeli lain dengan memberi ulasan.'],
+  process: ['Sedang Diproses', 'Pesanan Anda sedang dikerjakan admin.'],
+  done: ['Pesanan Selesai', 'Terima kasih telah berbelanja. Mohon berikan ulasan untuk membantu pembeli lain.'],
   cancel: ['Pesanan Dibatalkan', 'Pesanan ini sudah dibatalkan.'],
 };
 
@@ -58,7 +58,7 @@ export default function OrderDetail({ order: o, canReorder, onBack, onCancel, on
             <div className="od-actions">
               {o.status === 'pending' && <button className="od-btn od-danger" onClick={onCancel}>Batalkan Pesanan</button>}
               {o.hasCreds && running && <button className="od-btn" onClick={onCreds}>Perbarui Data Akun</button>}
-              {running && <a className="od-btn od-primary" target="_blank" rel="noreferrer" href={chat}>Chat Admin</a>}
+              {running && <a className="od-btn od-primary" target="_blank" rel="noreferrer" href={chat}>Hubungi Admin</a>}
               {o.status === 'done' && <a className="od-btn" target="_blank" rel="noreferrer" href={complaint}>Ajukan Komplain</a>}
               {!o.accountId && (o.status === 'done' || o.status === 'cancel') &&
                 <button className="od-btn" disabled={!canReorder} title={canReorder ? '' : 'Layanan ini sedang tidak tersedia'} onClick={onReorder}>Pesan Lagi</button>}

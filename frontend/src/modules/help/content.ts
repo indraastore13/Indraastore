@@ -6,7 +6,7 @@
 export interface Faq { q: string; a: string; }
 
 export const FAQ: Faq[] = [
-  { q: 'Bagaimana cara memesan layanan joki atau buah?', a: 'Masuk atau daftar, buka halaman Layanan, tambahkan layanan ke keranjang, lalu selesaikan pemesanan. Untuk layanan joki, isi data akun Roblox Anda; untuk buah, isi username Roblox tujuan pengiriman. Situs web membuat pesanan Anda, lalu membuka WhatsApp untuk konfirmasi ke admin.' },
+  { q: 'Bagaimana cara memesan layanan joki, buah, Fruit Magnet, atau Fruit Skin?', a: 'Masuk atau daftar, buka halaman Layanan, tambahkan layanan ke keranjang, lalu selesaikan pemesanan. Untuk layanan joki, isi data akun Roblox Anda; untuk buah, Fruit Magnet, dan Fruit Skin, isi username Roblox tujuan pengiriman. Situs web membuat pesanan Anda, lalu membuka WhatsApp untuk konfirmasi ke admin.' },
   { q: 'Apakah harga dapat berubah setelah saya menyelesaikan pemesanan?', a: 'Harga dan nama layanan ditetapkan oleh server saat pesanan dibuat, bukan oleh peramban Anda. Harga yang tercatat di halaman Pesanan adalah harga saat pesanan itu dibuat.' },
   { q: 'Bagaimana cara memantau status pesanan?', a: 'Buka halaman Pesanan. Setiap pesanan menampilkan tahapnya: Menunggu, Diproses, lalu Selesai. Statusnya diperbarui otomatis tanpa perlu memuat ulang halaman.' },
   { q: 'Dapatkah saya membatalkan pesanan?', a: 'Pesanan yang masih berstatus Menunggu dapat Anda batalkan sendiri dari halaman Pesanan. Jika sudah diproses, hubungi admin lewat WhatsApp.' },

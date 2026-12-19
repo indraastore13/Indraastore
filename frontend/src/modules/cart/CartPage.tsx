@@ -10,6 +10,9 @@ import type { CartItem } from './useCart';
 import CredsForm from '@/modules/orders/components/CredsForm';
 import { cleanCreds, credsError, emptyCreds } from '@/modules/orders/creds';
 import type { Creds } from '@/modules/orders/types';
+import Icon from '@/shared/components/Icons';
+import '@/modules/orders/orders2.css';
+import './cart2.css';
 
 interface Props { items: CartItem[]; onRemove: (id: number) => void;
   onSetQty: (id: number, qty: number) => void; onCheckout: (ingame: string, note: string, promo?: string, creds?: Creds) => Promise<void>; }
@@ -68,66 +71,87 @@ export default function CartPage({ items, onRemove, onSetQty, onCheckout }: Prop
   };
 
   return (
-    <div className="cart-page">
+    <div className="cart-page ck-page">
       <div className="page-title">Keranjang</div>
-      <div className="page-subtitle">Periksa pesanan sebelum checkout</div>
+      <div className="page-subtitle">Periksa pesanan sebelum melanjutkan</div>
       {items.length === 0 ? (
         <div className="empty-state"><p>Keranjang Anda kosong.</p>
           <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => navigate('services')}>Lihat Layanan</button></div>
       ) : (
-        <>
-          {items.map(c => (
-            <div className="cart-item" key={c.id}>
-              <div className="cart-item-info"><div className="cart-item-name">{c.name}</div><div className="cart-item-desc">{c.badge || c.tag || c.category}{c.qty > 1 ? ` · ${fmt(c.price)} × ${c.qty}` : ''}</div></div>
-              {allowsQty(c.category) && <QtyStepper value={c.qty} label={`Jumlah ${c.name}`} onChange={n => onSetQty(c.id, n)} />}
-              <div className="cart-item-price">{fmt(c.price * c.qty)}</div>
-              <button className="remove-btn" onClick={() => onRemove(c.id)}>Hapus</button>
-            </div>
-          ))}
-          <div className="cart-summary">
-            <div className="cart-summary-row"><span>Subtotal</span><span>{fmt(shownSubtotal)}</span></div>
-            {promo && <div className="cart-summary-row promo-row-saved"><span>Promo {promo.code}</span><span>−{fmt(promo.discount)}</span></div>}
-            <div className="cart-summary-row"><span>Biaya Layanan</span><span>Rp 0</span></div>
-            <div className="cart-summary-row total"><span>Total Pembayaran</span><span>{fmt(total)}</span></div>
-          </div>
-          <div className="promo-box">
-            <label className="form-label" htmlFor="promo-code">Kode promo</label>
-            {promo ? (
-              <div className="promo-applied"><span>Kode <strong>{promo.code}</strong> dipakai, hemat {fmt(promo.discount)}</span><button type="button" className="remove-btn" onClick={removePromo}>Hapus</button></div>
-            ) : (
-              <div className="promo-row">
-                <input id="promo-code" className="form-input" maxLength={24} autoCapitalize="characters" autoComplete="off" value={promoInput} placeholder="Punya kode promo?"
-                  onChange={e => { setPromoInput(e.target.value.toUpperCase()); setPromoMsg(''); }} onKeyDown={e => { if (e.key === 'Enter') void applyPromo(); }} />
-                <button type="button" className="btn-secondary" disabled={promoBusy || !promoInput.trim()} onClick={applyPromo}>{promoBusy ? 'Memeriksa...' : 'Pakai'}</button>
+        <div className="od-columns">
+          <div className="od-main">
+            <section className="od-card">
+              <h2>Informasi Pesanan</h2>
+              <div className="od-shop"><strong><Icon name="bag" size={20} />Indraa Store</strong></div>
+              {items.map(c => (
+                <div className="ck-item" key={c.id}>
+                  <span className="od-thumb"><Icon name={c.category === 'fruit' ? 'fruit' : 'bolt'} size={28} /></span>
+                  <div className="ck-item-info">
+                    <strong>{c.name}</strong>
+                    <span>{c.badge || c.tag || c.category}{c.qty > 1 ? ` · ${fmt(c.price)} × ${c.qty}` : ''}</span>
+                    <button type="button" className="ck-remove" onClick={() => onRemove(c.id)}>Hapus</button>
+                  </div>
+                  <div className="ck-item-end">
+                    <strong>{fmt(c.price * c.qty)}</strong>
+                    {allowsQty(c.category) && <QtyStepper value={c.qty} label={`Jumlah ${c.name}`} onChange={n => onSetQty(c.id, n)} />}
+                  </div>
+                </div>
+              ))}
+            </section>
+            <section className="od-card">
+              <h2>Data Pesanan</h2>
+              {!needsCreds && (
+                <div className="form-group">
+                  <label className="form-label" htmlFor="ck-ingame">Username Roblox (tujuan pengiriman)</label>
+                  <input id="ck-ingame" className="form-input" maxLength={32} value={ingame} onChange={e => setIngame(e.target.value)} placeholder="Username Roblox" />
+                </div>
+              )}
+              <div className="form-group">
+                <label className="form-label" htmlFor="ck-note">Catatan Tambahan (Opsional)</label>
+                <textarea id="ck-note" className="form-input" rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="Opsional. Jangan tulis kata sandi atau kode akun di sini." />
               </div>
+            </section>
+            {needsCreds && (
+              <section className="od-card">
+                <h2>Data akun untuk joki</h2>
+                <CredsForm value={creds} onChange={setCreds} disabled={busy} />
+                <label className="creds-agree">
+                  <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
+                  <span>Saya mengizinkan toko menyimpan data akun ini (terenkripsi) selama pesanan berjalan.</span>
+                </label>
+                <a className="btn-link" href="/syarat" target="_blank" rel="noopener">Baca Syarat dan Privasi</a>
+              </section>
             )}
-            {promoMsg && <div className="promo-msg" role="alert">{promoMsg}</div>}
           </div>
-          <div className="checkout-form checkout-note">
-            {!needsCreds && (
-              <div className="form-group" style={{ marginTop: '1.25rem' }}>
-                <label className="form-label">Username Roblox (tujuan pengiriman buah)</label>
-                <input className="form-input" maxLength={32} value={ingame} onChange={e => setIngame(e.target.value)} placeholder="Username Roblox" />
-              </div>
-            )}
-            <div className="form-group">
-              <label className="form-label">Catatan Tambahan (Opsional)</label>
-              <textarea className="form-input" rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="Opsional. Jangan tulis kata sandi atau kode akun di sini." />
-            </div>
+
+          <div className="od-aside">
+            <section className="od-card ck-promo">
+              <h2>Kode Promo</h2>
+              {promo ? (
+                <div className="promo-applied"><span>Kode <strong>{promo.code}</strong> dipakai, hemat {fmt(promo.discount)}</span><button type="button" className="remove-btn" onClick={removePromo}>Hapus</button></div>
+              ) : (
+                <div className="promo-row">
+                  <input id="promo-code" className="form-input" maxLength={24} autoCapitalize="characters" autoComplete="off" value={promoInput} placeholder="Masukkan kode promo" aria-label="Kode promo"
+                    onChange={e => { setPromoInput(e.target.value.toUpperCase()); setPromoMsg(''); }} onKeyDown={e => { if (e.key === 'Enter') void applyPromo(); }} />
+                  <button type="button" className="btn-secondary" disabled={promoBusy || !promoInput.trim()} onClick={applyPromo}>{promoBusy ? 'Memeriksa...' : 'Pakai'}</button>
+                </div>
+              )}
+              {promoMsg && <div className="promo-msg" role="alert">{promoMsg}</div>}
+            </section>
+            <section className="od-card">
+              <h2>Detail Pembayaran</h2>
+              <dl className="od-pay">
+                <div><dt>Konfirmasi Pembayaran</dt><dd>WhatsApp</dd></div>
+                <div><dt>Total Pesanan</dt><dd>{fmt(shownSubtotal)}</dd></div>
+                {promo && <div className="od-discount"><dt>Promo {promo.code}</dt><dd>−{fmt(promo.discount)}</dd></div>}
+                <div><dt>Biaya Layanan</dt><dd>Rp 0</dd></div>
+                <div className="od-total"><dt>Total Pembayaran</dt><dd>{fmt(total)}</dd></div>
+              </dl>
+              <button className="btn-primary ck-submit" onClick={open}>Pesan</button>
+              <p className="ck-note">Pembayaran dikonfirmasi lewat WhatsApp bersama admin setelah pesanan dibuat. <a href="/syarat" target="_blank" rel="noopener">Syarat dan Privasi</a></p>
+            </section>
           </div>
-          {needsCreds && (
-            <div className="checkout-form">
-              <div className="page-subtitle" style={{ marginTop: '1.25rem' }}>Data akun untuk joki</div>
-              <CredsForm value={creds} onChange={setCreds} disabled={busy} />
-              <label className="creds-agree">
-                <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
-                <span>Saya mengizinkan toko menyimpan data akun ini (terenkripsi) selama pesanan berjalan.</span>
-              </label>
-              <a className="btn-link" href="/syarat" target="_blank" rel="noopener">Baca Syarat dan Privasi</a>
-            </div>
-          )}
-          <button className="btn-primary" style={{ width: '100%', padding: '1rem' }} onClick={open}>Pesan</button>
-        </>
+        </div>
       )}
       <Modal open={confirm} onClose={() => !busy && setConfirm(false)} label="Konfirmasi pesanan">
         <div className="modal-title">Konfirmasi Pesanan</div>

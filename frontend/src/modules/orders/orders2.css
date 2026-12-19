@@ -83,3 +83,36 @@
   .od-rows > div { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .od-actions > * { flex: 1 1 100%; }
 }
+
+/* ===== Daftar pesanan: tab status, pencarian, kartu pesanan ===== */
+.od-tabs { display: flex; gap: 0.25rem; margin: 1rem 0 1.1rem; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.od-tabs::-webkit-scrollbar { display: none; }
+.od-tab { flex: 0 0 auto; padding: 0.7rem 1rem; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--text3); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.od-tab:hover { color: var(--text); }
+.od-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); font-weight: 700; }
+.od-toolbar { display: flex; gap: 0.75rem; margin-bottom: 1.1rem; }
+.od-toolbar .od-search { flex: 1; min-width: 0; }
+.od-toolbar .od-period { flex: 0 0 190px; }
+.od-order { --tone: var(--cyan); background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1rem; overflow: hidden; }
+.od-order.od-pending { --tone: var(--gold2); }
+.od-order.od-done { --tone: var(--green); }
+.od-order.od-cancel { --tone: var(--red); }
+.od-order-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.7rem 1.1rem; border-left: 4px solid var(--tone); border-bottom: 1px dashed var(--border); font-size: 0.85rem; }
+.od-order-head strong { color: var(--tone); }
+.od-order-note { color: var(--text3); }
+.od-order-head time { margin-left: auto; color: var(--text3); font-size: 0.8rem; }
+.od-order-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.1rem; }
+.od-order-open { display: flex; flex: 1 1 280px; gap: 0.9rem; align-items: center; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.od-order-open:hover strong { text-decoration: underline; }
+.od-order-info { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; overflow-wrap: anywhere; }
+.od-order-shop { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; color: var(--text3); }
+.od-order-sub { font-size: 0.8rem; color: var(--text3); }
+.od-order-pay { display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; }
+.od-order-pay span { font-size: 0.78rem; color: var(--text3); }
+.od-order-pay strong { font-size: 1.1rem; color: var(--gold2); margin-bottom: 0.4rem; }
+@media (max-width: 600px) {
+  .od-toolbar { flex-direction: column; }
+  .od-toolbar .od-period { flex-basis: auto; }
+  .od-order-pay { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; width: 100%; }
+  .od-order-pay strong { margin: 0 auto 0 0; }
+}

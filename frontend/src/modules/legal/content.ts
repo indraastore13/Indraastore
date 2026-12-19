@@ -7,7 +7,7 @@ export interface LegalSection { title: string; points: string[]; }
 
 export const TERMS: LegalSection[] = [
   { title: 'Tentang Indraa Store', points: [
-    'Indraa Store menyediakan jasa joki, penjualan buah, dan jual beli akun untuk game Blox Fruits di Roblox.',
+    'Indraa Store menyediakan jasa joki, penjualan buah, Fruit Magnet, dan Fruit Skin, serta jual beli akun untuk game Blox Fruits di Roblox.',
     'Indraa Store tidak berafiliasi dengan, disponsori, atau didukung oleh Roblox Corporation maupun pengembang Blox Fruits. Semua nama dan merek milik pemiliknya masing-masing.',
   ] },
   { title: 'Risiko akun', points: [

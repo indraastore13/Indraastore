@@ -91,17 +91,17 @@ export default function ServicesPanel() {
   return (
     <>
       <div className="admin-section-title">Layanan</div>
-      <div className="admin-section-sub">Tambah, ubah, sembunyikan, atau hapus layanan yang dijual. Perubahan langsung terlihat oleh pembeli (maks. 30 detik) tanpa deploy. Stok buah diatur di menu Toko.</div>
+      <div className="admin-section-sub">Tambah, ubah, sembunyikan, atau hapus layanan yang dijual. Perubahan langsung terlihat oleh pembeli (maks. 30 detik) tanpa deploy. Stok buah, Fruit Magnet, dan Fruit Skin diatur di menu Toko.</div>
 
       <div className="checkout-form">
         <div className="acc-form-title">{editing ? `Edit layanan: ${editing.name}` : 'Tambah layanan'}</div>
         <div className="form-group"><label className="form-label">Nama layanan</label>
-          <input className="form-input" maxLength={120} value={f.name} onChange={e => set('name', e.target.value)} placeholder="Contoh: 150 Mastery Melee/Sword" /></div>
+          <input className="form-input" maxLength={120} value={f.name} onChange={e => set('name', e.target.value)} placeholder={f.kind === 'fruit' ? 'Nama buah atau item' : 'Contoh: 150 Mastery Melee/Sword'} /></div>
         <div className="form-group"><label className="form-label">Harga (Rp)</label>
           <input className="form-input" type="number" min={0} value={f.price} onChange={e => set('price', e.target.value)} /></div>
         <div className="form-group"><label className="form-label">Jenis</label>
           <select className="form-input" value={f.kind} onChange={e => { const k = e.target.value as Kind; setF(p => ({ ...p, kind: k, subKey: subsFor(k)[0]?.key ?? NEW_SUB, newSub: '' })); }}>
-            <option value="joki">Joki / layanan lain</option><option value="fruit">Buah</option></select></div>
+            <option value="joki">Joki / layanan lain</option><option value="fruit">Buah, Fruit Magnet, dan Fruit Skin</option></select></div>
         <div className="form-group"><label className="form-label">Kategori</label>
           <select className="form-input" value={f.subKey} onChange={e => set('subKey', e.target.value)}>
             {subsFor(f.kind).map(c => <option key={c.key} value={c.key}>{c.label}</option>)}

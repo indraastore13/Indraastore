@@ -28,6 +28,8 @@ export const SUB_CATS: Record<'joki' | 'fruit', SubCat[]> = {
     { key:'mythical',  label:'Mythical' },
     { key:'legendary', label:'Legendary' },
     { key:'rare',      label:'Rare' },
+    { key:'fruit magnet', label:'Fruit Magnet' },
+    { key:'fruit skin',   label:'Fruit Skin' },
   ],
 };
 

@@ -1,0 +1,15 @@
+/* ===== Keranjang: dua kolom (informasi pesanan, ringkasan pembayaran) ===== */
+.cart-page.ck-page { max-width: 1100px; }
+.ck-item { display: flex; gap: 0.85rem; align-items: center; padding: 0.9rem 1rem; margin-top: 0.75rem; border: 1px solid var(--border); border-radius: 10px; }
+.ck-item-info { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ck-item-info span { font-size: 0.8rem; color: var(--text3); }
+.ck-remove { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--red); font: inherit; font-size: 0.8rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.ck-item-end { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
+.ck-item-end > strong { color: var(--gold2); }
+.od-card .form-group:last-child { margin-bottom: 0; }
+.od-card .form-label { display: block; margin-bottom: 0.35rem; }
+.ck-promo h2 { margin-bottom: 0.6rem; }
+.ck-submit { width: 100%; margin-top: 1rem; padding: 0.95rem; }
+.ck-note { margin-top: 0.75rem; font-size: 0.78rem !important; text-align: center; }
+.ck-note a { color: var(--cyan); text-decoration: underline; }
+@media (max-width: 600px) { .cart-page.ck-page { padding: 1.25rem 1rem; } .ck-item { flex-wrap: wrap; } .ck-item-end { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; } }

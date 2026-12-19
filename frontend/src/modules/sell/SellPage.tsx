@@ -70,7 +70,7 @@ export default function SellPage() {
       </div>
 
       {!user ? (
-        <div className="empty-state"><p>Masuk dulu untuk mengajukan akun.</p>
+        <div className="empty-state"><p>Silakan masuk terlebih dahulu untuk mengajukan akun.</p>
           <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => navigate('auth')}>Masuk / Daftar</button></div>
       ) : (
         <>

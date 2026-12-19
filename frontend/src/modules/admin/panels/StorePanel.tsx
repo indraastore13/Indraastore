@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '@/core/context';
 import { settingsApi } from '@/modules/store/api';
+import { subLabel } from '@/modules/services/data/categories';
 
 export default function StorePanel() {
   const { settings, services, notify, reloadSettings } = useApp();
@@ -26,7 +27,7 @@ export default function StorePanel() {
   return (
     <>
       <div className="admin-section-title">Toko</div>
-      <div className="admin-section-sub">Status toko dan stok buah. Daftar dan harga layanan ada di menu Layanan.</div>
+      <div className="admin-section-sub">Status toko serta stok buah, Fruit Magnet, dan Fruit Skin. Daftar dan harga layanan ada di menu Layanan.</div>
       <div className="store-control">
         <div className="store-status-big">
           <div className={`store-dot ${settings.storeOpen ? 'open' : ''}`} />
@@ -35,13 +36,13 @@ export default function StorePanel() {
         </div>
         <button className={`toggle-btn ${settings.storeOpen ? 'toggle-close' : 'toggle-open'}`} onClick={toggle}>{settings.storeOpen ? 'Tutup toko' : 'Buka toko'}</button>
       </div>
-      <div className="admin-h2">Stok dan harga buah</div>
+      <div className="admin-h2">Stok dan harga buah, Fruit Magnet, dan Fruit Skin</div>
       <div className="admin-section-sub">Stok 0 berarti habis</div>
       <div className="table-wrapper"><table className="admin-table">
-        <thead><tr><th>Buah</th><th>Stok</th><th>Harga (Rp)</th><th>Status</th><th>Simpan</th></tr></thead>
+        <thead><tr><th>Item</th><th>Stok</th><th>Harga (Rp)</th><th>Status</th><th>Simpan</th></tr></thead>
         <tbody>{services.filter(s => s.category === 'fruit').map(s => (
-          <tr key={s.id}><td>{s.name}</td><td>{num(stock, setStock, s.id, settings.fruitStock[s.id] ?? 0, 80)}</td><td>{num(price, setPrice, s.id, s.price, 110)}</td>
-            <td><span className={`status-badge ${s.badge === 'Stok Habis' ? 'status-cancel' : 'status-done'}`}>{s.badge === 'Stok Habis' ? 'Habis' : 'Ready'}</span></td>
+          <tr key={s.id}><td>{s.name}<div className="order-date">{subLabel(s.sub)}</div></td><td>{num(stock, setStock, s.id, settings.fruitStock[s.id] ?? 0, 80)}</td><td>{num(price, setPrice, s.id, s.price, 110)}</td>
+            <td><span className={`status-badge ${s.badge === 'Stok Habis' ? 'status-cancel' : 'status-done'}`}>{s.badge === 'Stok Habis' ? 'Habis' : 'Tersedia'}</span></td>
             <td><button className="action-btn action-process" onClick={() => save(s.id, true)}>Simpan</button></td></tr>))}</tbody>
       </table></div>
     </>

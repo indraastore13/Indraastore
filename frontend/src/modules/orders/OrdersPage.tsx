@@ -11,7 +11,7 @@ import SkeletonCards from '@/shared/components/Skeleton';
 import './orders2.css';
 import OrderDetail from './components/OrderDetail';
 import OrderSidebar from './components/OrderSidebar';
-import { StatusBadge } from './components/StatusBadge';
+import Icon from '@/shared/components/Icons';
 import { statusMap } from './constants';
 import { orderLabel } from './label';
 import type { Creds, Order, Status } from './types';
@@ -24,11 +24,17 @@ export default function OrdersPage({ onReorder }: { onReorder: (serviceId: numbe
   const canReorder = (o: Order) => o.serviceId > 0 && services.some(s => s.id === o.serviceId && s.badge !== 'Stok Habis');
   const review = (o: Order) => { setReviewDraft(o.service); navigate('testimoni'); };
   const [filter, setFilter] = useState<'all' | Status>('all');
+  const [q, setQ] = useState('');
+  const [period, setPeriod] = useState<'all' | '7' | '30'>('all');
   const { data, error, loaded, reload } = usePoll(user ? ordersApi.mine : null, [] as Order[], [user?.uid]);
   const [credOrder, setCredOrder] = useState<Order | null>(null);
   const [creds, setCreds] = useState<Creds>(emptyCreds);
   const [busy, setBusy] = useState(false);
-  const list = byNewest(data).filter(o => filter === 'all' || o.status === filter);
+  const since = period === 'all' ? 0 : Date.now() - Number(period) * 86400000;
+  const needle = q.trim().toLowerCase();
+  const list = byNewest(data).filter(o => (filter === 'all' || o.status === filter)
+    && (!since || (o.createdAtMs || 0) >= since)
+    && (!needle || `${orderLabel(o)} ${o.code || o.id} ${o.ingame}`.toLowerCase().includes(needle)));
 
   // Detail punya alamat sendiri (/pesanan?id=...) supaya tombol Kembali di browser/HP kembali ke daftar.
   const [openId, setOpenId] = useState(idFromUrl);
@@ -73,34 +79,55 @@ export default function OrdersPage({ onReorder }: { onReorder: (serviceId: numbe
         <OrderDetail order={opened} canReorder={canReorder(opened)} onBack={closeOrder} onCancel={() => cancel(opened)}
           onReview={() => review(opened)} onReorder={() => onReorder(opened.serviceId, opened.qty)} onCreds={() => setCredOrder(opened)} />
       ) : (<>
-      <div className="page-title">Pesanan</div>
-      <div className="page-subtitle">Riwayat pesanan</div>
-      <div className="order-filters">
+      <div className="page-title">Daftar Pesanan</div>
+      <div className="od-tabs" role="tablist" aria-label="Status pesanan">
         {(['all', 'pending', 'process', 'done', 'cancel'] as const).map(f => (
-          <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>{f === 'all' ? 'Semua' : statusMap[f]}</button>
+          <button key={f} role="tab" aria-selected={filter === f} className={`od-tab ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>{f === 'all' ? 'Semua' : statusMap[f]}</button>
         ))}
+      </div>
+      <div className="od-toolbar">
+        <input className="form-input od-search" type="search" value={q} maxLength={60} placeholder="Cari pesanan" aria-label="Cari pesanan" onChange={e => setQ(e.target.value)} />
+        <select className="form-input od-period" value={period} aria-label="Periode pesanan" onChange={e => setPeriod(e.target.value as 'all' | '7' | '30')}>
+          <option value="all">Semua waktu</option><option value="7">7 hari terakhir</option><option value="30">30 hari terakhir</option>
+        </select>
       </div>
       {!user ? <div className="empty-state"><p>Silakan masuk untuk melihat pesanan</p></div>
         : error ? <div className="empty-state"><p>Gagal memuat pesanan: {error}</p></div>
         : !loaded ? <SkeletonCards kind="order" count={3} />
         : list.length === 0 ? (
-          <div className="empty-state"><p>Belum ada pesanan</p>
-            <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => navigate('services')}>Lihat Layanan</button></div>
-        ) : list.map(o => (
-          <button className="order-card od-row" key={o.id} onClick={() => openOrder(o.id)}>
-            <span className="order-info">
-              <span className="order-name">{orderLabel(o)}</span>
-              <span className="order-id">{o.code || o.id}</span>
-              <span className="order-date">{o.date} · {o.ingame}</span>
-              {o.accountId && o.status === 'pending' && <span className="order-date">Akun ditahan 15 menit. Buka detail lalu lanjutkan lewat WhatsApp.</span>}
-            </span>
-            <span className="order-meta">
-              <span className="order-price">{fmt(o.price)}</span>
-              <StatusBadge s={o.status} />
-              <span className="od-more">Lihat detail</span>
-            </span>
-          </button>
-        ))}
+          data.length > 0 ? <div className="empty-state"><p>Tidak ada pesanan yang sesuai.</p></div> : (
+            <div className="empty-state"><p>Belum ada pesanan</p>
+              <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => navigate('services')}>Lihat Layanan</button></div>)
+        ) : list.map(o => {
+          const unit = Math.round((o.price + o.discount) / (o.qty || 1));
+          return (
+            <article className={`od-order od-${o.status}`} key={o.id}>
+              <header className="od-order-head">
+                <strong>{statusMap[o.status]}</strong>
+                {o.accountId && o.status === 'pending' && <span className="od-order-note">Akun ditahan 15 menit</span>}
+                <time>{o.date}</time>
+              </header>
+              <div className="od-order-body">
+                <button className="od-order-open" onClick={() => openOrder(o.id)} aria-label={`Lihat detail pesanan ${o.code || o.id}`}>
+                  <span className="od-thumb"><Icon name={o.accountId ? 'user' : 'fruit'} size={28} /></span>
+                  <span className="od-order-info">
+                    <span className="od-order-shop"><Icon name="bag" size={14} />Indraa Store</span>
+                    <strong>{orderLabel(o)}</strong>
+                    <span className="od-order-sub">{fmt(unit)} × {o.qty || 1}</span>
+                    <span className="od-order-sub">{o.code || o.id}{o.ingame ? ` · ${o.ingame}` : ''}</span>
+                  </span>
+                </button>
+                <div className="od-order-pay">
+                  <span>Total Pembayaran</span>
+                  <strong>{fmt(o.price)}</strong>
+                  {o.status === 'done'
+                    ? <button className="od-btn od-primary" onClick={() => review(o)}>Beri Ulasan</button>
+                    : <button className="od-btn" onClick={() => openOrder(o.id)}>Lihat Detail</button>}
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </>)}
       </div>
       <Modal open={!!credOrder} onClose={closeCreds} label="Perbarui data akun">
