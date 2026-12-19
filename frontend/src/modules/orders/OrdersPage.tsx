@@ -132,7 +132,7 @@ export default function OrdersPage({ onReorder }: { onReorder: (serviceId: numbe
       </div>
       <Modal open={!!credOrder} onClose={closeCreds} label="Perbarui data akun">
         <div className="modal-title">Perbarui data akun</div>
-        <p className="creds-note">Berlaku untuk semua pesanan dari checkout {credOrder?.code || ''}. Isi ulang semua kolom; data lama akan diganti.</p>
+        <p className="creds-note">Isi ulang semua kolom. Data lama akan diganti.</p>
         <CredsForm value={creds} onChange={setCreds} disabled={busy} />
         <div className="modal-btns">
           <button className="modal-btn modal-cancel" disabled={busy} onClick={closeCreds}>Batal</button>

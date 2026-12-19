@@ -148,7 +148,7 @@ export default function CartPage({ items, onRemove, onSetQty, onCheckout }: Prop
                 <div className="od-total"><dt>Total Pembayaran</dt><dd>{fmt(total)}</dd></div>
               </dl>
               <button className="btn-primary ck-submit" onClick={open}>Pesan</button>
-              <p className="ck-note">Pembayaran dikonfirmasi lewat WhatsApp bersama admin setelah pesanan dibuat. <a href="/syarat" target="_blank" rel="noopener">Syarat dan Privasi</a></p>
+              <p className="ck-note">Pembayaran dikonfirmasi lewat WhatsApp. <a href="/syarat" target="_blank" rel="noopener">Syarat dan Privasi</a></p>
             </section>
           </div>
         </div>

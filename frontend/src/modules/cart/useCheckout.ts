@@ -15,7 +15,7 @@ export function useCheckout({ items, settings, notify, navigate, clear }: Args) 
     try {
       const created = await ordersApi.create(items.map(c => ({ serviceId: c.id, qty: c.qty })), ingame, note, promo, creds);
       const url = orderWaUrl(created, ingame, note, !!creds);
-      clear(); notify('Pesanan dibuat. Lanjutkan konfirmasi lewat WhatsApp (aplikasi WhatsApp akan terbuka).');
+      clear(); notify('Pesanan dibuat. Lanjutkan konfirmasi lewat WhatsApp.');
       window.location.href = url; // membuka WhatsApp; tombol WhatsApp admin di halaman Pesanan jadi cadangan
       window.setTimeout(() => navigate('orders'), 500);
     } catch (e) { notify('Gagal membuat pesanan: ' + (e as Error).message, 'error'); }

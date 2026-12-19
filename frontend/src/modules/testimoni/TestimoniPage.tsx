@@ -108,7 +108,7 @@ export default function TestimoniPage({ onOpen, onPhoto }: Props) {
         {!loaded && <SkeletonCards kind="testi" count={6} />}
         {loadFailed && (
           <div className="empty-state" style={{ gridColumn: '1/-1' }} role="alert">
-            <p>Gagal memuat testimoni. Periksa koneksi internet Anda lalu coba lagi.</p>
+            <p>Gagal memuat testimoni. Periksa koneksi internet.</p>
             <button className="btn-primary" style={{ marginTop: '1rem' }} onClick={() => void reload()}>Coba lagi</button>
           </div>
         )}

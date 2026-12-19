@@ -28,7 +28,7 @@ function OfferRow({ o, onDone }: { o: Offer; onDone: () => void }) {
     finally { setBusy(false); }
   };
   const remove = async () => {
-    if (!(await confirmDialog({ title: 'Hapus pengajuan', message: 'Pengajuan ini akan dihapus. Akun yang sudah tayang tidak ikut terhapus.', confirmText: 'Hapus', danger: true }))) return;
+    if (!(await confirmDialog({ title: 'Hapus pengajuan', message: 'Pengajuan ini akan dihapus.', confirmText: 'Hapus', danger: true }))) return;
     try { await offersApi.remove(o.id); notify('Pengajuan dihapus.'); onDone(); } catch { notify('Gagal menghapus pengajuan.', 'error'); }
   };
   const detail = (label: string, v: string) => v ? <div className="offer-detail"><span>{label}</span>{v}</div> : null;
@@ -67,7 +67,7 @@ export default function OffersPanel({ offers, reload }: { offers: Offer[]; reloa
   return (
     <>
       <div className="admin-section-title">Pengajuan Jual Akun</div>
-      <div className="admin-section-sub">Nilai akun dari pengguna. Menyetujui akan menayangkannya di halaman Akun dengan harga jual yang Anda tetapkan.</div>
+      <div className="admin-section-sub">Pengajuan akun dari pengguna.</div>
       <div className="order-filters">
         {(['pending', 'approved', 'rejected', 'all'] as const).map(f => (
           <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>

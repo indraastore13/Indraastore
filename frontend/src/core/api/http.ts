@@ -17,7 +17,7 @@ export class ApiError extends Error {
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const base = DATABASE_CONFIG.apiBaseUrl;
-  if (!base) throw new Error('Koneksi database belum dikonfigurasi. Atur apiBaseUrl di src/core/config.ts.');
+  if (!base) throw new Error('Koneksi server belum dikonfigurasi.');
   const headers: Record<string, string> = {};
   if (init?.body) headers['Content-Type'] = 'application/json';
   const token = getToken();

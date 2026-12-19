@@ -80,7 +80,7 @@ export default function AuthPage({ onLogin, onRegister, onVerify, onResend, onFo
                   <input className="form-input" value={f.ingame} onChange={set('ingame')} placeholder="Username karakter" />
                 </div>
               )}
-              {tab === 'register' && <p className="auth-hint">Gunakan email aktif: kami mengirim kode verifikasi ke sana.</p>}
+              {tab === 'register' && <p className="auth-hint">Gunakan email aktif untuk menerima kode verifikasi.</p>}
               <TurnstileBox ctl={captcha} />
               <button className="form-submit" disabled={busy || turnstileWaiting(captcha)} onClick={() => (tab === 'login' ? submitLogin() : submitRegister())}>
                 {busy ? 'Memproses...' : turnstileWaiting(captcha) ? 'Memeriksa keamanan...' : tab === 'login' ? 'Masuk' : 'Daftar'}

@@ -78,7 +78,7 @@ export default function ProfilePage({ onUpdateProfile, onChangePassword }: Props
         <div className="acc-form-title">Data profil</div>
         <div className="form-group"><label className="form-label">Email</label>
           <input className="form-input" value={user.email} readOnly disabled />
-          <div className="auth-hint" style={{ margin: '0.4rem 0 0' }}>Email tidak dapat diubah karena digunakan untuk masuk dan sudah terverifikasi.</div></div>
+          <div className="auth-hint" style={{ margin: '0.4rem 0 0' }}>Email tidak dapat diubah.</div></div>
         <div className="form-group"><label className="form-label">Username</label>
           <input className="form-input" value={username} maxLength={32} autoComplete="username" onChange={e => setUsername(e.target.value)} /></div>
         <div className="form-group"><label className="form-label">Username in-game (Blox Fruits)</label>
@@ -95,7 +95,7 @@ export default function ProfilePage({ onUpdateProfile, onChangePassword }: Props
           <input className="form-input" type="password" autoComplete="new-password" maxLength={71} value={pw.next} onChange={e => setPw({ ...pw, next: e.target.value })} placeholder="Minimal 6 karakter" /></div>
         <div className="form-group"><label className="form-label">Ulangi kata sandi baru</label>
           <input className="form-input" type="password" autoComplete="new-password" maxLength={71} value={pw.again} onChange={e => setPw({ ...pw, again: e.target.value })} /></div>
-        <div className="auth-hint" style={{ margin: '0 0 0.9rem' }}>Setelah diganti, perangkat lain yang sedang masuk akan otomatis keluar.</div>
+        <div className="auth-hint" style={{ margin: '0 0 0.9rem' }}>Perangkat lain akan keluar otomatis.</div>
         <button className="btn-primary" disabled={!pw.old || !pw.next || savingPw} onClick={savePassword}>{savingPw ? 'Menyimpan...' : 'Ganti kata sandi'}</button>
       </div>
 

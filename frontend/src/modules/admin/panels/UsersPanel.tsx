@@ -32,7 +32,7 @@ export default function UsersPanel({ orders }: { orders: Order[] }) {
   const blockedCount = data.filter(u => u.blocked).length;
 
   const del = async (u: User) => {
-    if (!(await confirmDialog({ title: 'Hapus pengguna', message: `Profil pengguna \"${u.username}\" akan dihapus. Pesanan terkait tetap tersimpan.`, confirmText: 'Hapus', danger: true }))) return;
+    if (!(await confirmDialog({ title: 'Hapus pengguna', message: `Profil pengguna \"${u.username}\" akan dihapus.`, confirmText: 'Hapus', danger: true }))) return;
     try { await usersApi.remove(u.uid); notify(`Profil pengguna \"${u.username}\" berhasil dihapus.`); void reload(); } catch { notify('Gagal menghapus pengguna.', 'error'); }
   };
 
@@ -74,8 +74,8 @@ export default function UsersPanel({ orders }: { orders: Order[] }) {
       </table></div>
       <Modal open={!!blockFor} onClose={() => !busy && setBlockFor(null)} label="Blokir pengguna">
         <div className="modal-title">Blokir {blockFor?.username}</div>
-        <p className="admin-section-sub">Pengguna ini langsung keluar dari semua perangkat dan tidak dapat masuk atau memesan. Pesanan yang sudah ada tetap tersimpan. Blokir dapat dibuka kapan saja.</p>
-        <label className="form-label" htmlFor="block-note">Catatan internal (opsional, tidak terlihat oleh pengguna)</label>
+        <p className="admin-section-sub">Pengguna ini tidak dapat masuk atau memesan.</p>
+        <label className="form-label" htmlFor="block-note">Catatan internal (opsional)</label>
         <input id="block-note" className="form-input" maxLength={200} placeholder="Contoh: chargeback, spam pesanan" value={note} onChange={e => setNote(e.target.value)} />
         <div className="modal-btns">
           <button className="modal-btn modal-cancel" disabled={busy} onClick={() => setBlockFor(null)}>Batal</button>

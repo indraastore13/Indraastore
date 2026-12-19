@@ -27,7 +27,7 @@ export default function StorePanel() {
   return (
     <>
       <div className="admin-section-title">Toko</div>
-      <div className="admin-section-sub">Status toko serta stok buah, Fruit Magnet, dan Fruit Skin. Daftar dan harga layanan ada di menu Layanan.</div>
+      <div className="admin-section-sub">Status toko dan stok.</div>
       <div className="store-control">
         <div className="store-status-big">
           <div className={`store-dot ${settings.storeOpen ? 'open' : ''}`} />

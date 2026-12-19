@@ -75,25 +75,25 @@ export default function AdsPanel() {
     catch (e) { notify((e as Error).message || 'Gagal mengubah status iklan.', 'error'); }
   };
   const del = async (a: Ad) => {
-    if (!(await confirmDialog({ title: 'Hapus iklan', message: `Iklan${a.title ? ` "${a.title}"` : ''} akan dihapus. Untuk menghentikan sementara, gunakan Nonaktifkan.`, confirmText: 'Hapus', danger: true }))) return;
+    if (!(await confirmDialog({ title: 'Hapus iklan', message: `Iklan${a.title ? ` "${a.title}"` : ''} akan dihapus.`, confirmText: 'Hapus', danger: true }))) return;
     try { await adsApi.remove(a.id); notify('Iklan dihapus.'); if (editing?.id === a.id) reset(); void reload(); } catch { notify('Gagal menghapus iklan.', 'error'); }
   };
 
   return (
     <>
       <div className="admin-section-title">Iklan Beranda</div>
-      <div className="admin-section-sub">Slide gambar di halaman utama untuk promo, akun, atau item limited. Slide tayang berurutan dari angka urutan terkecil dan berhenti sendiri saat tanggal berakhir.</div>
+      <div className="admin-section-sub">Slide promo di halaman utama.</div>
       <div className="checkout-form">
         <div className="acc-form-title">{editing ? `Edit iklan${editing.title ? `: ${editing.title}` : ''}` : 'Tambah iklan'}</div>
         <div className="form-group"><label className="form-label">Gambar</label>
           <input type="file" accept="image/*" onChange={e => { void upload(e.target.files?.[0]); e.target.value = ''; }} />
           {status && <div style={{ fontSize: '0.8rem', marginTop: '0.4rem' }}>{status}</div>}
-          <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>Disarankan 1200 x 600 piksel (perbandingan 2:1). Bagian pinggir gambar dapat terpotong sedikit di layar yang berbeda.</div>
+          
           <input className="form-input" style={{ marginTop: '0.5rem' }} value={f.image} onChange={e => set('image', e.target.value)} placeholder="atau tempel URL gambar https://..." />
           {f.image.trim() && <img className="ad-preview" src={f.image.trim()} alt="Pratinjau iklan" />}</div>
         <div className="form-group"><label className="form-label">Judul (opsional)</label>
           <input className="form-input" maxLength={80} value={f.title} onChange={e => set('title', e.target.value)} placeholder="Contoh: Akun Lv 2550 Limited" />
-          <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>Tampil di bawah gambar. Kosongkan bila gambar sudah memuat teks.</div></div>
+          </div>
         <div className="form-group"><label className="form-label">Saat diketuk, pelanggan dibawa ke</label>
           <select className="form-input" value={f.target} onChange={e => set('target', e.target.value as AdTarget)}>
             <option value="none">Tanpa tujuan (hanya pengumuman)</option>
@@ -107,16 +107,16 @@ export default function AdsPanel() {
         {f.target === 'wa' && (
           <div className="form-group"><label className="form-label">Pesan WhatsApp</label>
             <textarea className="form-input" rows={3} maxLength={300} value={f.waText} onChange={e => set('waText', e.target.value)} placeholder="Contoh: Halo, saya tertarik dengan Akun Lv 2550 yang di iklan." />
-            <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>Terisi otomatis di percakapan pelanggan. Kosong = pesan umum yang menyebut judul iklan. Dikirim ke nomor WhatsApp toko.</div></div>
+            </div>
         )}
         <div className="form-group"><label className="form-label">Urutan</label>
           <input className="form-input" type="number" min={0} max={9999} step={1} value={f.sort} onChange={e => set('sort', e.target.value)} />
-          <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>Angka kecil tampil lebih awal. Angka sama: iklan terbaru di depan.</div></div>
+          </div>
         <div className="form-group"><label className="form-label">Mulai tayang (opsional)</label>
           <input className="form-input" type="datetime-local" value={f.startsAt} onChange={e => set('startsAt', e.target.value)} /></div>
         <div className="form-group"><label className="form-label">Berakhir (opsional)</label>
           <input className="form-input" type="datetime-local" value={f.expiresAt} onChange={e => set('expiresAt', e.target.value)} />
-          <div className="auth-hint" style={{ margin: '0.35rem 0 0' }}>Cocok untuk item limited: iklan hilang sendiri saat waktunya habis.</div></div>
+          </div>
         <label className="promo-check"><input type="checkbox" checked={f.active} onChange={e => set('active', e.target.checked)} /> Aktif</label>
         <div className="offer-btns" style={{ marginTop: '1rem' }}>
           <button className="btn-primary" disabled={busy} onClick={save}>{busy ? 'Menyimpan...' : editing ? 'Simpan perubahan' : 'Tambah iklan'}</button>
@@ -125,7 +125,7 @@ export default function AdsPanel() {
       </div>
 
       <div className="table-wrapper" style={{ marginTop: '1.5rem' }}><table className="admin-table">
-        {error && data.length === 0 ? <Empty cols={6} text="Gagal memuat iklan. Pastikan migrasi dan file hook backend sudah dipasang di server." />
+        {error && data.length === 0 ? <Empty cols={6} text="Gagal memuat iklan." />
           : data.length === 0 ? <Empty cols={6} text="Belum ada iklan" />
           : <><thead><tr><th>Gambar</th><th>Judul</th><th>Tujuan</th><th>Urutan</th><th>Status</th><th>Aksi</th></tr></thead>
             <tbody>{data.map(a => {

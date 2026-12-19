@@ -107,7 +107,7 @@ export function TurnstileBox({ ctl }: { ctl: TurnstileCtl }) {
   return (
     <>
       <div ref={host} className="captcha-box" />
-      {ctl.failed && <p className="auth-hint">Verifikasi keamanan gagal dimuat. Periksa koneksi internet, muat ulang halaman, lalu coba lagi.</p>}
+      {ctl.failed && <p className="auth-hint">Verifikasi keamanan gagal dimuat. Muat ulang halaman.</p>}
     </>
   );
 }

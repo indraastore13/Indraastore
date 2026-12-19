@@ -8,15 +8,15 @@ import Icon, { type IconName } from '@/shared/components/Icons';
 import './download.css';
 
 const BENEFITS: [IconName, string, string][] = [
-  ['bolt', 'Notifikasi pesanan', 'Terima kabar saat status pesanan Anda berubah, tanpa perlu membuka situs web.'],
-  ['phone', 'Langsung dari layar utama', 'Satu ketukan dari ikon di ponsel, tanpa mengetik alamat situs web.'],
-  ['orders', 'Isi sama dengan situs web', 'Layanan, akun dijual, keranjang, dan riwayat pesanan yang sama.'],
+  ['bolt', 'Notifikasi pesanan', 'Info saat status pesanan berubah.'],
+  ['phone', 'Langsung dari layar utama', 'Akses cepat dari ikon di ponsel.'],
+  ['orders', 'Isi sama dengan situs web', 'Layanan, akun, keranjang, dan riwayat yang sama.'],
 ];
 
 const STEPS: [string, string][] = [
-  ['Unduh file APK', 'Ketuk tombol Unduh di atas. Jika peramban menanyakan, pilih tetap simpan.'],
-  ['Buka file yang terunduh', 'Ketuk notifikasi unduhan atau cari di aplikasi File. Jika diminta, izinkan "Pasang dari sumber ini" untuk peramban yang Anda gunakan.'],
-  ['Pasang dan masuk', 'Ketuk Pasang, buka Indraa Store, lalu masuk dengan akun yang sama seperti di situs web. Izinkan notifikasi agar info pesanan masuk.'],
+  ['Unduh file APK', 'Ketuk tombol Unduh di atas.'],
+  ['Buka file yang terunduh', 'Buka lewat notifikasi unduhan atau aplikasi File. Izinkan pemasangan bila diminta.'],
+  ['Pasang dan masuk', 'Ketuk Pasang, buka Indraa Store, lalu masuk.'],
 ];
 
 const sizeMb = (bytes: number) => `${(bytes / 1048576).toFixed(1).replace('.', ',')} MB`;
@@ -42,7 +42,7 @@ export default function DownloadPage() {
           <span className="ic-tile sm"><Icon name="shield" size={22} /></span>
           <div>
             <div className="dl-card-title">Anda sudah memakai aplikasinya</div>
-            <div className="dl-card-text">Versi terbaru dapat diunduh dari situs web Indraa Store di peramban ponsel.</div>
+            <div className="dl-card-text">Versi terbaru tersedia di situs web Indraa Store.</div>
           </div>
           <button className="btn-secondary" onClick={() => navigate('home')}>Ke Beranda</button>
         </div>
@@ -53,7 +53,7 @@ export default function DownloadPage() {
   return (
     <div className="orders-page dl-page">
       <h1 className="page-title">Aplikasi Android</h1>
-      <div className="page-subtitle">Pesan joki dan pantau status pesanan langsung dari ponsel, lengkap dengan notifikasi.</div>
+      <div className="page-subtitle">Pesan joki dan pantau pesanan dari ponsel.</div>
 
       <div className="dl-card dl-main">
         <img className="dl-logo" src="/logo-icon.png" alt="" width={64} height={64} />
@@ -69,7 +69,7 @@ export default function DownloadPage() {
           <Icon name="download" size={18} />Download APK
         </a>
         {!android && (
-          <p className="dl-note">Aplikasi ini khusus Android. Di iPhone atau komputer, gunakan situs web seperti biasa. Untuk memasangnya, buka halaman ini dari ponsel Android.</p>
+          <p className="dl-note">Aplikasi ini khusus Android.</p>
         )}
       </div>
 
@@ -91,11 +91,11 @@ export default function DownloadPage() {
 
       <div className="dl-safe">
         <div className="dl-safe-title">Unduh hanya dari situs web resmi ini</div>
-        <p>Aplikasi ini dibagikan langsung (bukan lewat Play Store), jadi Android atau Play Protect mungkin menampilkan peringatan sebelum memasang. Itu wajar untuk file APK. Jangan pasang file bernama sama dari tempat lain.</p>
+        <p>Aplikasi ini dibagikan langsung, bukan lewat Play Store, sehingga Android dapat menampilkan peringatan.</p>
         {sha && (
           <details>
             <summary>Verifikasi file (opsional)</summary>
-            <p>Cocokkan SHA-256 file yang Anda unduh dengan kode berikut. Jika berbeda, jangan dipasang.</p>
+            <p>Cocokkan SHA-256 file dengan kode berikut.</p>
             <code className="dl-hash">{sha}</code>
           </details>
         )}

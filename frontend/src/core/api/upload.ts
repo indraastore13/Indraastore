@@ -26,7 +26,7 @@ export async function uploadImage(input: File): Promise<string> {
   if (!ALLOWED_IMAGE_TYPES.includes(input.type)) throw new Error('Format gambar harus JPG, PNG, WEBP, atau GIF.');
   const file = await shrink(input);
   if (file.size > MAX_UPLOAD_BYTES) throw new Error('Ukuran gambar maksimal 5 MB.');
-  if (!STORAGE_CONFIG.uploadUrl) throw new Error('Penyimpanan file belum dikonfigurasi. Isi STORAGE_CONFIG.uploadUrl di src/core/config.ts.');
+  if (!STORAGE_CONFIG.uploadUrl) throw new Error('Penyimpanan file belum dikonfigurasi.');
   const form = new FormData();
   form.append('file', file);
   const headers: Record<string, string> = {};

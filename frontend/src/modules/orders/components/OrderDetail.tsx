@@ -7,9 +7,9 @@ import { orderLabel } from '../label';
 import type { Order, Status } from '../types';
 
 const HEADING: Record<Status, [string, string]> = {
-  pending: ['Menunggu Konfirmasi', 'Pembayaran dikonfirmasi lewat WhatsApp. Lanjutkan chat dengan admin bila belum.'],
+  pending: ['Menunggu Konfirmasi', 'Pembayaran dikonfirmasi lewat WhatsApp.'],
   process: ['Sedang Diproses', 'Pesanan Anda sedang dikerjakan admin.'],
-  done: ['Pesanan Selesai', 'Terima kasih telah berbelanja. Mohon berikan ulasan untuk membantu pembeli lain.'],
+  done: ['Pesanan Selesai', 'Terima kasih telah berbelanja.'],
   cancel: ['Pesanan Dibatalkan', 'Pesanan ini sudah dibatalkan.'],
 };
 
@@ -49,7 +49,7 @@ export default function OrderDetail({ order: o, canReorder, onBack, onCancel, on
           <section className={`od-card od-status od-${o.status}`}>
             <h2>{title}</h2>
             <p>{hint}</p>
-            {o.accountId && o.status === 'pending' && <p>Akun ditahan 15 menit sejak pesanan dibuat. Bila tidak dilanjutkan, pesanan dibatalkan otomatis.</p>}
+            {o.accountId && o.status === 'pending' && <p>Akun ditahan 15 menit sejak pesanan dibuat.</p>}
             <OrderStepper status={o.status} />
             <dl className="od-rows">
               <div><dt>Nomor Pesanan</dt><dd>{code} <button className="od-copy" onClick={copy}>Salin</button></dd></div>

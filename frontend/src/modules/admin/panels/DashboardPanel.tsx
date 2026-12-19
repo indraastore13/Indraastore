@@ -120,7 +120,7 @@ export default function DashboardPanel({ orders, pendingOffers, goOffers, goOrde
         return target ? <button type="button" className="stat-card stat-card-link" key={l} onClick={() => goOrders(target)}>{inner}</button> : <div className="stat-card" key={l}>{inner}</div>;
       })}</div>
       <div className="admin-h2">Pendapatan ({chart.unit})</div>
-      <div className="admin-section-sub" style={{ marginBottom: '1rem' }}>Pesanan selesai, dihitung per tanggal pesanan dibuat.</div>
+      <div className="admin-section-sub" style={{ marginBottom: '1rem' }}>Pesanan selesai per tanggal dibuat.</div>
       <div className={`week-chart ${dense ? 'dense' : ''}`} role="img" aria-label={`Grafik pendapatan ${chart.unit}, ${rangeText}`}>
         {chart.bs.map((b, i) => (
           <div className="week-col" key={b.from} title={`${b.label}: ${fmt(chart.vals[i])}`}>

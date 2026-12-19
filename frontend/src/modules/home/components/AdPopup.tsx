@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '@/core/context';
 import { usePoll } from '@/core/hooks/usePoll';
+import { usePriorityDialogOpen } from '@/core/lib/priorityDialog';
 import { waUrl } from '@/core/lib/contact';
 import { adsApi } from '@/modules/ads/api';
 import type { PublicAd } from '@/modules/ads/types';
@@ -24,6 +25,8 @@ export default function AdPopup() {
   const ads = data.ads.filter(a => !broken.includes(a.id));
 
   const [open, setOpen] = useState(false);
+  const blocked = usePriorityDialogOpen(); // dialog pembaruan / izin notifikasi tampil: iklan mengalah dan muncul lagi setelahnya
+  const shown = open && !blocked;
   // Popup muncul setelah animasi pembuka dan teks navbar selesai.
   useEffect(() => {
     if (dismissed) return;
@@ -44,20 +47,20 @@ export default function AdPopup() {
 
   // Ganti otomatis; hitungan diulang setiap kali slide berpindah.
   useEffect(() => {
-    if (!open || count < 2 || reduceMotion()) return;
+    if (!shown || count < 2 || reduceMotion()) return;
     const t = window.setInterval(() => { if (!pausedRef.current && !document.hidden) setIndex((current + 1) % count); }, AUTOPLAY_MS);
     return () => window.clearInterval(t);
-  }, [open, count, current]);
+  }, [shown, count, current]);
 
   useEffect(() => {
-    if (!open || count < 2) return;
+    if (!shown || count < 2) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') setIndex(i => (i + 1) % count);
       if (e.key === 'ArrowLeft') setIndex(i => (i - 1 + count) % count);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open, count]);
+  }, [shown, count]);
 
   if (count === 0) return null;
   const a = ads[current];
@@ -84,7 +87,7 @@ export default function AdPopup() {
 
   // Portal ke <body> agar posisi "fixed" tidak terpengaruh animasi halaman.
   return createPortal(
-    <Modal open={open} onClose={close} className="ad-popup" label="Iklan dan promo">
+    <Modal open={shown} onClose={close} className="ad-popup" label="Iklan dan promo">
         <div className="adp-wrap"
           onMouseEnter={() => { pausedRef.current = true; }} onMouseLeave={() => { pausedRef.current = false; }}
           onTouchStart={e => { pausedRef.current = true; touchX.current = e.touches[0].clientX; }}

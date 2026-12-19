@@ -38,7 +38,7 @@ export default function ForgotPasswordForm({ initialEmail, onRequest, onReset, o
     return (
       <div className="auth-form auth-step">
         <h2 className="auth-step-title">Lupa kata sandi</h2>
-        <p className="auth-step-text">Masukkan email akun Anda. Kami mengirimkan kode 6 digit untuk mengatur ulang kata sandi.</p>
+        <p className="auth-step-text">Masukkan email akun untuk menerima kode 6 digit.</p>
         <div className="form-group">
           <label className="form-label">Email</label>
           <input className="form-input" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="email@contoh.com" autoComplete="email" />
@@ -55,7 +55,7 @@ export default function ForgotPasswordForm({ initialEmail, onRequest, onReset, o
   return (
     <div className="auth-form auth-step">
       <h2 className="auth-step-title">Atur kata sandi baru</h2>
-      <p className="auth-step-text">Jika <strong>{email.trim()}</strong> terdaftar, kode 6 digit sudah dikirim ke sana (berlaku 10 menit, periksa folder Spam).</p>
+      <p className="auth-step-text">Jika <strong>{email.trim()}</strong> terdaftar, kode 6 digit telah dikirim (berlaku 10 menit).</p>
       <div className="form-group">
         <label className="form-label">Kode dari email</label>
         <CodeInput value={code} onChange={setCode} autoFocus disabled={busy} />

@@ -25,7 +25,7 @@ export default function VerifyEmailForm({ pending, onVerify, onResend, onCancel 
   return (
     <div className="auth-form auth-step">
       <h2 className="auth-step-title">Verifikasi email</h2>
-      <p className="auth-step-text">Kami mengirim kode 6 digit ke <strong>{pending.email}</strong>. Kode berlaku 10 menit. Periksa juga folder Spam.</p>
+      <p className="auth-step-text">Kode 6 digit telah dikirim ke <strong>{pending.email}</strong>. Berlaku 10 menit.</p>
       <div className="form-group">
         <label className="form-label">Kode verifikasi</label>
         <CodeInput value={code} onChange={setCode} autoFocus disabled={busy} />

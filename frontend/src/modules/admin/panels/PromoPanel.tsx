@@ -74,7 +74,7 @@ export default function PromoPanel() {
     try { await promoApi.update(p.id, { ...rest, active: !p.active }); notify(p.active ? 'Kode dinonaktifkan.' : 'Kode diaktifkan.'); void reload(); } catch (e) { notify((e as Error).message || 'Gagal mengubah status kode.', 'error'); }
   };
   const del = async (p: Promo) => {
-    if (!(await confirmDialog({ title: 'Hapus kode promo', message: `Kode ${p.code} akan dihapus. Pesanan sebelumnya tetap menyimpan potongan harga. Untuk menghentikan sementara, gunakan Nonaktifkan.`, confirmText: 'Hapus', danger: true }))) return;
+    if (!(await confirmDialog({ title: 'Hapus kode promo', message: `Kode ${p.code} akan dihapus.`, confirmText: 'Hapus', danger: true }))) return;
     try { await promoApi.remove(p.id); notify('Kode promo dihapus.'); if (editing?.id === p.id) reset(); void reload(); } catch { notify('Gagal menghapus kode promo.', 'error'); }
   };
 
@@ -82,7 +82,7 @@ export default function PromoPanel() {
   return (
     <>
       <div className="admin-section-title">Kode Promo</div>
-      <div className="admin-section-sub">Buat dan atur kode diskon untuk pesanan layanan. Satu kali pemesanan dihitung satu pemakaian; pesanan yang dibatalkan mengembalikan kuota.</div>
+      <div className="admin-section-sub">Kode diskon untuk pesanan layanan.</div>
       <div className="checkout-form">
         <div className="acc-form-title">{editing ? `Edit kode: ${editing.code}` : 'Buat kode promo'}</div>
         <div className="form-group"><label className="form-label">Kode</label>

@@ -63,10 +63,10 @@ export default function SellPage() {
   return (
     <div className="orders-page">
       <div className="page-title">Jual Akun</div>
-      <div className="page-subtitle">Punya akun Blox Fruits yang ingin dijual? Ajukan di sini. Admin menilai, menetapkan harga jual, lalu menghubungi Anda lewat WhatsApp.</div>
+      <div className="page-subtitle">Ajukan akun Blox Fruits untuk dijual.</div>
 
       <div className="notice-box">
-        <strong>Jangan kirim kata sandi atau email akun Anda melalui formulir ini.</strong> Serah terima akun baru dibahas langsung dengan admin lewat WhatsApp setelah pengajuan disetujui.
+        <strong>Jangan kirim kata sandi atau email akun melalui formulir ini.</strong>
       </div>
 
       {!user ? (
@@ -101,7 +101,7 @@ export default function SellPage() {
                   </label>
                 )}
               </div>
-              <div className="auth-hint" style={{ margin: '0.5rem 0 0' }}>Tampilkan level, inventory buah, dan gamepass dengan jelas.</div></div>
+              </div>
             <button className="btn-primary" style={{ width: '100%', padding: '1rem' }} disabled={busy || uploading} onClick={submit}>{busy ? 'Mengirim...' : 'Kirim Pengajuan'}</button>
           </div>
 
@@ -115,7 +115,7 @@ export default function SellPage() {
                 <div className="offer-body">
                   <div className="order-name">{o.nama}</div>
                   <div className="order-date">Level {o.level} · diminta {fmt(o.harga)}</div>
-                  {o.status === 'approved' && <div className="offer-note ok">Disetujui dan sudah tayang di halaman Akun. Admin akan menghubungi Anda.</div>}
+                  {o.status === 'approved' && <div className="offer-note ok">Disetujui dan sudah tayang di halaman Akun.</div>}
                   {o.adminNote && <div className="offer-note">Catatan admin: {o.adminNote}</div>}
                 </div>
                 <div className="order-meta" style={{ flexDirection: 'column', alignItems: 'flex-end', gap: '0.4rem' }}>

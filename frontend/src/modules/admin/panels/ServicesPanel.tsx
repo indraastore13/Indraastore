@@ -74,7 +74,7 @@ export default function ServicesPanel() {
     catch (e) { notify((e as Error).message || 'Gagal mengubah status layanan.', 'error'); }
   };
   const del = async (s: Service) => {
-    if (!(await confirmDialog({ title: 'Hapus layanan', message: `${s.name} akan dihapus dari daftar. Pesanan lama tetap menyimpan nama dan harganya. Untuk menghentikan sementara, gunakan Sembunyikan.`, confirmText: 'Hapus', danger: true }))) return;
+    if (!(await confirmDialog({ title: 'Hapus layanan', message: `${s.name} akan dihapus dari daftar.`, confirmText: 'Hapus', danger: true }))) return;
     try { await servicesApi.remove(s.id); notify('Layanan dihapus.'); if (editing?.id === s.id) reset(); await refresh(); }
     catch { notify('Gagal menghapus layanan.', 'error'); }
   };
@@ -91,7 +91,7 @@ export default function ServicesPanel() {
   return (
     <>
       <div className="admin-section-title">Layanan</div>
-      <div className="admin-section-sub">Tambah, ubah, sembunyikan, atau hapus layanan yang dijual. Perubahan langsung terlihat oleh pembeli (maks. 30 detik) tanpa deploy. Stok buah, Fruit Magnet, dan Fruit Skin diatur di menu Toko.</div>
+      <div className="admin-section-sub">Kelola layanan yang dijual. Stok diatur di menu Toko.</div>
 
       <div className="checkout-form">
         <div className="acc-form-title">{editing ? `Edit layanan: ${editing.name}` : 'Tambah layanan'}</div>

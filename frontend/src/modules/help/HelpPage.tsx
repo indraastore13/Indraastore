@@ -16,7 +16,7 @@ export default function HelpPage() {
   return (
     <div className="orders-page">
       <h1 className="page-title">Bantuan</h1>
-      <div className="page-subtitle">Pertanyaan yang sering diajukan dan tips bertransaksi aman.</div>
+      <div className="page-subtitle">Pertanyaan umum dan tips transaksi aman.</div>
 
       <div className="help-contact">
         <div>
