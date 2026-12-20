@@ -133,7 +133,7 @@ export default function ServicesPanel() {
             <tbody>{list.map(s => {
               const on = s.active !== false;
               return (
-                <tr key={s.id} style={on ? undefined : { opacity: 0.6 }}>
+                <tr key={s.id} style={on ? undefined : { color: 'var(--text3)' }}>
                   <td><strong>{s.name}</strong>{(s.tag || s.badge) && <div className="order-date">{[s.tag, kindOf(s) === 'joki' ? s.badge : ''].filter(Boolean).join(' · ')}</div>}</td>
                   <td>{kindOf(s) === 'fruit' ? 'Buah · ' : ''}{subLabel(s.sub)}</td>
                   <td>{fmt(s.price)}</td>
