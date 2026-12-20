@@ -135,15 +135,9 @@ nav {
   font-weight: 600;
   margin-left: 0.5rem;
 }
-.store-open {
-  background: #E2F0EA;
-  color: var(--green);
-  border: 1px solid #C5E1D5;
+.store-open { background: var(--green); color: #fff; border: 1px solid var(--green);
 }
-.store-closed {
-  background: #F9E7E7;
-  color: var(--red);
-  border: 1px solid #F3CECE;
+.store-closed { background: var(--red); color: #fff; border: 1px solid var(--red);
 }
 
 /* ============ HERO ============ */
@@ -156,6 +150,7 @@ nav {
   text-align: center;
   padding: 2rem;
   background:
+    radial-gradient(ellipse 80% 60% at 50% 20%, rgba(27,58,92,0.05) 0%, transparent 60%),
     var(--bg);
   position: relative;
   overflow: hidden;
@@ -180,9 +175,6 @@ nav {
   100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
 }
 .hero-tag {
-  background: #E8EBEF;
-  border: 1px solid var(--border2);
-  color: var(--cyan);
   padding: 0.3rem 1rem;
   border-radius: 20px;
   font-size: 0.8rem;
@@ -190,7 +182,7 @@ nav {
   letter-spacing: 2px;
   text-transform: uppercase;
   margin-bottom: 1.5rem;
-  display: inline-block;
+  display: inline-block; background: var(--cyan); color: #fff; border: 1px solid var(--cyan);
 }
 .hero h1 {
   font-family: 'Plus Jakarta Sans', sans-serif;
@@ -264,7 +256,7 @@ nav {
 .section-title span { color: var(--cyan); }
 .section-sub { color: var(--text2); text-align: center; margin-bottom: 3rem; font-size: 0.95rem; }
 .services-section {
-  background: var(--bg);
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 50%, var(--bg) 100%);
   padding: 0;
 }
 
@@ -349,14 +341,11 @@ nav {
 }
 .svc-card-badge {
   display: inline-block;
-  background: #E4E7EB;
-  border: 1px solid #C6CED6;
-  color: var(--cyan);
   font-size: 0.72rem;
   font-weight: 600;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  width: fit-content;
+  width: fit-content; background: var(--cyan); color: #fff; border: 1px solid var(--cyan);
 }
 .svc-card-name {
   font-size: 1rem;
@@ -577,10 +566,7 @@ nav {
   font-family: 'Plus Jakarta Sans', sans-serif;
   transition: all 0.2s;
 }
-.filter-btn.active {
-  background: #E8EBEF;
-  border-color: var(--border2);
-  color: var(--cyan);
+.filter-btn.active { background: var(--cyan); color: #fff; border: 1px solid var(--cyan);
 }
 .order-card {
   background: var(--bg3);
@@ -603,10 +589,14 @@ nav {
 
 /* Status badges */
 .status-badge { padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
-.status-pending { background: #F7F1E7; color: var(--gold); }
-.status-process { background: #DDE1E7; color: var(--cyan); }
-.status-done    { background: #E2F0EA; color: var(--green); }
-.status-cancel  { background: #F9E7E7; color: var(--red); }
+.status-pending { background: var(--gold); color: #000; border: 1px solid var(--gold);
+}
+.status-process { background: var(--cyan); color: #fff; border: 1px solid var(--cyan);
+}
+.status-done    { background: var(--green); color: #fff; border: 1px solid var(--green);
+}
+.status-cancel  { background: var(--red); color: #fff; border: 1px solid var(--red);
+}
 
 /* Empty states */
 .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text2); }
@@ -630,17 +620,15 @@ nav {
 .cart-item-desc { font-size: 0.825rem; color: var(--text2); }
 .cart-item-price { font-weight: 700; color: var(--gold); font-size: 1.05rem; }
 .remove-btn {
-  background: #FBEFEF;
-  border: 1px solid #F7DEDE;
-  color: var(--red);
   border-radius: 6px;
   padding: 0.4rem 0.7rem;
   cursor: pointer;
   font-size: 0.8rem;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  transition: all 0.2s;
+  transition: all 0.2s; background: var(--red); color: #fff; border: 1px solid var(--red);
 }
-.remove-btn:hover { background: #F7DEDE; }
+.remove-btn:hover { background: #B94A4A;
+}
 .cart-summary {
   background: var(--bg3);
   border: 1px solid #000000;
@@ -708,7 +696,8 @@ nav {
   margin-bottom: 2px;
 }
 .sidebar-btn:hover { background: #F1F3F5; color: var(--text); }
-.sidebar-btn.active { background: #E4E7EB; color: var(--cyan); }
+.sidebar-btn.active { background: var(--cyan); color: #fff; border: 1px solid var(--cyan);
+}
 .sidebar-btn .icon { font-size: 1rem; width: 20px; text-align: center; }
 .admin-content { flex: 1; padding: 2rem; overflow-y: auto; }
 .admin-panel { display: none; }
@@ -785,13 +774,20 @@ nav {
   transition: all 0.2s;
   margin-right: 4px;
 }
-.action-done   { background: #E2F0EA; color: var(--green);  border: 1px solid #D8EBE3; }
-.action-done:hover   { background: #CFE6DC; }
-.action-cancel { background: #F9E7E7;  color: var(--red);    border: 1px solid #F7DEDE; }
-.action-cancel:hover { background: #F5D6D6; }
-.action-process{ background: #DDE1E7;  color: var(--cyan);   border: 1px solid #D1D8DE; }
-.action-process:hover{ background: #C6CED6; }
-.action-del    { background: #FBEFEF;   color: var(--red);    border: 1px solid #F9E7E7; }
+.action-done   { background: var(--green); color: #fff; border: 1px solid var(--green);
+}
+.action-done:hover   { background: #34815F;
+}
+.action-cancel { background: var(--red); color: #fff; border: 1px solid var(--red);
+}
+.action-cancel:hover { background: #B94A4A;
+}
+.action-process{ background: var(--cyan); color: #fff; border: 1px solid var(--cyan);
+}
+.action-process:hover{ background: var(--cyan2);
+}
+.action-del    { background: var(--red); color: #fff; border: 1px solid var(--red);
+}
 
 /* ============ STORE CONTROL ============ */
 .store-control {
@@ -1108,10 +1104,8 @@ body.scroll-locked { overflow: hidden; }
   }
   /* Kontras lebih tegas buat state aktif di layar kecil/terik matahari */
   .sidebar-btn.active {
-    background: #DBF3FE;
-    color: var(--cyan);
-    font-weight: 600;
-  }
+    font-weight: 600; background: var(--cyan); color: #fff; border: 1px solid var(--cyan);
+}
   .sidebar-btn:nth-of-type(1) { animation-delay: 0.04s; }
   .sidebar-btn:nth-of-type(2) { animation-delay: 0.08s; }
   .sidebar-btn:nth-of-type(3) { animation-delay: 0.12s; }
@@ -1136,15 +1130,9 @@ body.scroll-locked { overflow: hidden; }
   letter-spacing: 0.5px;
   margin-bottom: 0.25rem;
 }
-.svc-card-badge.badge-ready {
-  background: #E8F3EE;
-  border-color: #C5E1D5;
-  color: var(--green);
+.svc-card-badge.badge-ready { background: var(--green); color: #fff; border: 1px solid var(--green);
 }
-.svc-card-badge.badge-habis {
-  background: #FBEFEF;
-  border-color: #F7DEDE;
-  color: var(--red);
+.svc-card-badge.badge-habis { background: var(--red); color: #fff; border: 1px solid var(--red);
 }
 
 /* ============ HERO TEXT CENTER FIX ============ */
@@ -1394,22 +1382,13 @@ body.scroll-locked { overflow: hidden; }
   gap: 0.35rem;
 }
 .acc-detail-chip {
-  background: #E8EBEF;
-  border: 1px solid #D1D8DE;
-  color: var(--cyan);
   font-size: 0.8rem;
   padding: 0.25rem 0.65rem;
-  border-radius: 999px;
+  border-radius: 999px; background: var(--cyan); color: #fff; border: 1px solid var(--cyan);
 }
-.acc-detail-chip.gold-chip {
-  background: #FAF6EF;
-  border-color: #F2E8D6;
-  color: var(--gold);
+.acc-detail-chip.gold-chip { background: var(--gold); color: #000; border: 1px solid var(--gold);
 }
-.acc-detail-chip.green-chip {
-  background: #ECF5F1;
-  border-color: #CFE6DC;
-  color: var(--green);
+.acc-detail-chip.green-chip { background: var(--green); color: #fff; border: 1px solid var(--green);
 }
 .acc-detail-ket {
   font-size: 0.875rem;
@@ -1732,11 +1711,8 @@ body.scroll-locked { overflow: hidden; }
 }
 .footer-check-update-btn:hover { border-color: var(--cyan); color: var(--cyan); }
 .footer-check-update-btn.has-update {
-  border-color: var(--gold);
-  color: var(--gold2);
-  background: #FAF6EF;
   font-weight: 700;
-  animation: updateIconBounce 2.2s ease-in-out infinite;
+  animation: updateIconBounce 2.2s ease-in-out infinite; background: var(--gold); color: #000; border: 1px solid var(--gold);
 }
 
 /* ============================================================
@@ -1948,7 +1924,8 @@ body.scroll-locked { overflow: hidden; }
 .cdropdown.open .cdropdown-option:nth-child(4) { transition-delay: 0.11s; }
 .cdropdown.open .cdropdown-option:nth-child(5) { transition-delay: 0.14s; }
 .cdropdown-option:hover { background: #EDEFF2; color: var(--cyan); }
-.cdropdown-option.active { background: #E4E7EB; color: var(--cyan); font-weight: 600; }
+.cdropdown-option.active { font-weight: 600; background: var(--cyan); color: #fff; border: 1px solid var(--cyan);
+}
 
 @media (max-width: 640px) {
   .update-banner-inner { max-width: 100%; }
@@ -2070,7 +2047,7 @@ body.scroll-locked { overflow: hidden; }
 @keyframes stepPulse { 0% { box-shadow: 0 0 0 0 rgba(27, 58, 92, 0.35); } 100% { box-shadow: 0 0 0 8px rgba(27, 58, 92, 0); } }
 
 /* Deretan testimoni bergulir (beranda) */
-.marquee { overflow: hidden; margin-top: 1.5rem; }
+.marquee { overflow: hidden; margin-top: 1.5rem; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
 .marquee-track { display: flex; width: max-content; animation: marquee var(--marquee-s, 40s) linear infinite; }
 .marquee:hover .marquee-track, .marquee:active .marquee-track { animation-play-state: paused; }
 .marquee-row { display: flex; gap: 1rem; padding-right: 1rem; }
@@ -2103,7 +2080,8 @@ body.scroll-locked { overflow: hidden; }
 /* ============ KEPERCAYAAN, PROFIL, JUAL AKUN, BANTUAN ============ */
 .notice-box { background: #F9F4EB; border: 1px solid #E9D9BE; border-radius: 10px; padding: 0.85rem 1rem; font-size: 0.85rem; line-height: 1.55; color: var(--text); margin-bottom: 1.5rem; }
 .safe-note { background: #F4F5F7; border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 1rem; font-size: 0.8rem; line-height: 1.55; color: var(--text2); margin: 1rem 0 0; }
-.verified-badge { display: inline-block; margin-left: 0.6rem; padding: 0.1rem 0.5rem; border-radius: 6px; background: #E2F0EA; color: var(--green); font-size: 0.68rem; font-weight: 600; letter-spacing: 0; vertical-align: 2px; }
+.verified-badge { display: inline-block; margin-left: 0.6rem; padding: 0.1rem 0.5rem; border-radius: 6px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0; vertical-align: 2px; background: var(--green); color: #fff; border: 1px solid var(--green);
+}
 
 /* beranda: kenapa Indraa Store */
 .trust-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-bottom: 2rem; }
@@ -2246,12 +2224,14 @@ body.scroll-locked { overflow: hidden; }
   inset: 0;
   pointer-events: none;
   background: url('/hero-bg.jpg') center / cover no-repeat;
-  display: none;
+  opacity: var(--hero-bg-opacity);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
 }
 
 /* ---- beranda: ikon, kartu, dan sentuhan visual ---- */
 .ic-tile { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.9rem; color: var(--cyan); flex-shrink: 0;
-  background: var(--bg4); }
+  background: linear-gradient(135deg, rgba(27,58,92,0.10), rgba(201,161,92,0.22)); }
 .ic-tile.sm { width: 44px; height: 44px; border-radius: 13px; margin: 0; }
 .home .section-title::after { content: ''; display: block; width: 48px; height: 3px; border-radius: 3px; background: var(--gold); margin: 0.7rem auto 0; }
 .home .feat-card, .home .how-item, .home .trust-item, .home .hero-stat { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
