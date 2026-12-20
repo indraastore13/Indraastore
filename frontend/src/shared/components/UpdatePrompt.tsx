@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAppVersion } from '@/core/hooks/useAppVersion';
+import { usePriorityDialog } from '@/core/lib/priorityDialog';
 import { parseNotes } from '@/core/lib/releaseNotes';
 import { checkUpdate, onAnnounce, openUpdate, type UpdateInfo } from '@/core/native/appUpdate';
 import { isNative } from '@/core/native/push';
@@ -15,6 +16,8 @@ const snoozed = (latest: string): boolean => {
 };
 const snooze = (latest: string): void => { try { localStorage.setItem(SNOOZE_KEY, `${latest}|${Date.now()}`); } catch { /* penyimpanan diblokir: dialog muncul lagi di pembukaan berikutnya */ } };
 
+// Ketuk di luar dialog atau tombol kembali tidak menutupnya: hanya tombol "Nanti" (bukan pembaruan wajib) yang dapat menutup.
+const noop = (): void => undefined;
 const FALLBACK = 'Perbaikan dan peningkatan kinerja.';
 const sizeMb = (b: number) => `${(b / 1048576).toFixed(1).replace('.', ',')} MB`;
 const dateId = (iso: string): string => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); };
@@ -33,6 +36,7 @@ export default function UpdatePrompt() {
     return () => { alive = false; window.clearTimeout(timer); off(); };
   }, []);
 
+  usePriorityDialog(!!info);
   const groups = useMemo(() => parseNotes(info?.notes ?? ''), [info?.notes]);
   if (!info) return null;
   const later = () => { if (info.force) return; if (info.latest) snooze(info.latest); setInfo(null); };
@@ -40,7 +44,7 @@ export default function UpdatePrompt() {
   const meta = [date && `${date}`, info.size && info.size > 0 ? sizeMb(info.size) : ''].filter(Boolean);
 
   return (
-    <Modal open onClose={later} className="upd-box" label="Pembaruan aplikasi">
+    <Modal open onClose={noop} className="upd-box" label="Pembaruan aplikasi">
       <div className="upd-hero">
         <span className="upd-badge">{info.force ? 'Wajib' : 'Pembaruan'}</span>
         <span className="upd-ico"><Icon name="download" size={30} /></span>

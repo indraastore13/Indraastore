@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '@/core/context';
+import { priorityDialogOpen, usePriorityDialog } from '@/core/lib/priorityDialog';
 import { askNotifPermission, isNative, notifState } from '@/core/native/push';
 import Icon from './Icons';
 import Modal from './Modal';
@@ -12,6 +13,7 @@ const KEY = 'indraa_notif_asked';
 const asked = (): boolean => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 const mark = (): void => { try { localStorage.setItem(KEY, '1'); } catch { /* penyimpanan diblokir: ditanya lagi di pembukaan berikutnya */ } };
 
+const noop = (): void => undefined; // hanya tombol yang menutup dialog
 const POINTS: string[] = [
   'Perubahan status pesanan.',
   'Informasi terkait akun.',
@@ -22,6 +24,7 @@ export default function NotifPrompt() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  usePriorityDialog(open);
   useEffect(() => {
     if (!isNative() || asked()) return;
     let alive = true;
@@ -30,7 +33,7 @@ export default function NotifPrompt() {
     const attempt = (n: number) => {
       timer = window.setTimeout(async () => {
         if (!alive) return;
-        if (document.querySelector('.upd-box') && n < 6) { attempt(n + 1); return; }
+        if (priorityDialogOpen() && n < 6) { attempt(n + 1); return; }
         const s = await notifState();
         if (!alive) return;
         if (s !== 'prompt') { mark(); return; } // sudah diizinkan atau ditolak: tidak perlu bertanya lagi
@@ -53,7 +56,7 @@ export default function NotifPrompt() {
   };
 
   return (
-    <Modal open onClose={skip} className="np-box" label="Aktifkan notifikasi">
+    <Modal open onClose={noop} className="np-box" label="Aktifkan notifikasi">
       <div className="np-hero">
         <span className="np-ico"><Icon name="bolt" size={30} /></span>
         <div className="np-title">Aktifkan notifikasi</div>

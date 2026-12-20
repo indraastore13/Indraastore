@@ -11,11 +11,13 @@ if (!/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(origin)) {
 }
 // Turnstile (CAPTCHA) butuh script, frame, dan koneksi ke Cloudflare; ikut dijaga saat alamat API diganti.
 const CF = 'https://challenges.cloudflare.com';
+// Cloudflare Web Analytics: beacon mengirim data ke domain ini, jadi ikut dijaga di connect-src.
+const CFI = 'https://cloudflareinsights.com';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const edits = [
   ['src/core/config.ts', /const API_ORIGIN = '[^']*';/, `const API_ORIGIN = '${origin}';`],
-  ['index.html', /connect-src 'self'[^;]*; frame-src [^;]*;/, `connect-src 'self' ${origin} ${CF}; frame-src ${CF};`],
-  ['public/_headers', /connect-src 'self'[^;]*; frame-src [^;]*;/, `connect-src 'self' ${origin} ${CF}; frame-src ${CF};`],
+  ['index.html', /connect-src 'self'[^;]*; frame-src [^;]*;/, `connect-src 'self' ${origin} ${CF} ${CFI}; frame-src ${CF};`],
+  ['public/_headers', /connect-src 'self'[^;]*; frame-src [^;]*;/, `connect-src 'self' ${origin} ${CF} ${CFI}; frame-src ${CF};`],
   ['vercel.json', /connect-src 'self'[^;]*; frame-src [^;]*;/, `connect-src 'self' ${origin} ${CF}; frame-src ${CF};`],
 ];
 for (const [file, re, to] of edits) {
